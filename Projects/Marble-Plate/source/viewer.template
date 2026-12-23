@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marble Plate · R01</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163734;background:#fbfaf6;font:15px/1.5 system-ui,sans-serif}
+main{display:grid;grid-template-columns:1fr 345px;min-height:100dvh}
+article{min-width:0;background:radial-gradient(ellipse at 42% 34%,#fffdf9,#e3e7e2);display:flex;flex-direction:column}
+header,footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:24px 30px}
+#stage{flex:1;position:relative;min-height:330px}canvas{position:absolute;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+h1{font:normal clamp(32px,3.8vw,60px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:8px 0}
+small{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#466960}
+nav{display:flex;flex-wrap:wrap;gap:4px}button{font:inherit;font-weight:550;font-size:14px;background:#ffffffa8;color:inherit;border:1px solid #c9d4ce;border-radius:20px;padding:8px 15px;cursor:pointer}
+button:hover{background:#dae6df}button[aria-pressed=true]{color:white;background:#185648;border-color:#185648}
+aside{padding:20px 26px;align-self:center}h2{font:normal 30px/1.16 Georgia;margin:10px 0}
+p,footer{color:#48635e;font-size:14px}table{font-size:14px;font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse;text-align:right;margin:14px 0}th,td{padding:9px 2px;border-bottom:1px solid #dfe4dd}th:first-child,td:first-child{text-align:left}
+i{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 10px 0 0}
+label{display:flex;align-items:center;gap:7px;margin:12px 0}input{accent-color:#185648}input[type=range]{width:100%;cursor:pointer}output{margin-left:auto}
+a{color:#185648}hr{border:none;border-top:1px solid #cfdad3;margin:24px 0}
+#note{min-height:66px}#fallback{max-width:100%;position:absolute;inset:0;margin:auto;max-height:100%}
+@media(max-width:900px){main{grid-template-columns:1fr}#stage{height:52vh;flex:none}aside{padding:26px}header,footer{padding:18px}button{padding:6px 11px}}
+</style></head>
+<body><main><article>
+<header><div><small>CNC Designs &nbsp; / &nbsp; R01</small><h1>Marble Plate</h1></div>
+<nav aria-label="View"><button data-mode="plate" aria-pressed="true">Plate</button><button data-mode="top">Top</button><button data-mode="section">Section</button><button data-mode="test">Hand test</button></nav></header>
+<div id="stage"><img id="fallback" hidden alt="Plate render"></div>
+<footer><span id="guide">Drag to rotate · Scroll to zoom · Arrow keys to turn</span><button id="reset">Reset view</button></footer>
+</article><aside>
+<small>Prototype &nbsp; / &nbsp; Millimetres</small>
+<h2 id="title">Five tracks</h2><p id="note" aria-live="polite"></p>
+<div id="controls"><label><input id="show" type="checkbox" checked> Show Ø10 marbles</label>
+<div id="placement"><label><input type="checkbox" id="line"> Align for one hand</label>
+<label for="angle">Position <output id="deg">0°</output></label><input type="range" min="0" max="360" value="0" id="angle"></div></div>
+<hr><small>From centre to rim</small>
+<table aria-label="Dimensions by track in millimetres"><thead><tr><th>Ring</th><th>Radius</th><th>Inner wall</th><th>Outer wall</th></tr></thead><tbody></tbody></table>
+<p>Wall height is measured from the track floor. Each opening is 12 mm wide at the inner lip.</p>
+<p><strong>20 mm</strong> pitch &nbsp; · &nbsp; <strong>80 mm</strong> finger span</p>
+</aside></main>
+<script>/* __LICENSE__ */
+__LIB__
+</script>
+<script>
+const data=__DATA__, T=THREE, $=id=>document.getElementById(id);
+const modes={
+ plate:['Five tracks','Ø280 × 50 mm. The centre sits 15 mm below the rim. Each step adds height to the outside of its track.',0.49,0.78,322,258,0,24],
+ top:['Radial spacing','The track centres run from 40 to 120 mm. Align the marbles to see the reach across one hand.',0,Math.PI/2-.0001,310,310,0,24],
+ section:['Outer wall height','The cut passes through the five marble centres. Clearance above the outer walls drops from 4 mm to 2 mm.',0,.085,163,86,69,26],
+ test:['Hand test','A 44° slice keeps all five tracks. Removing 25 mm underneath lets you try the spacing on thinner stock.',-.53,.69,154,119,78,12]
+};
+let mode='plate',renderer,object,zoom,yaw,pitch,down;
+const host=$('stage'),scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,2200);
+try{renderer=new T.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('fallback').hidden=false;$('controls').hidden=true;$('guide').textContent='Static previews · Enable WebGL for rotation'}
+if(renderer){
+ renderer.setPixelRatio(Math.min(2,devicePixelRatio));host.appendChild(renderer.domElement);
+ renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label','3D plate. Rotate with arrow keys. Use plus and minus to zoom.');
+ scene.add(new T.HemisphereLight(0xfffaf0,0xffeed9,1.3));
+ for(const [x,y,z,n] of [[-4,5,1,2.1],[2,1,-3,1],[2,2,4,.48]]){
+  const light=new T.DirectionalLight(0xffffff,n);light.position.set(x,y,z);scene.add(light);
+ }
+}
+const wood=new T.MeshStandardMaterial({color:0xddad78,roughness:.65,side:T.DoubleSide});
+const cut=new T.MeshStandardMaterial({color:0xc4915d,roughness:.8,side:T.DoubleSide});
+const balls=data.tracks.map((t,i)=>{
+ document.querySelector('tbody').insertAdjacentHTML('beforeend','<tr><td><i style="background:'+data.colours[i]+'"></i>'+(i+1)+'</td><td>'+t.radius+'</td><td>'+data.inner+'</td><td>'+t.depth+'</td></tr>');
+ let ball=new T.Mesh(new T.SphereGeometry(data.ball,48,32),new T.MeshPhongMaterial({color:data.colours[i],shininess:55,specular:0x888888}));scene.add(ball);return ball
+});
+function lathe(name){
+ let g=new T.Group(),test=name==='test',slice=name==='section',a=test?data.angle*Math.PI/180:slice?Math.PI:2*Math.PI,start=test?Math.PI/2-a/2:slice?Math.PI/2:0;
+ let pts=(test?data.test:data.profile).map(p=>new T.Vector2(...p)).reverse();
+ if(!test)pts.shift();
+ g.add(new T.Mesh(new T.LatheGeometry(pts,test?90:slice?240:480,start,a),wood));
+ if(test||slice)for(let angle of [start,start+a]){
+  let cap=new T.Mesh(new T.ShapeGeometry(new T.Shape(pts)),cut);cap.rotation.y=angle-Math.PI/2;g.add(cap)
+ }
+ return g
+}
+const shapes={};
+function draw(){
+ if(!renderer)return;
+ let v=modes[mode],w=host.clientWidth,h=host.clientHeight,span=Math.max(v[4],v[5]*w/h)/zoom;
+ renderer.setSize(w,h);camera.left=-span/2;camera.right=span/2;camera.top=span*h/w/2;camera.bottom=-camera.top;
+ camera.position.set(v[6]+900*Math.cos(pitch)*Math.sin(yaw),v[7]+900*Math.sin(pitch),900*Math.cos(pitch)*Math.cos(yaw));
+ camera.lookAt(v[6],v[7],0);camera.updateProjectionMatrix();renderer.render(scene,camera)
+}
+function position(){
+ const free=mode==='plate'||mode==='top';
+ $('placement').hidden=!free||!$('show').checked;
+ $('deg').textContent=$('angle').value+'°';
+ balls.forEach((b,i)=>{
+  let t=data.tracks[i],a=free?(+$('angle').value+($('line').checked?0:[204,254,322,13,62][i]))*Math.PI/180:0;
+  b.position.set(t.radius*Math.cos(a),t.ballZ-(mode==='test'?data.drop:0),t.radius*Math.sin(a));b.visible=$('show').checked
+ });draw()
+}
+function choose(next){
+ mode=next;let v=modes[mode];yaw=v[2];pitch=v[3];zoom=1;
+ $('title').textContent=v[0];$('note').textContent=v[1];
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+ if(!renderer){document.querySelector('[data-mode="top"]').hidden=true;$('fallback').src=({section:'Section',test:'Hand-Test'})[mode]?.concat('.png')||'Marble-Plate.png';return}
+ if(object)scene.remove(object);
+ let key=mode==='top'?'plate':mode;object=shapes[key]??=lathe(key);scene.add(object);position()
+}
+function turn(dx,dy,scale=1){
+ yaw+=dx;pitch=Math.max(-1.57,Math.min(1.5707,pitch+dy));zoom=Math.min(5,Math.max(.5,zoom*scale));draw()
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>choose(b.dataset.mode));
+$('reset').onclick=()=>{$('angle').value=0;$('line').checked=false;$('show').checked=true;choose(mode)};
+for(let id of ['line','angle','show'])$(id).oninput=position;
+host.onpointerdown=e=>{host.setPointerCapture(e.pointerId);down=[e.clientX,e.clientY]};
+host.onpointermove=e=>{if(down){turn((down[0]-e.clientX)*.009,(e.clientY-down[1])*.009);down=[e.clientX,e.clientY]}};
+host.onlostpointercapture=()=>down=null;
+host.onwheel=e=>{if(renderer){e.preventDefault();turn(0,0,Math.exp(-e.deltaY*.001))}};
+host.onkeydown=e=>{let k={ArrowRight:[.13,0],ArrowLeft:[-.13,0],ArrowUp:[0,.13],ArrowDown:[0,-.13],'+':[0,0,1.15],'-':[0,0,.87]}[e.key];if(k){e.preventDefault();turn(...k)}};
+choose('plate');new ResizeObserver(draw).observe(host);
+</script></body></html>

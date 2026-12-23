@@ -1,0 +1,64 @@
+# Marble Plate · R01
+
+23 December 2026 · Wooden prototype · All dimensions in mm · Workshop test pending
+
+Push one marble around each of five concentric tracks. Both hands can approach the same rings from opposite sides. The stepped surface rises from the centre toward the rim, so each track has a higher outer wall to help keep a moving marble in its groove.
+
+[Explore in 3D](Review.html) · [Print the hand check](Hand-Check.html) · [Section view](Section.png) · [Drawing](Drawing.png) · [Plate STEP](Marble-Plate.step) · [Hand test STEP](Hand-Test.step)
+
+![Maple plate with five coloured marbles](Marble-Plate.png)
+
+## First fit check
+
+1. Open [Hand-Check.html](Hand-Check.html) locally. Print on A4 portrait at 100%, with margins and headers off. Verify the 100 mm bar. Try both hands in turn on the dots. Can all five fingertips follow the arcs comfortably? The 20 mm pitch gives an 80 mm span from first to last centre.
+2. Open [Review.html](Review.html) offline, choose **Top**, then **Align for one hand**. Try **Section** and toggle the marbles to see the lip shape. The slider changes position only. The viewer shows ideal geometry and does not simulate rolling.
+3. For a physical check, cut the [44° test piece](Hand-Test.step) in the intended wood. Its envelope is 113.6 × 100.4 × 25. Allow extra stock for workholding. The section keeps the track spacing, curvature and elevations relative to one another, with 25 removed underneath. It leaves 6 under the deepest cut. The ends are open. Check short strokes, rolling resistance after finishing and how often the outer lips touch the fingertips.
+4. Measure the actual marbles. Try one per track on the complete plate at slow and faster pushes. Record any escapes inward or outward, especially on the tight inner circle. The open test piece cannot establish retention over a full lap.
+
+![Small sector for the first hand test](Hand-Test.png)
+
+## Profile
+
+The proposed 280 diameter plate has a flat bottom at Z0 and a 50 high rim. The flat centre sits at Z35. The dish comes from five increasing steps with rounded transitions. The centre-to-rim rise is 15. The lowest track floor is 19 below the rim.
+
+![Section through all five seated marbles on one side of the plate](Section.png)
+
+Every track has an R6 bed, a 12 opening measured horizontally at the lower lip and a 4 drop from that lip. The lip blends are about R1.03. The top outside edge is R3. The projection of a nominal Ø10 marble is 6 above every inner lip. Check the last ring first for finger access, as only 2 projects above its outer lip.
+
+| Ring from centre | Radius | Floor Z | Inner lip Z | Outer lip Z | Outer wall from floor | Marble above outer lip |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 40 | 31 | 35 | 37 | 6 | 4 |
+| 2 | 60 | 33 | 37 | 39.5 | 6.5 | 3.5 |
+| 3 | 80 | 35.5 | 39.5 | 42.5 | 7 | 3 |
+| 4 | 100 | 38.5 | 42.5 | 46 | 7.5 | 2.5 |
+| 5 | 120 | 42 | 46 | 50 | 8 | 2 |
+
+## CAD and CAM
+
+| File | Use |
+|---|---|
+| [Marble-Plate.step](Marble-Plate.step) · [STL](Marble-Plate.stl) | One complete wooden body. Prefer STEP for 3D CAM. Import the mesh in mm. |
+| [Hand-Test.step](Hand-Test.step) · [STL](Hand-Test.stl) | One optional sector for a 25 thick sample. |
+| [Assembly.step](Assembly.step) | Review only. Includes the wooden plate and five separate Ø10 spheres. |
+| [00_Review.dxf](DXF/00_Review.dxf) | Annotated plan, section, nominal ball positions and elevations. |
+| [01_Revolve_RZ.dxf](DXF/01_Revolve_RZ.dxf) | One closed profile with true circular arcs. Import at 1:1, set drawing X to radius and drawing Y to height. Revolve 360° about the vertical line X=0. |
+| [02_Track_Centres.dxf](DXF/02_Track_Centres.dxf) | Five reference centrelines and outside diameter. These circles omit the height changes. |
+
+The relief is accessible from above. The finished envelope fits the [nominal TTC-H40 work volume](https://twotrees3d.com/collections/machine/products/twotrees-ttc-h40-cnc-router-machine-20w-laser-module-800w-spindle). Check actual stock, spoilboard, tool reach, holder clearance and clamps in your setup. Simulate roughing and finishing against the STEP solid, especially the short vertical walls on the outer tracks. Cutting the full 50 deep perimeter is a separate reach and workholding decision. No toolpaths or machine code are included.
+
+## Digital verification and rebuild
+
+The STEP solids were reimported. At the nominal resting positions, all five spheres touch both versions of the track profile with zero overlap within CAD tolerance. Both meshes are watertight and their volumes match STEP within 0.02%. The three millimetre DXFs passed the file audit. Physical comfort, tolerances after finishing and retention in motion remain open.
+
+The source is in [source](source/). Work in a copy of the project, as rebuilding replaces the exports. With Python 3.13 and the packages in [requirements.txt](source/requirements.txt), run these commands from the project directory.
+
+```powershell
+python source/build.py
+python source/verify.py
+python source/viewer.py
+python source/fit.py
+python source/drawing.py
+python source/render.py all
+```
+
+[geometry.py](source/geometry.py) defines the radial profile. The CAD build exports the sampled section to [shape.json](shape.json) for the viewer and Blender renders. The annotated dimensions, camera presets and print layout are specific to R01. Check those when revising the geometry. The renderer uses procedural maple as a visual reference. The offline viewer includes [Three.js and its MIT licence](source/package/LICENSE).
