@@ -248,16 +248,56 @@ def newton_profiles(source):
                     x=sign*406
                     section=sh.box(x-6,left,x+6,right) if axis else sh.box(left,y-6,right,y+6)
                     assert any(slot.contains(section) for slot in slots)
-    return cover,core,face,sides,stations
+    # Use the joint lines from the study. Extend each through the curved
+    # edge so small gaps in the drawing cannot leave two rails connected.
+    def divide(poly,layer,offset,match):
+        edges=[poly.boundary]
+        for e in doc.modelspace().query('LINE'):
+            if e.dxf.layer!=layer:continue
+            a,b=(np.array(pt)[:2]-offset for pt in (e.dxf.start,e.dxf.end))
+            if not match(a,b):continue
+            extension=(b-a)*.06
+            seam=sh.LineString([a-extension,b+extension])
+            edges.append(seam)
+        cells=sh.polygonize(sh.get_parts(sh.union_all(edges)))
+        pieces=[q for q in cells.geoms if poly.contains(q.representative_point())]
+        assert len(pieces)==4 and min(p.area for p in pieces)>20000,[(p.bounds,p.area) for p in pieces]
+        assert math.isclose(sum(p.area for p in pieces),poly.area)
+        return pieces
+
+    covers=divide(cover,'Layer Oberteil2',(400,1506),
+                  lambda a,b:abs(abs(b[0]-a[0])-104)<.01 and abs(a[1])<300)
+    cores=divide(core,'0',(400,1506),
+                 lambda a,b:abs(abs(b[1]-a[1])-115)<.01 and abs(a[1])<400)
+    walls=[[translate(p,-400,0) for p in rails_a],
+            divide(sides[1][0],'0',(1300,0),
+                   lambda a,b:abs(abs(a[0])-410)<.01 and 70<abs(b[1]-a[1])<71)]
+    return (covers,cores,face),[(rails,corners) for rails,(_,corners) in zip(walls,sides)],stations
+
+
+def dowels(parts):
+    # One pin per aligned set of 8.2 mm bores, even through three sheets.
+    return sorted(tuple(round(v,3) for v in sh.Polygon(h).centroid.coords[0])
+                  for part in parts for h in part.interiors
+                  if abs(h.bounds[2]-h.bounds[0]-8.2)<.01)
+
+
+def outward(p,centre_y=0):
+    x,y=p.centroid.coords[0]
+    y-=centre_y
+    return (np.sign(x),0) if abs(x)>abs(y) else (0,np.sign(y))
 
 
 def bow():
-    """U-bolt in the XZ plane. Z=0 is the exposed face, nuts sit behind it."""
+    """U-bolt in the XZ plane with Z=0 at the exposed face."""
     # The drawing fixes the 14 mm leg pitch. Hardware section is illustrative.
     pts=[(-7,0,-21)]+[(7*math.cos(t),0,7+7*math.sin(t)) for t in np.linspace(math.pi,0,25)]+[(7,0,-21)]
-    loop=tr.creation.sweep_polygon(sh.Point(0,0).buffer(2.5,quad_segs=4),np.array(pts),engine='earcut')
-    nuts=[tr.creation.cylinder(5.3,5,sections=6).apply_translation((x,0,-14.5)) for x in (-7,7)]
-    return tr.util.concatenate([loop,*nuts])
+    return tr.creation.sweep_polygon(sh.Point(0,0).buffer(2.5,quad_segs=4),np.array(pts),engine='earcut')
+
+
+def nut():
+    hexagon=sh.Polygon([(5.3*math.cos(t),5.3*math.sin(t)) for t in np.arange(6)*math.pi/3])
+    return slab(hexagon.difference(sh.Point(0,0).buffer(2.55,quad_segs=6)),5)
 
 
 def link(height):
@@ -270,23 +310,63 @@ def link(height):
 
 
 def newton_assembly(model,source):
-    cover,core,face,sides,stations=newton_profiles(source)
-    model.mode('frame','Newton','Two matching three-layer panels. Hide the rig and pull the layers apart to inspect the woodwork.',(1.23,-1.47,.94),1250,1190,1.10)
-    # Local stack runs from the exterior cover towards the open centre.
-    # Mirror the order at the top without moving the slightly offset stations.
-    for sign in (-1,1):
-        for key,pieces,z,colour in [('cover',[cover],6,'Yellow'),('clearance',[core],18,'Gold'),('guideFace',face,30,'Yellow')]:
+    layers,sides,stations=newton_profiles(source)
+    model.mode('frame','Newton','Two matching three-layer panels. Choose Exploded to see how the rails and fasteners fit together.',(1.23,-1.47,.94),1250,1190,1.10)
+    # Each part has a list of relative moves in mm over slider intervals.
+    # The first move of an end panel is omitted when inspecting it alone.
+    paths=model.data['explosion']=[]
+    def part(key,geometry,color,pose,role,end,moves,index=-1):
+        model.add(key,geometry,color,pose,(0,0,end),role,index)
+        paths.append(moves)
+
+    def lift(end):
+        return (0,15,0,0,end*235)
+
+    def spread(poly):
+        u,v=outward(poly)
+        return (80,100,u*105,v*105,0)
+
+    def stack(end,depth):
+        return [lift(end),(32,64,0,0,end*depth*175)]
+
+    pins=dowels(layers[0])
+    assert len(set(pins))==20 and pins==dowels(layers[1])==dowels(layers[2])
+    for end in (-1,1):
+        for depth,(key,pieces) in enumerate(zip(('guideFace','clearance','cover'),reversed(layers))):
             for i,p in enumerate(pieces):
-                model.add(key+str(i),lambda:slab(p),colour,matrix((0,0,424+sign*(424-z)-6)),
-                          (0,0,sign*{'cover':3,'clearance':2,'guideFace':1}[key]),'frame')
-    for axis,(panel,corners) in enumerate(sides):
+                pose=matrix((0,0,418+end*(394+12*depth)))
+                part(key+str(i),lambda:slab(p),'Gold' if depth==1 else 'Yellow',pose,'frame',end,
+                     stack(end,depth)+[spread(p)])
+        for x,y in pins:
+            cover=next(p for p in layers[0] if sh.Polygon(p.exterior).contains(sh.Point(x,y)))
+            pose=matrix((x,y,424+end*406))
+            part('panelPin',lambda:tr.creation.cylinder(4,36,sections=24),'Walnut',pose,'dowel',end,
+                 stack(end,2)+[(15,32,0,0,end*94),spread(cover)])
+
+    for axis,(rails,corners) in enumerate(sides):
+        pins=dowels(rails)
+        assert len(set(pins))==16 and pins==dowels(corners)
         for sign in (-1,1):
-            # Centre the wall thickness on the panel slots of the panels.
-            shift=(0,sign,0) if axis==0 else (sign,0,0)
-            for k,poly in enumerate([panel,*corners]):
-                offset=(380 if axis==0 else 406)+(12 if k else 0)
-                transform=matrix((0,sign*offset+6,24),x=90) if axis==0 else matrix((sign*offset-6,0,24),z=90,x=90)
-                model.add(f'wall{axis}_{k}',lambda:slab(poly),'Lime',transform,shift,'frame')
+            # Local coordinates are horizontal, vertical and outward.
+            def vector(u,v,w):
+                return (sign*w,u,v) if axis else (u,sign*w,v)
+            def pose(u,v,w):
+                x,y,z=vector(u,v,w+(406 if axis else 380))
+                return matrix((x,y,z+24),90 if axis else 0,90)
+            # The extrusion points along +X or -Y after rotation.
+            start=(-6 if axis else 6)*sign
+            withdraw=(15,35,*vector(0,0,200)) if axis else (35,55,*vector(0,0,200))
+            brace=(70,86,*vector(0,0,94))
+            for k,poly in enumerate(rails):
+                u,v=outward(poly,400)
+                part(f'rail{axis}_{k}',lambda:slab(poly),'Lime',pose(0,0,start),'frame',0,
+                     [withdraw,(86,100,*vector(u*82,v*82,0))])
+            for k,poly in enumerate(corners):
+                part(f'brace{axis}_{k}',lambda:slab(poly),'Lime',pose(0,0,12+start),'frame',0,
+                     [withdraw,brace])
+            for u,v in pins:
+                part('sidePin',lambda:tr.creation.cylinder(4,24,sections=24),'Walnut',pose(u,v,6),'dowel',0,
+                     [withdraw,(55,70,*vector(0,0,80)),brace])
     # One U-bolt per pair of holes. Crossing cords run at two heights.
     for i in range(10):
         across=i<5
@@ -298,17 +378,44 @@ def newton_assembly(model,source):
             return (c,side*440,z) if across else (side*455,c,z)
         for z in (lo,hi):
             model.rod(pos(-1,z),pos(1,z),1.85,idx=i)
+            paths.append([])
         # Reused rope clip saddle, shown schematically on the lower return.
-        model.add('splice',lambda:tr.creation.box((11,24,7)),'Steel',matrix(pos(0,lo),0 if across else 90),role='splice',index=i)
+        offset=(0,160,0) if across else (160,0,0)
+        part('splice',lambda:tr.creation.box((11,24,7)),'Steel',matrix(pos(0,lo),0 if across else 90),
+             'splice',-1,[lift(-1),(32,64,0,0,110),(64,100,*offset)],i)
         for j,side in enumerate((-1,1)):
             assert pos(side,0)[:2] in stations
             model.rod(pos(side,lo),pos(side,hi),1.85,idx=i)
+            paths.append([])
             for end in (-1,1):
                 pose=matrix(pos(side,424+end*388),90 if across else 0,180 if end==1 else 0)
-                model.add('bow',bow,'Steel',pose,(0,0,end),'bolt',i)
-                model.add('clip'+str(lo),lambda:link(lo-36+3),COLORS[i%5],pose,(0,0,end),'guide',i)
+                x,y,z=pos(side,424+end*388)
+                face=next(p for p in layers[2] if p.contains(sh.Point(x,y)))
+                moves=[lift(end),spread(face)]
+                part('bow',bow,'Steel',pose,'bolt',end,moves+[(64,80,0,0,-end*92)],i)
+                for d in (-7,7):
+                    where=(x if across else x+d,y+d if across else y,z+end*14.5-2.5)
+                    part('nut',nut,'Steel',matrix(where),'nut',end,moves+[(64,80,0,0,end*75)],i)
+                part('clip'+str(lo),lambda:link(lo-36+3),COLORS[i%5],pose,'guide',end,[],i)
             delta=[174,-65,30,-173,130,-120,160,-20,125,-162][i]
             model.ball(pos(side,424+side*delta),i,31,'handle',COLORS[(i+j*2)%5])
+            paths.append([])
+    assert len(paths)==len(model.items)
+    # At full separation even the axis-aligned bounds of the visible
+    # components must be disjoint. Check the same meshes as the viewer.
+    bounds=[]
+    for (key,_,transform,_,role,_),path in zip(model.items,paths):
+        if role in ('line','handle','guide'):
+            assert not path
+            continue
+        pose=np.array(transform)
+        points=np.array(model.cache[key][0])@pose[:3,:3].T+pose[:3,3]
+        points+=np.sum([step[2:] for step in path],axis=0)
+        bounds.append((points.min(axis=0),points.max(axis=0)))
+    assert len(bounds)==290
+    for i,(lo,hi) in enumerate(bounds):
+        for other_lo,other_hi in bounds[:i]:
+            assert np.any((lo>other_hi)|(hi<other_lo)), 'Newton parts still touching in exploded view'
 
 
 def newton(root):

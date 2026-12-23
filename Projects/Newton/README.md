@@ -8,7 +8,11 @@
 
 ## Inspect the assembly
 
-Uncheck **Show balls, cords & hardware** to leave only the wood. Move **Exploded view** to lift both panels off the tabs, then separate the layers and the four green sides. Choose **Top panel** or **Bottom panel** under **Inspect** for a closer look. In either panel view, switch **Show U-bolts & nuts** on and off to see the holes underneath. Scroll to zoom and hold Shift while dragging to pan.
+**Full** shows the assembled frame with the balls, cords, coloured clips, U-bolts, nuts, saddle plates and wooden dowels. Drag a ball to see its partner rise on the opposite face.
+
+**Exploded** hides the balls, cords and coloured clips. It separates all 290 remaining parts, including the individual rails and corner braces. The U-bolts and nuts pull away from opposite sides of the drilled face. The ten saddle plates remain visible near the lower panel.
+
+Move **Separation** to inspect intermediate stages. Choose **Top panel** or **Bottom panel** under **Inspect** to isolate one end. Uncheck **Show hardware & dowels** in the exploded view to see just the woodwork. Scroll to zoom and hold Shift while dragging to pan. Either preset brings the whole frame back into view.
 
 The top and bottom use the same stack, flipped so the bows face the balls. Each panel has three layers, listed from the outside towards the balls.
 
@@ -22,13 +26,13 @@ Each metal bow is the U-bolt from a wire rope clip. Its legs pass through the fa
 
 ## Pull a ball
 
-In **Whole frame**, show the balls and drag one down. Its partner rises by the same distance on the opposite face. Choose any of the ten **Cord pair** options to highlight its path and use **Pull** or **Level this pair**. The five loops in each direction cross at different heights. The vertical runs lengthen in the exploded view to keep the paths visible.
+In **Whole frame**, show the balls and drag one down. Its partner rises by the same distance on the opposite face. Choose any of the ten **Cord pair** options to highlight its path and use **Pull** or **Level this pair**. The five loops in each direction cross at different heights.
 
 ## Drawing basis
 
 The [four-sided V2 study](DXF/Studies/Newton_Test_v2.dxf) matches the photographed frame's four rows of guides and the two- and three-tab sides. The viewer combines the slots from layer 0 with the Ø35 mm holes from `Layer Unterteil 1` in a single middle layer. The paired holes follow `Layer Unterteil 2`. This is a reconstruction for visual inspection. The original drawing keeps these patterns on separate outlines.
 
-The model measures 968 × 938 × 848 mm overall and assumes 12 mm stock for all three layers. The Ø62 mm balls, purchased hardware and cord paths are illustrative. Check actual hardware fit before machining.
+The model measures 968 × 938 × 848 mm overall and assumes 12 mm stock for all three layers. The 104 dowels follow aligned Ø8.2 mm bores. The viewer assumes flush Ø8 mm dowels, 36 mm long through the panels and 24 mm through the sides and braces. The Ø62 mm balls, purchased hardware and cord paths are illustrative. Check actual hardware fit before machining.
 
 ## Inspect the eight sheets
 

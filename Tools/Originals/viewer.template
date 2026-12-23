@@ -87,8 +87,9 @@ footer{padding:7px 20px;gap:6px}
 <main><article>
 {% else %}<body><main><article>
 <header><div>{{ home }} &nbsp; <small> Originals</small><h1>{{ title }}</h1>{{ credit }}</div>
-<nav><button id="persp">Oblique</button><button id="top">Top</button><button id="side">Side</button></nav>
-</header>
+{% if newton %}<nav aria-label="Assembly view"><button id="full" aria-pressed="true">Full</button><button id="exploded" aria-pressed="false">Exploded</button></nav>
+{% else %}<nav><button id="persp">Oblique</button><button id="top">Top</button><button id="side">Side</button></nav>
+{% endif %}</header>
 {{ display }}
 {% endif %}<div id="stage"><img id="fallback" hidden src="Overview.png" alt="Project render"></div>
 <footer><span id="guide">Drag to rotate · Scroll to zoom · {% if newton %}Shift + drag to pan{% else %}Arrow keys to turn{% endif %}</span>
@@ -101,8 +102,8 @@ footer{padding:7px 20px;gap:6px}
 {% endif %}<div id="newton" hidden>
 {% if newton %}<label for="assembly">Inspect</label>
 <select id="assembly"><option value="0">Whole frame</option><option value="1">Top panel</option><option value="-1">Bottom panel</option></select>
-<label for="rig"><input id="rig" type="checkbox" checked><span id="rigLabel">Show balls, cords &amp; hardware</span></label>
-<label for="explode">Exploded view <output id="percent" for="explode">0%</output></label>
+<label for="rig"><input id="rig" type="checkbox" checked><span id="rigLabel">Show balls, cords, clips &amp; hardware</span></label>
+<label for="explode">Separation <output id="percent" for="explode">0%</output></label>
 <input id="explode" type="range" min="0" max="100" step="1" value="0">
 <p id="layers"></p>
 <div id="pullControls">
@@ -198,7 +199,7 @@ function selectPair(){
  $('height').value=Math.round(424-front.mesh.position.z);$('mm').textContent=$('height').value+' mm';
  for(const item of items)if(item.role==='line'){
    item.mesh.material=mats[(item.index===index?'Highlight':'Cord')+true];
-   item.mesh.scale.set(index===item.index?1.75:1,index===item.index?1.75:1,{{ 'item.mesh.scale.z' if newton else '1' }})
+   item.mesh.scale.set(index===item.index?1.75:1,index===item.index?1.75:1,1)
  }
  draw()
 }
@@ -209,43 +210,49 @@ function pull(mm){
 {% if newton %} const initialPull=items.find(a=>a.role==='handle'&&a.index===index&&a.sign===1).origin.z-424;
  for(const a of items)if(a.role==='splice'&&a.index===index){
    const axis=index<5?'y':'x';
-   a.mesh.position[axis]=value+a.origin[axis]-initialPull;
+   a.travel=value-initialPull;
+   a.mesh.position[axis]=a.origin[axis]+a.travel;
  }
 {% endif %} $('height').value=value;$('mm').textContent=value+' mm';draw()
 }
 {% if newton %}function updateAssembly(keepZoom=false){
  if(mode!=='frame')return;
- const end=Number($('assembly').value),rig=$('rig').checked,t=Number($('explode').value)/100;
- $('rigLabel').textContent=end?'Show U-bolts & nuts':'Show balls, cords & hardware';
- $('percent').textContent=$('explode').value+'%';
+ const end=Number($('assembly').value),hardware=$('rig').checked,t=Number($('explode').value);
+ const strung=!end&&t===0;
+ $('full').setAttribute('aria-pressed',String(strung&&hardware));
+ $('exploded').setAttribute('aria-pressed',String(!end&&t===100&&hardware));
+ $('rigLabel').textContent=strung?'Show balls, cords, clips & hardware':'Show hardware & dowels';
+ $('percent').textContent=t+'%';
  $('explode').setAttribute('aria-valuetext',$('percent').textContent);
- $('pullControls').hidden=!!end||!rig;
+ $('pullControls').hidden=!strung||!hardware;
  $('layers').textContent=end?'The cover sits over Ø35 mm pockets. Each pocket aligns with two Ø7 mm holes in the face.':
-   rig?'Hide the rig to separate the green sides too.':'The panels lift off the tabs first. The gold layers have clearance holes for the nuts.';
- // Clear the tabs before spreading the panel layers and withdrawing the walls.
- const lift=end?0:145*Math.min(1,t*4);
- const progress=end?t:Math.max(0,(t-.25)/.75);
- const gap=(end?220:180)*progress;
- for(const a of items){
+   t?'The cords, balls and clips are hidden. The rails separate last.':'Choose Exploded to take the frame apart, or move the slider a little at a time.';
+ for(const [i,a] of items.entries()){
    const {mesh,origin,shift,role}=a;
-   const side=Math.sign(shift.z);
-   mesh.visible=end?side===end&&(role==='frame'||(rig&&role==='bolt')):rig||role==='frame';
-   if(!mesh.visible)continue;
-   if(role==='frame'&&!side){
-     const spread=shift.x?Math.min(1,progress*2):Math.max(0,progress*2-1);
-     mesh.position.copy(origin).addScaledVector(shift,rig?0:160*spread);
-   }else if(role==='frame'||role==='bolt'||role==='guide'){
-     // The face carries its bolts and links. The core and cover move further out.
-     mesh.position.z=origin.z+side*(lift+(Math.abs(shift.z)-1)*gap);
-   }else if(role==='line'&&Math.abs(origin.z-424)<.01){
-     const length=mesh.geometry.boundingBox.max.z-mesh.geometry.boundingBox.min.z;
-     mesh.scale.z=1+2*lift/length;
-   }else if(role==='line'||role==='splice'){
-     mesh.position.z=origin.z+Math.sign(origin.z-424)*lift;
+   const loose=role==='line'||role==='handle'||role==='guide';
+   const inView=!end||(shift.z===end&&role!=='splice');
+   mesh.visible=inView&&(role==='frame'||(hardware&&(!loose||strung)));
+   if(!mesh.visible||loose)continue;
+   mesh.position.copy(origin);
+   if(role==='splice'&&strung)mesh.position[a.index<5?'y':'x']+=a.travel||0;
+   for(const [start,finish,x,y,z] of data.explosion[i]){
+     // An isolated panel has no side tabs to clear.
+     if(end&&start===0)continue;
+     const progress=Math.max(0,Math.min(1,(t-start)/(finish-start)));
+     mesh.position.x+=x*progress;
+     mesh.position.y+=y*progress;
+     mesh.position.z+=z*progress;
    }
  }
  frame(keepZoom)
 }
+function preset(percent){
+ if(mode!=='frame')choose('frame');
+ $('assembly').value='0';$('rig').checked=true;$('explode').value=percent;
+ updateAssembly()
+}
+$('full').onclick=()=>preset(0);
+$('exploded').onclick=()=>preset(100);
 $('assembly').onchange=()=>updateAssembly();
 $('rig').onchange=()=>updateAssembly(true);
 $('explode').oninput=()=>updateAssembly(true);
@@ -283,8 +290,10 @@ function choose(next){
 {% else %} $('splitlabel').textContent=mode==='fit'?'Separate puzzle pieces':'Separate layers';
 {% endif %} angle('oblique');
 {% if newton %} if(mode==='frame'){
-   $('assembly').value='0';$('rig').checked=true;$('explode').value=0;
-   $('cord').value='0';selectPair();updateAssembly()
+   $('cord').value='0';selectPair();preset(0)
+ }else{
+   $('full').setAttribute('aria-pressed','false');
+   $('exploded').setAttribute('aria-pressed','false')
  }
 {% else %} if(mode==='frame'){$('cord').value='0';selectPair()}{% endif %}
 }
@@ -295,7 +304,7 @@ $('pos').oninput=e=>{
  $('distance').textContent=e.target.value+' mm';draw()
 };
 $('show').onchange=arrange;$('amount').oninput=arrange;
-{% if not compact_header %}$('persp').onclick=()=>angle('oblique');$('top').onclick=()=>angle('top');$('side').onclick=()=>angle('side');{% endif %}$('reset').onclick=()=>choose(mode);
+{% if not compact_header and not newton %}$('persp').onclick=()=>angle('oblique');$('top').onclick=()=>angle('top');$('side').onclick=()=>angle('side');{% endif %}$('reset').onclick=()=>choose(mode);
 function turn(dx,dy,scale=1){
  yaw+=dx;pitch=Math.max(-1.57,Math.min(1.5707,pitch+dy));zoom=Math.min(6,Math.max(.5,zoom*scale));draw()
 }
