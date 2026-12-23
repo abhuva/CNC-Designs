@@ -16,7 +16,7 @@
 | Middle | `Juggleboard_v1_Compact_Bottom.dxf` | 60 mm |
 | Base | `Juggleboard_v1_Compact_Bottom.dxf` | 60 mm |
 
-Align the sheets with four 8 mm wooden dowels and glue the stack together. In the viewer, choose **Side** and move **Separate layers** to see where each sheet sits.
+Align the sheets with four 8 mm wooden dowels and glue the stack together. In the viewer, drag to rotate the board and use **Separate layers** to open a gap of up to 120 mm between adjacent sheets. The displayed gap is for inspection only.
 
 ## Ball clearance
 

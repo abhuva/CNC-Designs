@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+from jinja2 import Environment, StrictUndefined
 
 src=Path(__file__).resolve().parent
 repo=src.parents[1]
@@ -10,14 +11,18 @@ notes={
  'Puzzle':'Two identical sets of four pieces on the complete sheet. A single set is shown assembled.',
  'Domino-Board/Originals':'These early drawings predate the current removable board. The deck, plates and rail are separate studies.'
 }
-template=(src/'viewer.template').read_text(encoding='utf-8')
-template=template.replace('__DISPLAY__',(src.parent/'Rendering/display.html').read_text(encoding='utf-8'))
+env=Environment(undefined=StrictUndefined,keep_trailing_newline=True)
+template=env.from_string((src/'viewer.template').read_text(encoding='utf-8'))
+display=(src.parent/'Rendering/display.html').read_text(encoding='utf-8')
+library=(src/'package/build/three.min.js').read_text(encoding='utf-8')
+license_text=(src/'package/LICENSE').read_text(encoding='utf-8')
 for dest,info in notes.items():
     folder=repo/'Projects'/dest
     data=(folder/'view.json').read_text()
-    html=template.replace('__TITLE__',json.loads(data)['name']).replace('__INFO__',info).replace('__DATA__',data)
     credit = '<div class="origin">Original idea by Craig Quat (<a href="https://www.quatprops.net/">Quatprops</a>)</div>' if dest in {'Juggleboard', 'Tracks', 'Newton', 'Domino-Board/Originals'} else ''
-    html=html.replace('__CREDIT__',credit)
-    html=html.replace('__LIB__',(src/'package/build/three.min.js').read_text(encoding='utf-8'))
-    html=html.replace('__LICENSE__',(src/'package/LICENSE').read_text(encoding='utf-8'))
+    html=template.render(
+        compact_header=dest=='Juggleboard', title=json.loads(data)['name'],
+        credit=credit, display=display, data=data, info=info,
+        library=library, license_text=license_text,
+    )
     (folder/'Review.html').write_bytes(html.encode())
