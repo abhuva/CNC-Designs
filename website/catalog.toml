@@ -1,0 +1,36 @@
+[[project]]
+slug = "domino-board"
+title = "Domino Board"
+folder = "Domino-Board"
+image = "Domino.png"
+revision = "R04"
+size = "960 × 600 mm"
+summary = "Tip the first hinged card to send a wave down one of five lanes."
+
+[[project]]
+slug = "marble-plate"
+title = "Marble Plate"
+folder = "Marble-Plate"
+image = "Marble-Plate.png"
+revision = "R02"
+size = "Ø280 × 25 mm"
+summary = "Guide five marbles with your fingertips around stepped wooden tracks."
+
+[[project]]
+slug = "curved-tracks"
+title = "Curved Tracks"
+folder = "Curved-Tracks"
+image = "Together.png"
+revision = "R01"
+size = "900 × 118 mm"
+summary = "Release a stageball on one slope and catch it on the other. Join lanes with magnets."
+
+[[project]]
+slug = "marble-plate-three"
+title = "Marble Plate · Three tracks"
+folder = "Marble-Plate/Three-Track"
+image = "Marble-Plate.png"
+revision = "R01"
+size = "Ø200 × 25 mm"
+summary = "The compact plate puts three marbles within a 40 mm finger span."
+parent = "marble-plate"

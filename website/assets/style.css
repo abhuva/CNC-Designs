@@ -1,0 +1,95 @@
+*{box-sizing:border-box}
+:root{--ink:#172f30;--muted:#48605e;--accent:#075e54;--line:#cbd5ca;--paper:#fbfaf4;--orange:#ec632d;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+html{scroll-padding-top:24px}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.6 "Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:.2em}
+a:hover{color:#af411a}
+a:focus-visible{outline:3px solid #e97845;outline-offset:5px}
+img{display:block;max-width:100%;height:auto}
+.wrap{width:min(1190px,88%);margin:auto}
+.bar,nav,.brand,.btn,.line,.actions,.more{display:flex;align-items:center}
+.bar,.line{justify-content:space-between}
+header{border-bottom:1px solid var(--line)}
+header .bar{min-height:84px}
+.brand,nav a,.btn,.cardlink,.back,.sticky a{text-decoration:none}
+.brand{font-size:23px;letter-spacing:-.05em;gap:12px;font-weight:720;color:var(--ink)}
+nav{gap:34px;font-size:15px;font-weight:600}
+nav a{color:var(--ink)}
+nav .active{color:var(--accent);box-shadow:0 2px var(--accent)}
+.github span{font-size:17px}
+.skip{position:absolute;top:-100px;background:white;padding:10px}
+.skip:focus{top:0;z-index:2}
+.hero,.intro{display:grid;grid-template-columns:1.04fr 1fr;align-items:center;gap:3%;padding:clamp(34px,4.4vw,70px) 0}
+.hero{background:radial-gradient(ellipse at 75% 50%,#edf2e844,transparent 58%)}
+.eyebrow,.label{font:600 12px/1.6 var(--mono);letter-spacing:.105em;text-transform:uppercase;color:var(--accent)}
+.eyebrow{display:flex;align-items:center;gap:10px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--orange)}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.047em;text-wrap:balance}
+h1{font-size:clamp(46px,5vw,71px);font-weight:680;line-height:1.04;margin:20px 0}
+.hero h1{font-size:clamp(38px,4.72vw,65px);letter-spacing:-.062em}
+h1 em{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:1.2em;line-height:1;letter-spacing:-.055em;color:var(--accent)}
+.hero p,.intro p{max-width:465px;color:var(--muted);font-size:clamp(17px,1.42vw,20px);line-height:1.53;margin:0 0 26px}
+.btn{display:inline-flex;font-size:15px;line-height:1;gap:20px;padding:14px 21px;border-radius:7px;background:var(--accent);color:white;font-weight:650;border:1px solid var(--accent)}
+.btn:hover{background:#123d38;color:white}
+.btn span{font-size:20px;font-weight:400}
+.plain{background:transparent;color:var(--accent)}
+.drawing img{width:100%}
+.line{border-top:1px solid var(--line);padding:30px 0 24px}
+h2{font-size:clamp(31px,3vw,40px);font-weight:650}
+.label{color:var(--muted);letter-spacing:.07em}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.card{display:flex;flex-direction:column}
+.cardlink{color:var(--ink)}
+.cover,.photo{overflow:hidden;background:#d4d7d4;border-radius:12px}
+.cover{aspect-ratio:1.52}
+.cover img{width:100%;height:100%;object-fit:cover}
+.card h3{display:flex;justify-content:space-between;align-items:center;font-size:clamp(23px,2.1vw,30px);margin-top:19px;font-weight:650}
+.card h3 span{color:var(--accent);font-weight:400;font-size:.95em}
+.card p,.notes{color:var(--muted)}
+.card p{font-size:16px;line-height:1.5;margin:12px 0 17px}
+.more{margin-top:auto;gap:18px;font-size:14px;font-weight:600;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);margin:80px 0 0;padding:30px 0;font-size:14px}
+.back{display:inline-block;margin:34px 0 0;font-size:15px;font-weight:600}
+.intro{padding:32px 0 52px}
+.intro h1{font-size:clamp(40px,4.2vw,58px)}
+.photo img{width:100%}
+.actions{margin-top:28px;gap:12px;flex-wrap:wrap}
+.variant{display:inline-block;margin-top:20px;font-size:16px}
+.book{display:grid;grid-template-columns:24% minmax(0,1fr);gap:6%;border-top:1px solid var(--line);padding-top:46px}
+.notes{max-width:790px;overflow-wrap:anywhere;line-height:1.7}
+.sticky{position:sticky;top:24px;display:grid;gap:13px;font-size:15px;line-height:1.4}
+.sticky .label{margin-bottom:5px}
+.notes>:first-child{margin-top:0}
+.notes h2,.notes h3,.notes strong{color:var(--ink)}
+.notes h2{margin:1.5em 0 .7em;font-size:32px}
+.notes h3{margin:1.5em 0 .7em;font-size:24px}
+.notes .headerlink{visibility:hidden;text-decoration:none;padding-left:.3em}
+.notes h2:hover .headerlink,.notes h3:hover .headerlink{visibility:visible}
+.notes img{margin:24px auto;border-radius:10px;max-height:620px}
+.notes table,.notes pre{display:block;overflow-x:auto;font-size:15px}
+.notes table{border-collapse:collapse;line-height:1.45;color:var(--ink)}
+.notes td,.notes th{border-bottom:1px solid var(--line);text-align:left;padding:.75em .95em;min-width:6.5em}
+.notes th,.notes pre,.notes code{background:#ebefe6}
+.notes code{font: .9em var(--mono)}
+.notes pre{padding:20px;border-radius:8px;line-height:1.6}
+.notes li{margin:.65em 0}
+.workshop{max-width:790px;margin:60px auto}
+@media(min-width:851px) and (prefers-reduced-motion:no-preference){
+ .cover img{transition:transform .28s}
+ .cardlink:hover img{transform:scale(1.035)}
+}
+@media(max-width:850px){
+ .wrap{width:91%}.grid{gap:16px}.hero h1{font-size:4.85vw}.hero p,.intro p{font-size:16px}.card h3{font-size:22px}
+ .book{display:block}.sticky{position:static;display:flex;flex-wrap:wrap;gap:10px 20px;margin-bottom:32px}.sticky .label{width:100%}
+ .btn{font-size:14px;padding:12px;gap:9px}
+}
+@media(max-width:700px){
+ .wrap{width:89%}header .bar{flex-wrap:wrap;gap:16px;padding:18px 0}nav{gap:22px;font-size:14px}
+ .brand{font-size:21px}.brand img{width:35px}.hero,.intro,.grid{grid-template-columns:1fr;gap:22px}
+ .hero{padding:40px 0 16px}.hero h1{font-size:clamp(34px,9vw,54px);margin:15px 0}
+ .hero p{margin-bottom:20px}.drawing{max-width:450px;margin:auto}.line{padding:25px 0 20px}
+ .grid{gap:39px}.card h3{font-size:26px;margin-top:16px}.intro{padding:20px 0 30px}
+ .book{padding-top:24px}.notes h2{font-size:26px}.notes{font-size:16px}.notes ol,.notes ul{padding-left:22px}
+ footer{margin-top:52px}footer .bar{display:grid;gap:10px}.label,.eyebrow{font-size:11px}
+}
+@media(max-width:540px){nav{width:100%;justify-content:space-between}}

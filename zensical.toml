@@ -1,0 +1,12 @@
+[project]
+site_name = "CNC Designs"
+site_url = "https://abhuva.github.io/CNC-Designs/"
+site_description = "Open CNC plans for functional juggling by Marc Bielert. Try the 3D models and download the drawings."
+site_author = "Marc Bielert"
+repo_url = "https://github.com/abhuva/CNC-Designs"
+docs_dir = "website/generated"
+site_dir = "site"
+
+[project.theme]
+custom_dir = "website/theme"
+language = "en"

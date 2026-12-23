@@ -7,3 +7,8 @@ __pycache__/
 # Local desktop metadata
 Thumbs.db
 .DS_Store
+
+# Zensical website build output
+/site/
+/.cache/
+/website/generated/

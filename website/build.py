@@ -1,0 +1,165 @@
+"""Assemble the public catalogue from the versioned project files."""
+from pathlib import Path
+from html.parser import HTMLParser
+from urllib.parse import urlsplit, unquote
+from zipfile import ZipFile, ZIP_DEFLATED
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tomllib
+
+import yaml
+
+WEB = Path(__file__).resolve().parent
+ROOT = WEB.parent
+DOCS = WEB / "generated"
+SITE = ROOT / "site"
+REPO = "https://github.com/abhuva/CNC-Designs"
+PROJECTS = ROOT / "Projects"
+catalog = tomllib.loads((WEB / "catalog.toml").read_text(encoding="utf-8"))["project"]
+routes = {item["folder"]: item["slug"] for item in catalog}
+tracked = subprocess.check_output(
+    ["git", "ls-files", "-z", "--", "Projects"], cwd=ROOT
+).decode().split("\0")
+tracked = [ROOT / f for f in tracked if f]
+
+
+def read(path):
+    return path.read_text(encoding="utf-8-sig").strip()
+
+
+def write_page(slug, title, body, **meta):
+    directory = DOCS / slug
+    directory.mkdir(parents=True, exist_ok=True)
+    front = yaml.safe_dump(dict(title=title, **meta), allow_unicode=True, sort_keys=False)
+    (directory / "index.md").write_text(f"---\n{front}---\n\n{body}\n", encoding="utf-8")
+
+
+def project_notes(folder):
+    """Keep local CAD/viewer links and route source references to GitHub."""
+    path = PROJECTS / folder
+    text = read(path / "README.md").split("\n", 1)[1]
+    def link(match):
+        href = match[1]
+        url = urlsplit(href)
+        if href.startswith("#"):
+            return "](" + re.sub("-+", "-", href) + ")"
+        if url.scheme or not url.path:
+            return match[0]
+        dest = (path / url.path).resolve()
+        name = dest.relative_to(PROJECTS).as_posix()
+        if not dest.exists():
+            raise FileNotFoundError(name)
+        if name.endswith("/README.md"):
+            route = routes[dest.parent.relative_to(PROJECTS).as_posix()]
+            target = f"../{route}/index.md" + ("#" + url.fragment if url.fragment else "")
+        elif dest.is_dir() or "/source/" in name or dest.suffix == ".json":
+            kind = "tree" if dest.is_dir() else "blob"
+            target = f"{REPO}/{kind}/main/Projects/{name}"
+        else:
+            target = "../files/" + name
+        return "](" + target + ")"
+    return re.sub(r"\]\(([^)]+)\)", link, text).strip()
+
+
+def generate():
+    for item in catalog:
+        folder = item["folder"]
+        item["family"] = folder.split("/")[0]
+        item["files"] = "files/" + folder
+        item["versions"] = [
+            {"title": other["title"], "slug": other["slug"]}
+            for other in catalog if other.get("parent") == item["slug"]
+        ]
+        for asset in (item["image"], "Review.html", "README.md"):
+            if PROJECTS / folder / asset not in tracked:
+                raise ValueError(f"{folder}/{asset} is missing from Git")
+    write_page("", "CNC Designs", "", kind="home", projects=[i for i in catalog if not i.get("parent")])
+    for item in catalog:
+        alt = [v for v in catalog if v["family"] == item["family"] and v != item]
+        body = project_notes(item["folder"])
+        body = re.sub(r"^!\[.*?\]\(" + re.escape("../" + item["files"] + "/" + item["image"]) + r"\)$", "", body, flags=re.M)
+        write_page(item["slug"], item["title"], body, kind="project", design=item, related=alt)
+    workshop = []
+    for name in ("Construction-Principles", "CNC-Tolerances", "Materials"):
+        text = read(ROOT / "Documentation" / (name + ".md"))
+        text = text.replace("../Projects/Domino-Board/README.md", "../domino-board/index.md")
+        text = text.replace("../Library/Materials/", REPO + "/tree/main/Library/Materials")
+        workshop.append("#" + text)
+    workshop.append("## Component library\n\n" + "\n".join(
+        f"- [{read(path).splitlines()[0].lstrip('# ')}]({REPO}/blob/main/{path.relative_to(ROOT).as_posix()})"
+        for path in sorted((ROOT / "Library").glob("*/*.md"))
+    ))
+    workshop.append("## Licence and credits\n\n" + read(ROOT / "CREDITS.md").split("\n", 1)[1].replace(
+        "(LICENSE)", f"({REPO}/blob/main/LICENSE)"))
+    write_page("workshop", "Workshop", "\n\n".join(workshop), kind="workshop")
+
+
+def bundle():
+    for family in sorted({i["family"] for i in catalog}):
+        target = DOCS / "files" / family
+        target.mkdir(parents=True, exist_ok=True)
+        with ZipFile(target / (family + ".zip"), "w", ZIP_DEFLATED) as bundle:
+            for path in tracked:
+                relative = path.relative_to(PROJECTS)
+                if relative.parts[0] != family:
+                    continue
+                bundle.write(path, relative.as_posix())
+                if "source" not in relative.parts and path.suffix.lower() in (
+                    ".step", ".stl", ".dxf", ".html", ".png", ".svg", ".jpg", ".webp"
+                ):
+                    out = DOCS / "files" / relative
+                    out.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(path, out)
+            for name in ("LICENSE", "CREDITS.md"):
+                bundle.write(ROOT / name, family + "/" + name)
+    shutil.copytree(WEB / "assets", DOCS / "studio", dirs_exist_ok=True)
+
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.refs = []
+        self.ids = set()
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if "id" in values:
+            self.ids.add(values["id"])
+        for attr in ("href", "src"):
+            if attr in values:
+                self.refs.append(values[attr])
+
+
+def verify():
+    pages = {}
+    for page in [SITE / "index.html", *SITE.glob("*/index.html")]:
+        parser = Links()
+        parser.feed(read(page))
+        pages[page.resolve()] = parser
+    errors = []
+    for page, tags in pages.items():
+        for ref in tags.refs:
+            url = urlsplit(ref)
+            if url.scheme or url.netloc:
+                continue
+            path = (page.parent / unquote(url.path)).resolve() if url.path else page
+            if path.is_dir():
+                path /= "index.html"
+            if not path.is_relative_to(SITE) or not path.is_file():
+                errors.append(f"{page.name} in {page.parent.name} -> {ref}")
+            elif url.fragment and path in pages and url.fragment not in pages[path].ids:
+                errors.append(f"Missing anchor {ref} from {page.parent.name}")
+    if errors:
+        raise ValueError("\n".join(errors))
+    print(f"Checked {len(pages)} site pages and their local links.")
+
+
+if __name__ == "__main__":
+    os.chdir(ROOT)
+    generate()
+    bundle()
+    subprocess.run([sys.executable, "-m", "zensical", "build", "--clean", "--strict"], check=True)
+    verify()

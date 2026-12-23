@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 370" fill="none" stroke="#146058" stroke-width="1.5">
+<defs>
+ <pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".92" fill="#bdd0c7" stroke="none"/></pattern>
+ <linearGradient id="edge"><stop stop-color="#b5cfbe"/><stop offset=".37" stop-color="#e0eade"/><stop offset="1" stop-color="#aed0bc"/></linearGradient>
+ <radialGradient id="ball" cx=".28" cy=".2" r=".94"><stop stop-color="#ffab70"/><stop offset="1" stop-color="#ec572d"/></radialGradient>
+ <g id="marble" stroke-width="1.2"><circle cy="3" r="9" stroke="none" fill="#235440" opacity=".18"/><circle r="8.5" fill="url(#ball)" stroke="#b7401e"/><path d="M-5 -2q1 -3 4 -3" stroke="#fff1d6" stroke-width="2" stroke-linecap="round"/></g>
+</defs>
+<rect x="4" y="12" width="582" height="346" fill="url(#dots)" stroke="none"/>
+<g transform="translate(288 155)">
+<ellipse cy="53" cx="4" rx="211" ry="97" fill="#b7cfc2" stroke="none" opacity=".37"/>
+<path d="M-218 0v34a218 99 0 0 0 436 0V0" fill="url(#edge)" stroke-width="2"/>
+<path d="M-218 10a218 99 0 0 0 436 0" opacity=".44" stroke-width=".8"/>
+<path d="M-218 16a218 99 0 0 0 436 0" opacity=".44" stroke-width=".8"/>
+<path d="M-218 22a218 99 0 0 0 436 0" opacity=".44" stroke-width=".8"/>
+<path d="M-218 28a218 99 0 0 0 436 0" opacity=".44" stroke-width=".8"/>
+<ellipse rx="218" ry="99" fill="#f3f6e9" stroke-width="2"/>
+<ellipse cy="-3" rx="214" ry="97"/>
+<g transform="translate(0 1)"><ellipse rx="197" ry="89.15" fill="#b8d5c6"/><ellipse cy="4" rx="194" ry="86.15" stroke-width="1" fill="#dde9d9"/><ellipse cy="5" rx="178" ry="80.15" fill="#f9f8ed"/><ellipse cy="2" rx="176" ry="79.15" fill="#f3f6e9" stroke-width="1"/></g>
+<g transform="translate(0 4)"><ellipse rx="166" ry="75.2" fill="#b8d5c6"/><ellipse cy="4" rx="163" ry="72.2" stroke-width="1" fill="#dde9d9"/><ellipse cy="5" rx="147" ry="66.2" fill="#f9f8ed"/><ellipse cy="2" rx="145" ry="65.2" fill="#f3f6e9" stroke-width="1"/></g>
+<g transform="translate(0 7)"><ellipse rx="135" ry="61.25" fill="#b8d5c6"/><ellipse cy="4" rx="132" ry="58.25" stroke-width="1" fill="#dde9d9"/><ellipse cy="5" rx="116" ry="52.25" fill="#f9f8ed"/><ellipse cy="2" rx="114" ry="51.25" fill="#f3f6e9" stroke-width="1"/></g>
+<g transform="translate(0 10)"><ellipse rx="104" ry="47.3" fill="#b8d5c6"/><ellipse cy="4" rx="101" ry="44.3" stroke-width="1" fill="#dde9d9"/><ellipse cy="5" rx="85" ry="38.3" fill="#f9f8ed"/><ellipse cy="2" rx="83" ry="37.3" fill="#f3f6e9" stroke-width="1"/></g>
+<g transform="translate(0 13)"><ellipse rx="73" ry="33.35" fill="#b8d5c6"/><ellipse cy="4" rx="70" ry="30.35" stroke-width="1" fill="#dde9d9"/><ellipse cy="5" rx="54" ry="24.35" fill="#f9f8ed"/><ellipse cy="2" rx="52" ry="23.35" fill="#f3f6e9" stroke-width="1"/></g>
+<path d="M-249 0H244M0 -126v254" stroke-width=".8" stroke-dasharray="9 5 1 5" opacity=".74"/>
+<path d="M-6 15h12m-6 -6v12" stroke-width="1.2"/>
+<use href="#marble" x="-161" y="41"/>
+<use href="#marble" x="42" y="-65"/>
+<use href="#marble" x="117" y="25"/>
+<use href="#marble" x="-48" y="-30"/>
+<use href="#marble" x="-21" y="39"/>
+<g stroke-width="1" stroke="#32766c"><path d="M-218 43v127m436-127v127m0-10H39m-78 0h-179M230 0h38m-38 34h38M258 0v34"/>
+<path d="M-209 157l-9 3 9 3m418-6 9 3-9 3M255 8l3-8 3 8m-6 18 3 8 3-8" fill="#32766c"/></g>
+<g fill="#205f55" font-family="monospace" font-size="15" stroke="none" text-anchor="middle" letter-spacing="1"><text y="165">Ø280</text><text x="277" y="22">25</text></g>
+</g></svg>

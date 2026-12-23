@@ -1,0 +1,23 @@
+# Publishing CNC Designs
+
+Push to `main` to rebuild [the catalogue](https://abhuva.github.io/CNC-Designs/) and deploy it with [GitHub Actions](https://github.com/abhuva/CNC-Designs/actions/workflows/pages.yml). The workflow can also be started manually. Pages uses the GitHub Actions source.
+
+## Add a design
+
+1. Put the complete design in `Projects/Design-Name/` with its README, cover render and offline `Review.html`. Use relative links within the project. Keep the third-party licences with the files.
+2. Add a `[[project]]` entry in [catalog.toml](catalog.toml) and a row to the [repository catalogue](../README.md). For a variant, set `parent` to the main entry’s slug and put the files inside the same project folder. Use the Marble Plate as an example. Check the variant link text in [the template](theme/main.html).
+3. Stage the new files with Git before previewing. The builder reads the Git file list to package each project with its source and credits. Both Marble Plate versions travel in the same archive.
+4. Preview the page and viewer. Commit the changes and push to `main`.
+
+## Local preview
+
+From the repository root with Python 3.13 on Windows, run the following.
+
+```powershell
+python -m venv .venv
+.venv/Scripts/python -m pip install -r website/requirements.txt
+.venv/Scripts/python website/build.py
+.venv/Scripts/python -m http.server 8000 --bind 127.0.0.1 --directory site
+```
+
+Open [localhost](http://127.0.0.1:8000/). The builder stages the project notes and downloads in `website/generated/`, runs a strict Zensical build and checks local links and fragment identifiers in the generated pages. Change the project files, [catalogue](catalog.toml), [theme](theme/main.html) or [assets](assets/) and run the builder again. Treat `website/generated/` and `site/` as disposable output.

@@ -24,6 +24,10 @@ Open the HTML viewer locally in a browser. Keep the whole project folder togethe
 - [Tools](Tools/README.md) · DXF, rendering and verification
 - [New project template](Templates/Project/README.md) · Copy into `Projects/<Design-Name>/` and add a row to the catalogue
 
+## Website
+
+Push to `main` to rebuild the Zensical site. [Add a design or preview locally](website/README.md).
+
 ## Export a project
 
 To share the current working files, copy the project folder. To package the last committed version, run this from the repository root.
