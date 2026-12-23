@@ -1,0 +1,22 @@
+Component,Count,Stock,Width or OD mm,Height or length mm,Thickness mm
+Plinth,2,Plywood,990.0,860.0,18
+Foot,8,Hardwood,8.0,60.0,
+BackBase,1,Plywood,954.0,763.0,18
+FrontBase,2,Plywood,227.0,763.0,18
+EndBase,2,Plywood,808.0,728.0,18
+Edge,40,Hardwood,8.0,44.0,
+BackTop,1,Plywood,954.0,728.0,18
+FrontTop,2,Plywood,227.0,728.0,18
+EndTop,2,Plywood,204.0,728.0,18
+Splice,2,Plywood,184.0,316.0,18
+Lock,16,Hardwood,16.0,66.0,
+LockCap,16,Hardwood,24.0,8.0,
+Keeper,30,Hardwood,5.0,36.0,
+Through,6,Plywood,920.0,160.0,18
+Stop,14,Plywood,160.0,74.0,18
+Fence,28,Plywood,104.0,56.0,18
+Pivot,14,Plywood,80.0,42.0,18
+Slide,14,Plywood,80.0,42.0,18
+Axle,14,Hardwood,14.0,234.0,
+AxleCap,14,Hardwood,24.0,8.0,
+Catch,1,Plywood,920.0,160.0,18

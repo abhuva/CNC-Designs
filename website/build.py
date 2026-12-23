@@ -126,7 +126,7 @@ def bundle():
                     continue
                 bundle.write(path, relative.as_posix())
                 if "source" not in relative.parts and path.suffix.lower() in (
-                    ".step", ".stl", ".dxf", ".html", ".png", ".svg", ".jpg", ".webp", ".txt"
+                    ".step", ".stl", ".dxf", ".csv", ".html", ".png", ".svg", ".jpg", ".webp", ".txt"
                 ):
                     out = DOCS / "files" / relative
                     out.parent.mkdir(parents=True, exist_ok=True)

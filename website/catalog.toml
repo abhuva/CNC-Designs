@@ -28,6 +28,16 @@ size = "900 × 118 mm"
 summary = "Release a stageball on one slope and catch it on the other. Join lanes with magnets."
 
 [[project]]
+slug = "cascade"
+title = "Cascade"
+folder = "Cascade"
+image = "Cascade.png"
+revision = "R01"
+size = "Ø80 ball · 728 mm modules"
+summary = "Set the ramps on a wooden frame and follow a stageball as it drops from one lane to the next."
+status = "Concept · stability testing pending"
+
+[[project]]
 slug = "marble-plate-three"
 title = "Marble Plate · Three tracks"
 folder = "Marble-Plate/Three-Track"

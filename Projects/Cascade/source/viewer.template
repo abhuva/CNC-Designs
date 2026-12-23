@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cascade · Ramp workshop</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153a38;background:#fcfbf6;font:15px/1.5 system-ui,sans-serif}
+header,footer,.row,nav,label{display:flex;align-items:center;gap:8px}header{padding:10px 20px;gap:18px;border-bottom:1px solid #d5dfd9;flex-wrap:wrap}
+h1,h2{font:normal 30px/1.1 Georgia,serif;margin:0;letter-spacing:-.03em}h2{font-size:27px;margin:4px 0 10px}
+small,.eyebrow{font-weight:700;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#466960}
+a,button,select{font:600 14px/1.4 system-ui,sans-serif;color:inherit;padding:8px 13px;border:1px solid #b9d1c9;border-radius:20px;cursor:pointer;background:#ffffffc9;text-decoration:none}
+button:hover,a:hover{background:#e5efeb}button[aria-pressed=true],#play{background:#125d52;color:white;border-color:#125d52}
+button:disabled,#play:disabled{opacity:.52;cursor:default}select{width:100%;border-radius:8px;padding:8px 9px;font-weight:500;min-width:0}
+header .display-tools{margin-left:auto;padding:0;gap:10px}body{display:flex;flex-direction:column;height:100dvh}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 326px}
+article{min-height:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 42% 34%,#fffdf9,#dce5e1)}
+#stage{flex:1;position:relative;min-height:0}canvas{position:absolute;inset:0;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+#fallback{max-width:100%;max-height:100%;position:absolute;inset:0;margin:auto}
+aside{padding:18px 22px;overflow:auto}footer{justify-content:space-between;padding:8px 20px;color:#46645f;font-size:13px}
+.row>*{flex:1}label{flex-wrap:wrap;font-weight:550;font-size:14px;gap:4px}label+label{margin-top:12px}.row label{margin:0;min-width:0}
+p{font-size:14px;color:#48635e;margin:10px 0}hr{border:none;border-top:1px solid #d6dfd8;margin:13px 0}
+output{margin-left:auto;color:#066254;font-variant-numeric:tabular-nums}input{accent-color:#105e55}input[type=range]{width:100%}
+#pins{padding:10px 12px;border-radius:8px;background:#e8f0ea;color:#154e46;font-size:14px;font-weight:600;line-height:1.55}
+#pins div{display:flex;justify-content:space-between}#pins span{font-variant-numeric:tabular-nums}
+#play{min-width:110px}.tick{font-size:13px;margin:9px 0 13px}#paths{margin:12px 0 8px}
+[hidden]{display:none!important}
+@media(max-width:1100px){header{gap:9px;padding:8px 12px}header small{display:none}header .display-tools{margin:auto}}
+@media(max-width:830px){body{height:auto}main{display:block}header{justify-content:center;gap:6px 12px}h1{font-size:24px}nav{gap:5px}
+#stage{height:51svh;min-height:325px}footer{padding:5px 13px;font-size:12px}aside{padding:16px 21px}header .display-tools{width:100%}header button,header a{padding:7px 10px}}
+</style></head>
+<body><header><a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/">⌂ Home</a>
+<h1>Cascade</h1><small>R01</small>
+<nav aria-label="Inspect"><button data-mode="tower">Tower</button><button data-mode="transfer">Transfer</button><button data-mode="ramp">Ramp</button></nav>
+__DISPLAY__
+</header>
+<main><article><div id="stage"><img id="fallback" hidden src="Cascade.png" alt="Cascade, seven ramps on two stacked modules"></div>
+<footer><span id="guide">Drag to rotate · Scroll to zoom · Shift + drag to pan</span><button id="reset">Reset</button></footer></article>
+<aside>
+<small>Prototype · Ø80 stageball</small><h2 id="heading">Seven ramps</h2>
+<div class="row"><label>Frame<select id="levels"><option value="2">Two modules</option><option value="1">One module</option></select></label>
+<label>Ramps<select id="count"></select></label></div>
+<p id="size"></p><hr>
+<label>Adjust ramp<select id="which"></select></label>
+<div class="row" style="margin-top:12px"><label>High row<select id="row"></select></label>
+<label>Slope<select id="angle"><option value="0">Level</option><option value="1">2.67°</option><option value="2">5.33°</option></select></label></div>
+<label class="tick"><input id="all" type="checkbox" checked>Apply slope to every ramp</label>
+<div id="pins"></div>
+<p id="note">Count holes from the base. Leave at least seven rows between high pins.</p>
+<label class="tick" id="wood"><input id="hide" type="checkbox">Hide the frame</label>
+<label id="separate" hidden>Separate parts<input id="split" type="range" min="0" max="100" value="0"></label>
+<hr><small>Ball path</small>
+<label id="paths">Position <output id="position"></output><input id="path" type="range" min="0" max="1000" value="40"></label>
+<div class="row"><button id="play">Play path</button><button id="restart">Start</button></div>
+<p id="motion"></p>
+<p>Illustrative motion. Bounce, friction and stability still need workshop tests.</p>
+</aside></main>
+<script>/* __LICENSE__ */
+__LIB__
+</script>
+<script>
+const data=__DATA__, T=THREE, $=id=>document.getElementById(id);
+const scene=new T.Scene(),host=$('stage'),camera=new T.OrthographicCamera(-1,1,1,-1,.1,12000);
+camera.up.set(0,0,1);
+let renderer,mode='tower',yaw,pitch,zoom,target,extent,down,timer,steps,rows,selected,route,ball;
+const solids=[],geo={},materials={},groups=data.groups;
+try{renderer=new T.WebGLRenderer({antialias:true,alpha:true})}
+catch(e){$('fallback').hidden=false;$('guide').textContent='Static preview · Enable WebGL for rotation'}
+if(renderer){
+ renderer.setPixelRatio(Math.min(2,devicePixelRatio));host.appendChild(renderer.domElement);
+ renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label','3D assembly. Turn with arrow keys. Use plus and minus to zoom.');
+ scene.add(new T.AmbientLight(0xfffaf4,1.1));
+ for(const [x,y,z,n] of [[-4,-3,6,1.88],[3,2,1,1.05],[1,-1,-3,.5]]){
+  const light=new T.DirectionalLight(0xffffff,n);light.position.set(x,y,z);scene.add(light)
+ }
+}
+const display=renderer&&createDisplay(T,renderer,scene,camera,draw);
+for(const [key,[verts,faces]] of Object.entries(data.meshes)){
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts.flat(),3));
+ g.setIndex(faces.flat());g.computeVertexNormals();geo[key]=g
+}
+for(const [k,color] of Object.entries({Birch:0xe6b77c,Hub:0xac6c39,Teal:0x138780,Lake:0x246ca5,Amber:0xffae38,Vermilion:0xec4825})){
+ materials[k]=new T.MeshPhongMaterial({color,shininess:k==='Vermilion'?58:15,flatShading:k!=='Vermilion',specular:k==='Vermilion'?0x999999:0x111111})
+}
+function draw(){
+ if(!renderer||!target)return;
+ const w=host.clientWidth,h=host.clientHeight;
+ if(!w||!h)return;
+ if(renderer.domElement.clientWidth!==w||renderer.domElement.clientHeight!==h)renderer.setSize(w,h);
+ const span=Math.max(extent[0],extent[1]*w/h)/zoom;
+ camera.left=-span/2;camera.right=span/2;camera.top=span*h/w/2;camera.bottom=-camera.top;
+ camera.position.set(Math.cos(pitch)*Math.sin(yaw),-Math.cos(pitch)*Math.cos(yaw),Math.sin(pitch)).multiplyScalar(4000).add(target);
+ camera.lookAt(target);camera.updateProjectionMatrix();display.render(target,Math.max(...extent))
+}
+const sign=i=>i%2?-1:1, height=i=>50+28*rows[i], tall=()=>+$('levels').value===2;
+const move=(x,y,z)=>new T.Matrix4().makeTranslation(x,y,z);
+function pose(i){
+ const p=move(-300*sign(i),0,height(i));
+ p.multiply(new T.Matrix4().makeRotationZ(i%2?Math.PI:0));
+ p.multiply(new T.Matrix4().makeRotationY(Math.atan2(28*steps[i],600)));
+ return p.multiply(move(300,0,36))
+}
+function centre(i,x){
+ const mat=pose(i),m=mat.elements,z=Math.sqrt(700);
+ return new T.Vector3((x-m[12]-m[8]*z)/m[0],0,z).applyMatrix4(mat)
+}
+function add(k,c,m){
+ const obj=new T.Mesh(geo[k],materials[c]);
+ if(display&&['Birch','Teal','Lake'].includes(c))display.outline(obj);
+ obj.applyMatrix4(m);scene.add(obj);solids.push(obj);return obj
+}
+function group(name,mat,split=0){
+ for(const [k,c,m] of groups[name]){
+   const local=new T.Matrix4().set(...m.flat());
+   if(split){
+     const delta={Stop:106,Fence:64,Pivot:-97,Slide:-97}[k]||0;
+     local.elements[14]+=delta*split;
+     if(k==='Fence')local.elements[13]+=Math.sign(m[1][3])*50*split;
+   }
+   add(k,c,mat.clone().multiply(local))
+ }
+}
+function options(id,from,to,current,text){
+ const el=$(id);el.replaceChildren();
+ for(let i=from;i<=to;i++)el.add(new Option(text(i),i));
+ el.value=current
+}
+function setup(n){
+ const limit=tall()?7:3;
+ options('count',1,limit,n,i=>String(i));
+ rows=Array.from({length:n},(_,i)=>(tall()?47:21)-7*i);
+ steps=rows.map(()=>1);selected=0;
+ if(n===1&&mode==='transfer')mode='ramp';
+ rebuild(true)
+}
+function stop(){
+ cancelAnimationFrame(timer);timer=null;$('play').textContent='Play path'
+}
+function rebuild(refit=false){
+ stop();
+ const n=rows.length,last=n-1;
+ const transfer=mode==='transfer',single=mode==='ramp',split=single?+$('split').value/100:0;
+ if(transfer)selected=Math.min(selected,last-1);
+ const i=selected;
+ document.querySelectorAll('nav button').forEach(b=>{
+   b.disabled=b.dataset.mode==='transfer'&&n===1;b.setAttribute('aria-pressed',String(b.dataset.mode===mode))
+ });
+ options('which',0,transfer?last-1:last,i,j=>'Ramp '+(j+1)+' · '+(j===last?'Catch':sign(j)>0?'Right drop':'Left drop'));
+ options('row',i===last?3:rows[i+1]+7,i===0?(tall()?47:21):rows[i-1]-7,rows[i],j=>'Row '+(j+1));
+ $('angle').value=steps[i];
+ $('size').textContent=(tall()?1492:764)+' mm high · 990 × 860 mm base';
+ $('heading').textContent=transfer?'Two-ramp transfer':single?'Ramp construction':n+(n===1?' ramp':' ramps');
+ $('wood').hidden=mode!=='tower';$('separate').hidden=!single;
+ $('note').textContent=single?'The round bore is the pivot. The short slot takes up the change in pin spacing.':
+ transfer?'The outlet stop sits 16 mm further in than the receiving stop. Both ends have side fences.':
+ 'Count rows from the bottom. Space high pins at least seven rows apart. Move lower ramps down first.';
+ const left=rows[i]+1-(sign(i)<0?steps[i]:0),right=rows[i]+1-(sign(i)>0?steps[i]:0);
+ $('pins').innerHTML='<div>Left pin <span>Row '+left+'</span></div><div>Right pin <span>Row '+right+'</span></div><div>Fall over 600 mm <span>'+steps[i]*28+' mm</span></div>';
+ for(const obj of solids)scene.remove(obj);solids.length=0;
+ if(!single&&!transfer&&!$('hide').checked){
+   group('base',new T.Matrix4());if(tall())group('upper',new T.Matrix4())
+ }
+ const start=mode==='tower'?0:i,end=single?i:transfer?i+1:last;
+ route=[];
+ for(let j=start;j<=end;j++){
+   const p=pose(j);
+   group(j===last?'catch':'drop',p,split);group('fittings',p,split);
+   group('pin',move(-sign(j)*300,-split*185,height(j)-97*split));
+   group('pin',move(sign(j)*300,-split*185,height(j)-28*steps[j]-97*split));
+   const a=centre(j,-sign(j)*(j===0?180:367)),b=centre(j,sign(j)*367);
+   route.push({a,b,j,time:[2,1.7,1.22][steps[j]]});
+   if(j<end)route.push({a:b,b:centre(j+1,sign(j)*367),j,time:.40,drop:true})
+ }
+ ball=add('Ball','Vermilion',new T.Matrix4());
+ ball.visible=!split;
+ const level=route.some(seg=>!steps[seg.j]&&!seg.drop);
+ $('play').disabled=level||!!split;$('path').disabled=$('restart').disabled=!!split;
+ $('motion').textContent=split?'Reassemble the ramp to trace the path.':level?'A level ramp needs a push. Use Position to trace the path manually.':'Follow the intended route through the visible ramps.';
+ if(refit){
+   zoom=1;yaw=single?-.54:transfer?.3:.38;pitch=single?.8:transfer?.54:.32;
+   extent=single?[1220,680]:tall()?[1550,1840]:[1470,1170];
+ }
+ if(transfer)extent=[1150,Math.max(860,height(start)-height(end)+580)];
+ target=mode==='tower'?new T.Vector3(0,0,tall()?708:368):new T.Vector3(0,0,(height(start)+height(end))/2+35);
+ $('path').value=0;position()
+}
+function position(){
+ let t=+$('path').value/1000*route.reduce((a,b)=>a+b.time,0);
+ for(const seg of route){
+  if(t<=seg.time||seg===route.at(-1)){
+   const f=Math.min(1,t/seg.time);
+   ball.position.lerpVectors(seg.a,seg.b,steps[seg.j]?f*f:f);
+   $('position').textContent=seg.drop?'Drop '+(seg.j+1):'Ramp '+(seg.j+1);
+   break
+  }
+  t-=seg.time
+ }
+ draw()
+}
+$('play').onclick=()=>{
+ if(timer){stop();return}
+ if(+$('path').value>=1000)$('path').value=0;
+ const duration=1000*route.reduce((a,b)=>a+b.time,0);
+ const start=performance.now()-duration*+$('path').value/1000;
+ $('play').textContent='Pause';
+ function tick(now){
+   $('path').value=Math.min(1000,Math.max(0,1000*(now-start)/duration));position();
+   if(+$('path').value<1000)timer=requestAnimationFrame(tick);else stop()
+ }
+ timer=requestAnimationFrame(tick)
+};
+$('path').oninput=()=>{stop();position()};
+$('restart').onclick=()=>{stop();$('path').value=0;position()};
+$('levels').onchange=()=>setup(tall()?7:3);
+$('count').onchange=e=>setup(+e.target.value);
+$('which').onchange=e=>{selected=+e.target.value;rebuild()};
+$('angle').onchange=e=>{if($('all').checked)steps.fill(+e.target.value);else steps[selected]=+e.target.value;rebuild()};
+$('row').onchange=e=>{rows[selected]=+e.target.value;rebuild()};
+$('hide').onchange=()=>rebuild();
+$('split').oninput=()=>rebuild();
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;rebuild(true)});
+$('reset').onclick=()=>{mode='tower';$('levels').value=2;$('hide').checked=false;$('all').checked=true;$('split').value=0;setup(7)};
+function turn(dx,dy,scale=1){
+ yaw+=dx;pitch=Math.max(-1.55,Math.min(1.55,pitch+dy));zoom=Math.min(8,Math.max(.5,zoom*scale));draw()
+}
+host.onpointerdown=e=>{host.setPointerCapture(e.pointerId);down={x:e.clientX,y:e.clientY,pan:e.shiftKey}};
+host.onpointermove=e=>{
+ if(!down)return;
+ const dx=down.x-e.clientX,dy=e.clientY-down.y;
+ if(down.pan)target.add(new T.Vector3(dx,dy,0).multiplyScalar((camera.right-camera.left)/host.clientWidth).applyQuaternion(camera.quaternion));
+ else turn(dx*.009,dy*.009);
+ down.x=e.clientX;down.y=e.clientY;if(down.pan)draw()
+};
+host.onlostpointercapture=()=>down=null;
+host.onwheel=e=>{if(renderer){e.preventDefault();turn(0,0,Math.exp(-e.deltaY*.001))}};
+host.onkeydown=e=>{const cmd={ArrowRight:[.13,0],ArrowLeft:[-.13,0],ArrowUp:[0,.13],ArrowDown:[0,-.13],'+':[0,0,1.15],'-':[0,0,.87]}[e.key];if(cmd){e.preventDefault();turn(...cmd)}};
+setup(7);new ResizeObserver(draw).observe(host)
+</script></body></html>
