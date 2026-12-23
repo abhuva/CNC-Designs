@@ -1,0 +1,107 @@
+"""Render perspective covers for the home page with Blender's Python module."""
+import argparse
+import json
+from pathlib import Path
+import runpy
+import sys
+import tomllib
+
+import bpy
+import numpy as np
+from mathutils import Vector
+
+WEB = Path(__file__).resolve().parent
+ROOT = WEB.parent
+OUT = WEB / "assets" / "previews"
+
+
+def studio(item):
+    """Reuse the project's assembly, lights and materials without rendering its drawings."""
+    folder = ROOT / "Projects" / item["folder"]
+    source = folder / "source"
+    if item.get("archive"):
+        source = ROOT / "Tools" / "Originals"
+    sys.path.insert(0, str(source))
+    try:
+        renderer = runpy.run_path(str(source / "render.py"))
+    finally:
+        sys.path.pop(0)
+    if item["slug"] == "marble-plate":
+        return renderer["populate"](renderer["data"], "Marble-Plate"), (-.44, -1, .84)
+
+    if item.get("archive"):
+        data = json.loads((folder / "view.json").read_bytes())
+        choice = next(iter(data["views"]))
+    elif item["slug"] == "domino-board":
+        # The published viewer carries the mesh, including on a fresh checkout.
+        html = (folder / "Review.html").read_text(encoding="utf-8")
+        data, _ = json.JSONDecoder().raw_decode(html.rsplit("const data=", 1)[1])
+        choice = "board"
+    else:
+        data = json.loads((folder / "assembly.json").read_bytes())
+        choice = next(k for k, view in data["views"].items() if view[4] + ".png" == item["image"])
+    return renderer["model"](data, choice), data["views"][choice][0]
+
+
+def fit_camera(camera, objects, direction, aspect):
+    """Fit the projected mesh, including the corners nearest the camera."""
+    bpy.context.view_layer.update()
+    world = []
+    for obj in objects:
+        xyz = np.empty(3 * len(obj.data.vertices), dtype=np.float32)
+        obj.data.vertices.foreach_get("co", xyz)
+        transform = np.asarray(obj.matrix_world)
+        world.append(xyz.reshape(-1, 3) @ transform[:3, :3].T + transform[:3, 3])
+    vertices = np.concatenate(world)
+    centre = (vertices.min(axis=0) + vertices.max(axis=0)) / 2
+    axis = Vector(direction).normalized()
+    rotation = (-axis).to_track_quat("-Z", "Y")
+    x, y, z = ((vertices - centre) @ np.asarray(rotation.to_matrix())).T
+    camera.rotation_euler = rotation.to_euler()
+    camera.data.type = "PERSP"
+    camera.data.sensor_fit = "HORIZONTAL"
+    camera.data.lens = 42
+    focal = camera.data.lens / camera.data.sensor_width
+
+    # Sensor shifts centre the silhouette without changing the viewing angle.
+    near = z.max() + camera.data.clip_start
+    far = near + 4 * np.ptp(vertices, axis=0).max()
+    for _ in range(24):
+        distance = (near + far) / 2
+        scale = focal / (distance - z)
+        u, v = x * scale, y * scale
+        if max(np.ptp(u), np.ptp(v) * aspect) > .875:
+            near = distance
+        else:
+            far = distance
+    camera.location = Vector(centre) + axis * distance
+    camera.data.shift_x = (u.min() + u.max()) / 2
+    camera.data.shift_y = (v.min() + v.max()) / 2
+
+
+def render(item):
+    objects, direction = studio(item)
+    scene = bpy.context.scene
+    width, height = (900, 750) if item.get("archive") else (912, 600)
+    fit_camera(scene.camera, objects, direction, width / height)
+    scene.render.resolution_x = width
+    scene.render.resolution_y = height
+    scene.cycles.samples = 8
+    scene.render.image_settings.file_format = "WEBP"
+    scene.render.image_settings.quality = 91
+    scene.render.filepath = str(OUT / (item["slug"] + ".webp"))
+    bpy.ops.render.render(write_still=True)
+
+
+if __name__ == "__main__":
+    catalog = tomllib.loads((WEB / "catalog.toml").read_text(encoding="utf-8"))["project"]
+    cards = {item["slug"]: item for item in catalog if not item.get("parent")}
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("slugs", nargs="*", help="Project slugs to render (default is all cards)")
+    args = parser.parse_args()
+    OUT.mkdir(exist_ok=True)
+    for slug in args.slugs or cards:
+        if slug not in cards:
+            parser.error(f"Unknown card {slug}")
+        print(f"Rendering {slug}", flush=True)
+        render(cards[slug])

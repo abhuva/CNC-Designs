@@ -38,7 +38,7 @@
   {% for p in page.meta.projects if p.archive == archive %}
     <article class="card">
       <a class="cardlink" href="{{ p.files }}/Review.html" aria-label="View {{ p.title | e }} in 3D">
-        <div class="cover"><img src="{{ p.files }}/{{ p.image }}" alt="{{ p.title | e }} model"><span class="viewer-label">3D viewer</span></div>
+        <div class="cover"><img src="studio/previews/{{ p.slug }}.webp" alt="{{ p.title | e }} model"><span class="viewer-label">3D<span> viewer</span></span></div>
         <h3>{{ p.title | e }} <span aria-hidden="true">↗</span></h3>
       </a>
       <p>{{ p.summary | e }}</p>

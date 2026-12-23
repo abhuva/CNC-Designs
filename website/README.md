@@ -6,8 +6,21 @@ Push to `main` to rebuild [the catalogue](https://abhuva.github.io/CNC-Designs/)
 
 1. Put the complete design in `Projects/Design-Name/` with its README, cover render and offline `Review.html`. Use relative links within the project. Keep the third-party licences with the files. Each card image opens the viewer and the link below it opens the project page. Include the top-left Home link from the existing viewer templates. The site builder makes this link relative for local previews and keeps the public URL in ZIP downloads.
 2. Add a `[[project]]` entry in [catalog.toml](catalog.toml) and a row to the [repository catalogue](../README.md). For a variant, set `parent` to the main entry’s slug and put the files inside the same project folder. Use the Marble Plate as an example. Set `label` for the short link between versions. For an original drawing set, use `archive = true` and include an `Originals.json` inventory. The build checks the list of DXFs and their SHA-256 digests before packaging.
-3. Stage the new files with Git before previewing. The builder reads the Git file list to package each project with its source and credits. Both Marble Plate versions travel in the same archive.
+3. Render the new home page card as described below. Stage the new files with Git before previewing. The builder reads the Git file list to package each project with its source and credits. Both Marble Plate versions travel in the same archive.
 4. Preview the page and viewer. Commit the changes and push to `main`.
+
+## Perspective previews
+
+The home page uses [WebP renders](assets/previews/) named after each top-level project slug. The dimensioned illustration and the images on individual project pages have separate sources. Pages serves the committed previews, so the website build needs no Blender installation.
+
+After changing a model, use Python 3.13 with the Blender module in a separate rendering environment. From the repository root, render a single card with the following commands.
+
+```powershell
+python -m pip install bpy==5.3.1
+python website/render_previews.py newton
+```
+
+Omit the slug to render all cards. The [renderer](render_previews.py) reuses the project geometry, materials and lighting. It fits the perspective camera to the projected model at each card’s aspect ratio. For a new geometry format, adapt `studio()` to load the assembly. Commit the updated WebP files with the design.
 
 ## Local preview
 
