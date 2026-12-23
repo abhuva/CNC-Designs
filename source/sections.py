@@ -16,28 +16,33 @@ def dim(base,a,b,angle=0):
 def cross(x,y):
     for dx1,dy1 in [(6,0),(0,6)]:
         m.add_line((x-dx1,y-dy1),(x+dx1,y+dy1),dxfattribs={'layer':'Axes'})
-note(0,916,'DOMINO    /    R03      Longitudinal sections',18)
-note(0,885,'1:1    mm      |      Through the card centres. Rails omitted.      |      REVIEW ONLY',9)
+note(0,952,'DOMINO    /    R04      Longitudinal sections',18)
+note(0,918,'1:1    mm      |      Card centres. Rail tabs omitted.      |      REVIEW ONLY',9)
 for i,(phase,label) in enumerate([(0,'01    Left end raised'),((N-1)/2,'02    Centre transition'),(N-1,'03    Right end raised')]):
-    y=(2-i)*299+36
+    y=(2-i)*315+36
     note(0,y+221,label,10)
     line(rect(0,y,L,th))
-    for x in [inset,L-inner]: line(rect(x,y+th,th,stop))
+    for x in [inset,L-inner]:
+        line(rect(x,y+th,th,stop))
+        line(rect(x,y-12,th,12))
+        for xx in (x-1.8,x+th+1.8): m.add_circle((xx,y-4),1.75,dxfattribs={'layer':'Axes'})
+    for x in [6,L-18]: line(rect(x,y-18,th,18))
+    m.add_line((0,y-18),(L,y-18),dxfattribs={'layer':'Frame'})
     for j,t in enumerate(row.pose(phase)):
         line([(x+xs[0],Y+y+z0) for x,Y in row.corners(j,t)],'Cards')
         cross(xs[j],y+z0)
     if i==0:
-        dim((0,y-25),(0,y),(L,y))
+        dim((0,y-33),(0,y),(L,y))
         dim((-29,y),(inset,y+th),(inset,y+th+stop),90)
         dim((995,y),(L,y+th),(xs[-1],y+z0),90)
         dim((0,y+140),(xs[3],y+z0),(xs[4],y+z0))
         note(559,y+142,'10 pivots   /   9 equal spaces',8)
     if i==1:
-        dim((0,y-24),(0,y),(xs[0],y+z0))
-        dim((0,y-24),(xs[-1],y+z0),(L,y))
+        dim((0,y-32),(0,y),(xs[0],y+z0))
+        dim((0,y-32),(xs[-1],y+z0),(L,y))
     if i==2:
-        dim((0,y-22),(inner,y+th),(xs[0],y+z0))
-        dim((0,y-22),(xs[-1],y+z0),(L-inner,y+th))
+        dim((0,y-32),(inner,y+th),(xs[0],y+z0))
+        dim((0,y-32),(xs[-1],y+z0),(L-inner,y+th))
 note(1070,855,'Card    /    6 mm',10)
 x,y=1140,641
 card.draw(m,x-span,y-foot,0,'Cards')

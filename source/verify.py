@@ -1,4 +1,5 @@
-﻿from pathlib import Path
+﻿import math
+from pathlib import Path
 import cadquery as cq
 
 from build import row,assembly,parts,N,root,step,rail_c,span,sideplay,gap,bore,ear,card_t,body,disc_t,od,disc_in,disc_c,rail_in,rail_out,overlap,engagement,th,fit,bit,along,orient,move,tilt,xs,z0
@@ -28,11 +29,11 @@ def check_joints():
         assert vol<.0001,(n,m,vol)
         tested.add(key)
     print('Joint pairs',sorted(tested))
-if __name__=='__main__':
-    validate('Single_lane.step',37,assembly(True,[N-1]))
-    validate('Domino.step',173,assembly())
+def validate_step():
+    validate('Single_lane.step',53,assembly(True,[N-1]))
+    validate('Domino.step',233,assembly())
     validate('Disc.step',1)
-    import math
+def validate_fit():
     rim=od/2-bit/2-math.hypot((card_t+fit)/2-bit/math.sqrt(8),(ear+fit)/2-bit/math.sqrt(8))
     print('Minimum rim at cutter relief',rim)
     assert gap>0 and rim>1 and span+sideplay<step/2
@@ -46,6 +47,37 @@ if __name__=='__main__':
     print('Minimum gap between neighbouring lanes',step-2*(span+sideplay))
     print('End angles', [round(degrees(t),2) for t in row.pose(0)])
     check_joints()
+def validate_support():
+    from build import longstrip,endstrip,trialstrip,lower,upper,end5,end1,base5,base1,cord,stand_h,seat_at,tabdepth
+    for part,number in [(lower,8),(upper,2),(end5,6),(end1,2)]:
+        loop=part.loops[0]
+        arcs=[(x,y,X,Y) for (x,y,u),(X,Y,_) in zip(loop,loop[1:]+loop[:1]) if abs(u)==1 and abs(math.hypot(X-x,Y-y)-4)<1e-6]
+        assert len(arcs)==number,(part.name,arcs)
+        print(part.name,'R2 seats',len(arcs))
+    for single,counts in [(True,12),(False,56)]:
+        solids=assembly(single)
+        placed=[(k,parts[k].located(loc)) for n,k,c,loc in solids]
+        rings=[part for k,part in placed if k=='Ring']
+        assert len(rings)==counts
+        frames=[part for k,part in placed if 'Border' in k]
+        assert len(frames)==4 and all(abs(f.BoundingBox().zmin+stand_h)<1e-4 for f in frames)
+        tabs=[part for k,part in placed if k.startswith('Stop') or k=='Rail']
+        assert all(abs(s.BoundingBox().zmin+12)<1e-4 for s in tabs)
+        assert all(r.BoundingBox().zmin>-12 for r in rings)
+        print('Rings',len(rings),'support clearance',stand_h-(tabdepth-th))
+        def boxgap(a,b):
+            return sum(max(0,getattr(a,k+'min')-getattr(b,k+'max'),getattr(b,k+'min')-getattr(a,k+'max'))**2 for k in 'xyz')**.5
+        boxes=[r.BoundingBox() for r in rings]
+        supports=[r.BoundingBox() for r in frames]
+        clearance=min(boxgap(a,b) for a,b in combinations(boxes,2))
+        edge=min(boxgap(a,b) for a in boxes for b in supports)
+        print('Ring to ring, ring to border',clearance,edge)
+        assert clearance>.85 and edge>2.35
+        for box,f in zip(supports,frames):
+            for b in tabs:
+                if boxgap(box,b.BoundingBox())==0: assert f.intersect(b).Volume()<1e-6
+
+def validate_cards():
     # Test the nearly horizontal pair at opposing axial limits in both directions.
     for phase in (0,N-1):
         angles=row.pose(phase)
@@ -57,4 +89,11 @@ if __name__=='__main__':
             d=card.distance(disc)
             print('Closest disc to adjacent card',phase,side,d)
             assert d>.499
+
+if __name__=='__main__':
+    import sys
+    tasks={'step':validate_step,'fit':validate_fit,'support':validate_support,'cards':validate_cards}
+    for task in sys.argv[1:] or tasks:
+        tasks[task]()
+        print(task,'passed')
 

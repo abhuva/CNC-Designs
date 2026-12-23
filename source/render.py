@@ -49,7 +49,7 @@ def mat(name,rgb,grain=False,ply=False):
         mix.inputs[2].default_value=(*(u*1.22 for u in rgb),1)
         link(fac,mix.inputs[0]);link(mix.outputs[0],pr.inputs[0])
     return m
-materials={'Birch':mat('Birch',(.79,.526,.28),True),'Edge':mat('Edge',(.6,.326,.144),ply=True),
+materials={'Rubber':mat('Rubber',(.022,.035,.038)),'Birch':mat('Birch',(.79,.526,.28),True),'Edge':mat('Edge',(.6,.326,.144),ply=True),
  'Teal':mat('Teal',(.012,.315,.32),True),'Amber':mat('Amber',(.98,.423,.034),True),
  'Lake':mat('Lake',(.04,.202,.42),True),
  'Hub':mat('Hub',(.46,.19,.055),True),'Ground':mat('Ground',(.64,.69,.72))}
@@ -88,6 +88,9 @@ def model(data,choice):
             cache[key,color]=mesh
         o=obj(name,cache[key,color]);objs.append(o)
         o.matrix_world=Matrix(transform)
+        if color=='Rubber':
+            for face in o.data.polygons: face.use_smooth=True
+            continue
         mod=o.modifiers.new('Soft edge','BEVEL');mod.width=.22 if key in ['Disc','Card','Rail','Cap','LowerCut','UpperCut'] else .55
         mod.segments=3;mod.limit_method='ANGLE';mod.angle_limit=.38;mod.use_clamp_overlap=False
         mod.harden_normals=True
@@ -109,12 +112,13 @@ def render(data,choice,direction,w,h,margin,filename,fast):
     cam.data.ortho_scale=max(xmax-xmin,(ymax-ymin)*w/h)*margin*max(1,h/w)
     scene.render.resolution_x=w//2 if fast else w
     scene.render.resolution_y=h//2 if fast else h
-    scene.cycles.samples=3 if fast else 5
+    scene.cycles.samples=3 if fast else 4
     scene.render.filepath=str(out/(filename+'.png'))
     b.ops.render.render(write_still=True)
     for o in objs: b.data.objects.remove(o,do_unlink=True)
 if __name__=='__main__':
     data=json.loads((out/'assembly.json').read_text())
-    for choice,params in data['views'].items():
+    for choice in ['joint','bottom','board','trial','detail']:
+        params=data['views'][choice]
         if choice in sys.argv or 'all' in sys.argv: render(data,choice,*params,'fast' in sys.argv)
 
