@@ -1,0 +1,27 @@
+[
+  {
+    "file": "DXF/Domino V1.dxf",
+    "sha256": "b6e3bf11bbf511a8b4214cc46150535fd31dc967275fd51782ca74ba9973e96f",
+    "units": 4,
+    "entities": 353,
+    "layers": {
+      "0": 257,
+      "Hilfslinien": 96
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Domino Board.dxf",
+    "sha256": "ba8f3f7e1a1505550203d238579b916fe13ee230629ba557d77d92e54be607c3",
+    "units": 4,
+    "entities": 511,
+    "layers": {
+      "0": 12,
+      "Draw": 19,
+      "Plates": 480
+    },
+    "errors": 0,
+    "fixes": 0
+  }
+]

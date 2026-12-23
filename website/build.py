@@ -3,6 +3,8 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 from zipfile import ZipFile, ZIP_DEFLATED
+import hashlib
+import json
 import os
 import re
 import shutil
@@ -69,8 +71,22 @@ def generate():
         folder = item["folder"]
         item["family"] = folder.split("/")[0]
         item["files"] = "files/" + folder
+        item.setdefault("archive", False)
+        item.setdefault("status", "Original drawings" if item["archive"] else "Workshop test pending")
+        if item["archive"]:
+            root = PROJECTS / folder
+            manifest = root / "Originals.json"
+            records = json.loads(read(manifest))
+            files = [root / entry["file"] for entry in records]
+            expected = {p for p in tracked if p.is_relative_to(root / "DXF") and p.suffix.lower() == ".dxf"}
+            if manifest not in tracked or not expected or set(files) != expected or len(files) != len(expected):
+                raise ValueError(f"{folder} DXF inventory differs from Git")
+            for path, entry in zip(files, records):
+                if hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
+                    raise ValueError(f"Original DXF changed: {path.name}")
+            item["drawings"] = [entry["file"] for entry in records]
         item["versions"] = [
-            {"title": other["title"], "slug": other["slug"]}
+            {"title": other.get("label", other["title"]), "slug": other["slug"]}
             for other in catalog if other.get("parent") == item["slug"]
         ]
         for asset in (item["image"], "Review.html", "README.md"):
@@ -108,7 +124,7 @@ def bundle():
                     continue
                 bundle.write(path, relative.as_posix())
                 if "source" not in relative.parts and path.suffix.lower() in (
-                    ".step", ".stl", ".dxf", ".html", ".png", ".svg", ".jpg", ".webp"
+                    ".step", ".stl", ".dxf", ".html", ".png", ".svg", ".jpg", ".webp", ".txt"
                 ):
                     out = DOCS / "files" / relative
                     out.parent.mkdir(parents=True, exist_ok=True)

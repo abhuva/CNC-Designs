@@ -1,0 +1,5 @@
+ezdxf==1.4.5
+mapbox-earcut==2.1.0
+numpy==2.5.5
+shapely==2.2.0
+trimesh==5.2.6

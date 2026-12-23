@@ -1,0 +1,20 @@
+from pathlib import Path
+import json
+
+src=Path(__file__).resolve().parent
+repo=src.parents[1]
+notes={
+ 'Juggleboard':'Compact v1.0 · 600 × 960 · Two 12 mm layers. Earlier studies are shown separately.',
+ 'Tracks':'Modular v1.0 · 118 × 960 per lane. The files include 360 and 600 mm connectors.',
+ 'Newton':'The assembled view illustrates the mechanism. Parts 1–8 show the V01 DXF profiles with the thicknesses from their filenames.',
+ 'Puzzle':'Two identical sets of four pieces on the complete sheet. A single set is shown assembled.',
+ 'Domino-Board/Originals':'These early drawings predate the current removable board. The deck, plates and rail are separate studies.'
+}
+template=(src/'viewer.template').read_text(encoding='utf-8')
+for dest,info in notes.items():
+    folder=repo/'Projects'/dest
+    data=(folder/'view.json').read_text()
+    html=template.replace('__TITLE__',json.loads(data)['name']).replace('__INFO__',info).replace('__DATA__',data)
+    html=html.replace('__LIB__',(src/'package/build/three.min.js').read_text(encoding='utf-8'))
+    html=html.replace('__LICENSE__',(src/'package/LICENSE').read_text(encoding='utf-8'))
+    (folder/'Review.html').write_bytes(html.encode())

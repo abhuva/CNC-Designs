@@ -1,0 +1,50 @@
+[
+  {
+    "file": "DXF/Puzzle_Grundteile.dxf",
+    "sha256": "53019779b931a952751f1539e5463db332c792dd1a0896a4f83b497893e16f5e",
+    "units": 4,
+    "entities": 88,
+    "layers": {
+      "0": 84,
+      "Hilfslinien": 4
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Puzzle_Grundteile_auf_Reststuecke.dxf",
+    "sha256": "af372e143fc78483c7be59aab5806f39026b44d3195a32d99122c998e0fdeeea",
+    "units": 4,
+    "entities": 88,
+    "layers": {
+      "0": 84,
+      "Hilfslinien": 4
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Puzzle_Grundteile_auf_Reststuecke_1.dxf",
+    "sha256": "9949ae477ab4af415e0e95c4121b50312fed39a3c5fbe62e11647054deaaf6ea",
+    "units": 4,
+    "entities": 25,
+    "layers": {
+      "0": 21,
+      "Hilfslinien": 4
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Puzzle_Grundteile_auf_Reststuecke_2.dxf",
+    "sha256": "e24f5c6cdf2a090b3b02d3b19fa685afe8225cf7e0530dd608910c4bebda438b",
+    "units": 4,
+    "entities": 25,
+    "layers": {
+      "0": 21,
+      "Hilfslinien": 4
+    },
+    "errors": 0,
+    "fixes": 16
+  }
+]

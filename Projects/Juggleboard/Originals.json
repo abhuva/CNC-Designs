@@ -1,0 +1,64 @@
+[
+  {
+    "file": "DXF/Juggleboard_v1_Compact.dxf",
+    "sha256": "51234515b62123c20fdb8cc371fa05c803a416d5b2c749ac598d2b3ac51ff1d5",
+    "units": 4,
+    "entities": 113,
+    "layers": {
+      "0": 58,
+      "Hilfslayer": 3,
+      "Layer 2": 52
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Juggleboard_v1_Compact_Bottom.dxf",
+    "sha256": "6c4606a375dc97b44ebc44fcd502f5dcd9451e98a089b30eb207272b2934e581",
+    "units": 4,
+    "entities": 58,
+    "layers": {
+      "0": 58
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Juggleboard_v1_Compact_Top.dxf",
+    "sha256": "a9d823259f452ac42a35b395da4d28acbdae9c7b92d2819d8de7e8e4ffe09a7f",
+    "units": 4,
+    "entities": 52,
+    "layers": {
+      "0": 52
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Studies/Lines.dxf",
+    "sha256": "fb2b3135ecd3abac702af354538ae591290783fa9b2ca1a62be6221c21bbc129",
+    "units": 4,
+    "entities": 52,
+    "layers": {
+      "Construction Layer": 1,
+      "1": 21,
+      "0": 30
+    },
+    "errors": 0,
+    "fixes": 18
+  },
+  {
+    "file": "DXF/Studies/Juggleboard.dxf",
+    "sha256": "0cc02646b6ef4a675c42586d6ecda40b9e221bc72511755bbba962a0c146e648",
+    "units": 4,
+    "entities": 56,
+    "layers": {
+      "Construction Layer": 1,
+      "1": 21,
+      "0": 30,
+      "Test": 4
+    },
+    "errors": 0,
+    "fixes": 0
+  }
+]

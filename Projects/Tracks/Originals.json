@@ -1,0 +1,37 @@
+[
+  {
+    "file": "DXF/Juggleboard_Modular.dxf",
+    "sha256": "aea257084a165524fe2140bdccd4d3fb6553c5a7cd8ed20a03549f1d118767ce",
+    "units": 4,
+    "entities": 223,
+    "layers": {
+      "0": 130,
+      "Layer 2": 88,
+      "Hilfslayer": 5
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Juggleboard_Modular_Bottom.dxf",
+    "sha256": "b1dcbd41bfc2172200a6a04455343c3a3304eb211df08fb269da456d925fc98f",
+    "units": 4,
+    "entities": 82,
+    "layers": {
+      "0": 82
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Juggleboard_Modular_Top.dxf",
+    "sha256": "71d2bda06ed1477623ad7bcf204a9b30a2f4b30ff234229bed7bde4ce590a629",
+    "units": 4,
+    "entities": 76,
+    "layers": {
+      "0": 76
+    },
+    "errors": 0,
+    "fixes": 16
+  }
+]

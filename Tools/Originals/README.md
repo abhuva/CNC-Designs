@@ -1,0 +1,25 @@
+# Original drawing viewers
+
+The archive keeps incoming DXF bytes separate from every derived file. Each project has an `Originals.json` manifest with the relative file path, SHA-256 digest, DXF units (4 means millimetres), modelspace entity and layer counts, and the number of errors and fixes reported by ezdxf. The audit runs in memory. It does not save a repaired DXF. Some drawings have legacy ownership metadata that triggers automatic audit fixes.
+
+## Rebuild
+
+Run from the root of a full checkout with Python 3.13. The published HTML already embeds Three.js and the meshes, so browsers do not need Python or a server.
+
+```powershell
+python -m pip install -r Tools/Originals/requirements.txt
+python Tools/Originals/build.py
+python Tools/Originals/viewer.py
+python -m pip install bpy==5.3.1
+python Tools/Originals/render.py all
+```
+
+The first script verifies the manifests and generates each project's `view.json`. To rebuild one set of meshes, append `Juggleboard`, `Tracks`, `Newton`, `Puzzle` or `Domino-Board/Originals` to the build command. Run the viewer script again to embed the updated data. Blender is optional and only needed to replace the overview renders. Pass the same folder name in place of `all` for one render.
+
+## Reading the previews
+
+The builder selects the relevant layers, tessellates lines, circles and arcs, and extrudes closed outlines. It logs leftover line lengths. It omits construction lines, duplicate edges and loose ends from the solids. The original drawings retain those details. These meshes are intended for visual checks. Use the DXF files and the original notes for machining decisions.
+
+The builder checks the modular connector centres, puzzle overlap, sheet profile counts and source inventories. The Newton assembly demonstrates the paired movement separately from its V01 sheet previews. Dimensions inferred for visualisation are recorded in each project's README.
+
+The website uses the committed viewers and checks all archive hashes before packaging. The bundled Three.js library keeps its [MIT licence](package/LICENSE).

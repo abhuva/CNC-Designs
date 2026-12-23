@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ · Original drawings</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163734;background:#fbfaf6;font:15px/1.5 system-ui,sans-serif}
+main{display:grid;grid-template-columns:1fr 345px;min-height:100dvh}
+article{min-width:0;background:radial-gradient(ellipse at 42% 34%,#fffdf9,#e3e7e2);display:flex;flex-direction:column}
+header,footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:24px 30px}
+#stage{flex:1;position:relative;min-height:330px}canvas{position:absolute;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+h1{font:normal clamp(32px,3.8vw,60px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:8px 0}
+small{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#466960}
+nav{display:flex;flex-wrap:wrap;gap:4px}button{font:inherit;font-weight:550;font-size:14px;background:#ffffffa8;color:inherit;border:1px solid #c9d4ce;border-radius:20px;padding:8px 15px;cursor:pointer}
+button:hover{background:#dae6df}button[aria-pressed=true]{color:white;background:#185648;border-color:#185648}
+aside{padding:20px 26px;align-self:center}h2{font:normal 30px/1.16 Georgia;margin:10px 0}
+p,footer{color:#48635e;font-size:14px}table{font-size:14px;font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse;text-align:right;margin:14px 0}th,td{padding:9px 2px;border-bottom:1px solid #dfe4dd}th:first-child,td:first-child{text-align:left}
+i{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 10px 0 0}
+label{display:flex;align-items:center;gap:7px;margin:12px 0}input{accent-color:#185648}input[type=range]{width:100%;cursor:pointer}output{margin-left:auto}
+a{color:#185648}hr{border:none;border-top:1px solid #cfdad3;margin:24px 0}
+#note{min-height:66px}#fallback{max-width:100%;position:absolute;inset:0;margin:auto;max-height:100%}
+@media(max-width:900px){main{grid-template-columns:1fr}#stage{height:52vh;flex:none}aside{padding:26px}header,footer{padding:18px}button{padding:6px 11px}}
+select{display:block;width:100%;padding:8px 10px;font:inherit;color:inherit;background:#fff;border:1px solid #aac5ba;border-radius:6px}
+[hidden]{display:none!important}h1{font-size:clamp(28px,3.8vw,52px)}nav{max-width:100%}#mode{min-width:170px}#stage{min-height:320px}aside{min-width:0}button{padding:8px 13px}#touch{margin-top:0}
+</style></head>
+<body><main><article>
+<header><div><small>CNC Designs &nbsp; / &nbsp; Originals</small><h1>__TITLE__</h1></div>
+<nav><button id="persp">Oblique</button><button id="top">Top</button><button id="side">Side</button></nav>
+</header><div id="stage"><img id="fallback" hidden src="Overview.png" alt="Project render"></div>
+<footer><span id="guide">Drag to rotate · Scroll to zoom · Arrow keys to turn</span>
+<button id="reset">Reset</button></footer>
+</article><aside>
+<small>Original DXF &nbsp; / &nbsp; mm</small>
+<h2 id="heading"></h2>
+<p id="note"></p>
+<label for="mode">View</label><select id="mode"></select>
+<div id="newton" hidden>
+<label for="cord">Cord pair</label><select id="cord"></select>
+<label for="height">Pull <output id="mm"></output></label>
+<input id="height" type="range" min="-225" max="225" step="1" value="0">
+<p id="touch">Drag either ball up or down. The highlighted cord shows the opposite partner.</p>
+<button id="level">Level this pair</button>
+</div>
+<div id="roll" hidden><label for="pos">Ball position <output id="distance"></output></label>
+<input id="pos" type="range" min="-220" max="220" step="1" value="0">
+<label><input id="show" type="checkbox" checked> Show Ø80 stageballs</label>
+</div>
+<div id="split" hidden><label for="amount" id="splitlabel">Separate parts</label><input id="amount" type="range" min="0" max="100" step="1" value="0"></div>
+<hr><small>Drawing notes</small><p>__INFO__</p>
+<p>The 3D views are interpretations. The original drawing files are unchanged.</p>
+</aside></main>
+<script>/* __LICENSE__ */
+__LIB__
+</script>
+<script>
+const data=__DATA__, T=THREE, $=id=>document.getElementById(id);
+const scene=new T.Scene(),host=$('stage'),camera=new T.OrthographicCamera(-1,1,1,-1,.1,12000);
+camera.up.set(0,0,1);
+let renderer,mode,items=[],zoom=1,yaw,pitch,centre=new T.Vector3(),fit=[1200,1200],down=null;
+const ray=new T.Raycaster(),geos={},mats={};
+try{renderer=new T.WebGLRenderer({antialias:true,alpha:true})}
+catch(e){$('fallback').hidden=false;$('guide').textContent='Static preview · Enable WebGL for rotation'}
+if(renderer){
+ renderer.setPixelRatio(Math.min(2,devicePixelRatio));host.appendChild(renderer.domElement);
+ renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label','3D design. Arrow keys rotate. Plus and minus zoom.');
+}
+scene.add(new T.AmbientLight(0xfffaf4,1.14));
+for(const [x,y,z,n] of [[-4,-3,6,1.82],[3,2,1,1.18],[1,-1,-3,.56]]){
+ const light=new T.DirectionalLight(0xffffff,n);light.position.set(x,y,z);scene.add(light)
+}
+for(const [key,[verts,faces]] of Object.entries(data.meshes)){
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(verts.flat(),3));g.setIndex(faces.flat());
+ if(key.startsWith('sphere')||key.startsWith('ring'))g.computeVertexNormals();
+ g.computeBoundingBox();geos[key]=g
+}
+for(const [name,color] of Object.entries({Maple:0xe9bd87,Honey:0xb77743,Walnut:0x804729,Red:0xd63927,Green:0x1b8c5a,Blue:0x2678b6,Teal:0x087b7c,Gold:0xf9ac27,Coral:0xe66540,Lime:0x8dbf54,Yellow:0xf3cb45,Steel:0x4d6366,Cord:0x607a83,Highlight:0xe14512})){
+ for(const flat of [true,false])mats[name+flat]=new T.MeshPhongMaterial({color,shininess:flat?14:52,specular:flat?0x111111:0x888888,flatShading:flat,side:T.DoubleSide});
+}
+for(const [id,v] of Object.entries(data.views))$('mode').add(new Option(v[4],id));
+for(let i=0;i<10;i++)$('cord').add(new Option((i<5?'Front ↔ back  ':'Left ↔ right  ')+(i%5+1),i));
+function look(){
+ camera.position.set(Math.cos(pitch)*Math.sin(yaw),-Math.cos(pitch)*Math.cos(yaw),Math.sin(pitch)).multiplyScalar(4800).add(centre);
+ camera.lookAt(centre);camera.updateMatrixWorld()
+}
+function draw(){
+ if(!renderer)return;
+ const w=host.clientWidth,h=host.clientHeight;
+ if(!w||!h)return;
+ if(renderer.domElement.clientWidth!==w||renderer.domElement.clientHeight!==h)renderer.setSize(w,h);
+ let span=Math.max(fit[0],fit[1]*w/h)/zoom;
+ camera.left=-span/2;camera.right=span/2;camera.top=span*h/w/2;camera.bottom=-camera.top;
+ look();camera.updateProjectionMatrix();renderer.render(scene,camera)
+}
+function frame(){
+ if(!items.length)return;
+ const bb=new T.Box3();
+ for(const a of items){a.mesh.updateMatrixWorld();bb.union(a.mesh.geometry.boundingBox.clone().applyMatrix4(a.mesh.matrixWorld))}
+ bb.getCenter(centre);look();
+ const screen=new T.Box3(),pt=new T.Vector3();
+ for(const a of items){
+   const matrix=camera.matrixWorldInverse.clone().multiply(a.mesh.matrixWorld);
+   const v=a.mesh.geometry.attributes.position;
+   for(let j=0;j<v.count;j++)screen.expandByPoint(pt.fromBufferAttribute(v,j).applyMatrix4(matrix))
+ }
+ const size=screen.getSize(new T.Vector3());
+ fit=[Math.max(size.x*1.14,100),Math.max(size.y*1.16,100)];
+ centre.add(screen.getCenter(pt).setZ(0).applyQuaternion(camera.quaternion));
+ zoom=1;draw()
+}
+function angle(kind){
+ const [x,y,z]=data.views[mode][0];
+ yaw=kind==='oblique'?Math.atan2(x,-y):0;
+ pitch=kind==='oblique'?Math.atan2(z,Math.hypot(x,y)):kind==='top'?Math.PI/2-.0001:0;
+ frame()
+}
+function selectPair(){
+ const index=Number($('cord').value);
+ const front=items.find(a=>a.role==='handle'&&a.index===index&&a.sign===-1);
+ if(!front)return;
+ $('height').value=Math.round(424-front.mesh.position.z);$('mm').textContent=$('height').value+' mm';
+ for(const item of items)if(item.role==='line'){
+   item.mesh.material=mats[(item.index===index?'Highlight':'Cord')+true];
+   item.mesh.scale.set(index===item.index?1.75:1,index===item.index?1.75:1,1)
+ }
+ draw()
+}
+function pull(mm){
+ const index=Number($('cord').value);
+ const value=Math.max(-225,Math.min(225,Math.round(mm)));
+ for(const a of items)if(a.role==='handle'&&a.index===index)a.mesh.position.z=424+a.sign*value;
+ $('height').value=value;$('mm').textContent=value+' mm';draw()
+}
+function arrange(){
+ const t=Number($('amount').value)/100;
+ for(const a of items){
+   a.mesh.position.copy(a.origin).addScaledVector(a.shift,t);
+   if(a.role==='ball'){
+     a.mesh.visible=$('show').checked;
+     if(a.changed)a.mesh.position.x=Number($('pos').value);
+     if(data.name==="Tracks")a.mesh.position.y*=1+.40*t;
+     if(data.name==='Tracks')a.mesh.position.z+=30*t
+   }
+ }
+ frame()
+}
+function choose(next){
+ mode=next;$('mode').value=mode;
+ const info=data.views[mode];$('heading').textContent=info[4];$('note').textContent=info[5];
+ for(const a of items)scene.remove(a.mesh);
+ items=data.models[mode].map(([key,color,mat,shift,role,index])=>{
+   const flat=!key.startsWith('sphere')&&!key.startsWith('ring');
+   const mesh=new T.Mesh(geos[key],mats[color+flat]);
+   mesh.applyMatrix4(new T.Matrix4().set(...mat.flat()));scene.add(mesh);
+   return {mesh,key,origin:mesh.position.clone(),shift:new T.Vector3(...shift),role,index,sign:Math.sign(index<5?mesh.position.y:mesh.position.x)}
+ });
+ $('newton').hidden=mode!=='frame';$('roll').hidden=!items.some(a=>a.role==='ball');
+ $('split').hidden=!items.some(a=>a.shift.length()>0&&a.role==='wood');
+ $('amount').value=0;$('show').checked=true;$('pos').value=0;$('distance').textContent='Staggered';
+ $('splitlabel').textContent=mode==='fit'?'Separate puzzle pieces':'Separate layers';
+ if(mode==='frame'){$('cord').value='0';selectPair()}
+ angle('oblique')
+}
+$('mode').onchange=e=>choose(e.target.value);
+$('cord').onchange=selectPair;$('height').oninput=e=>pull(+e.target.value);$('level').onclick=()=>pull(0);
+$('pos').oninput=e=>{
+ for(const a of items)if(a.role==='ball'){a.changed=true;a.mesh.position.x=+e.target.value}
+ $('distance').textContent=e.target.value+' mm';draw()
+};
+$('show').onchange=arrange;$('amount').oninput=arrange;
+$('persp').onclick=()=>angle('oblique');$('top').onclick=()=>angle('top');$('side').onclick=()=>angle('side');$('reset').onclick=()=>choose(mode);
+function turn(dx,dy,scale=1){
+ yaw+=dx;pitch=Math.max(-1.57,Math.min(1.5707,pitch+dy));zoom=Math.min(6,Math.max(.5,zoom*scale));draw()
+}
+host.onpointerdown=e=>{
+ host.setPointerCapture(e.pointerId);
+ down={x:e.clientX,y:e.clientY};
+ if(mode!=='frame'||Math.abs(Math.cos(pitch))<.1)return;
+ const r=host.getBoundingClientRect();
+ ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),camera);
+ const hit=ray.intersectObjects(items.map(a=>a.mesh),false)[0];
+ const a=hit&&items.find(v=>v.mesh===hit.object);
+ if(!a||a.role!=='handle')return;
+ $('cord').value=String(a.index);selectPair();
+ down.a=a;down.start=Number($('height').value);
+};
+host.onpointermove=e=>{
+ if(!down)return;
+ if(down.a){pull(down.start-(e.clientY-down.y)*(camera.top-camera.bottom)/host.clientHeight/Math.cos(pitch)*down.a.sign);return}
+ turn((down.x-e.clientX)*.009,(e.clientY-down.y)*.009);down.x=e.clientX;down.y=e.clientY
+};
+host.onlostpointercapture=()=>down=null;
+host.onwheel=e=>{if(renderer){e.preventDefault();turn(0,0,Math.exp(-e.deltaY*.001))}};
+host.onkeydown=e=>{let k={ArrowRight:[.13,0],ArrowLeft:[-.13,0],ArrowUp:[0,.13],ArrowDown:[0,-.13],'+':[0,0,1.15],'-':[0,0,.87]}[e.key];if(k){e.preventDefault();turn(...k)}};
+choose(Object.keys(data.views)[0]);new ResizeObserver(frame).observe(host)
+</script></body></html>

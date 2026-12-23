@@ -1,0 +1,223 @@
+[
+  {
+    "file": "DXF/Newton_V01_Part_1_(12mm).dxf",
+    "sha256": "f572e47d133dbea60041b3e527d6804983057051b546035edd74c74a80910361",
+    "units": 4,
+    "entities": 145,
+    "layers": {
+      "0": 145
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Newton_V01_Part_2_(12mm).dxf",
+    "sha256": "26821934635880a3399c2eb93478dd21929227ee13ad022fbaec9cbfd85f79ac",
+    "units": 4,
+    "entities": 182,
+    "layers": {
+      "0": 175,
+      "Hilfslinien": 7
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Newton_V01_Part_3_(12mm).dxf",
+    "sha256": "390e63e52ce2f366431d5a652e7b63bbaf97b885c0bf5d799637b9dc7144f760",
+    "units": 4,
+    "entities": 213,
+    "layers": {
+      "0": 206,
+      "Hilfslinien": 7
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Newton_V01_Part_4_(12mm).dxf",
+    "sha256": "ef25b4fa44887626629a09510cfda338d8dbcc4daed435ddcecb43da5f2aba99",
+    "units": 4,
+    "entities": 217,
+    "layers": {
+      "0": 203,
+      "Hilfslinien": 14
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Newton_V01_Part_5_(12mm).dxf",
+    "sha256": "de0be38cad7e48139a068e18c0f44f16a45193a307b7bc5d07822633a12725ad",
+    "units": 4,
+    "entities": 131,
+    "layers": {
+      "0": 124,
+      "Hilfslinien": 7
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Newton_V01_Part_6_(12mm).dxf",
+    "sha256": "392151de4f619daba07b57a2cf7cc346676a3e25c98a0b4b0a4bf2940bd86c98",
+    "units": 4,
+    "entities": 199,
+    "layers": {
+      "0": 192,
+      "Hilfslinien": 7
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Newton_V01_Part_7_(10mm).dxf",
+    "sha256": "a53033b9f4ae69017b7735bd8c5480f9b71f6e054ab71746cdfb9e11fde4d8e2",
+    "units": 4,
+    "entities": 151,
+    "layers": {
+      "0": 144,
+      "Hilfslinien": 7
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Newton_V01_Part_8_(6mm).dxf",
+    "sha256": "7f22e3aed2a49913bf16d2e6039aa614d6e5420470dcc2739d538f38b53e3dfe",
+    "units": 4,
+    "entities": 107,
+    "layers": {
+      "0": 100,
+      "Hilfslinien": 7
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Construction/Newton_V01_backup.dxf",
+    "sha256": "e3ba7d98fbab2436244162e6a80a16769d65ce14abffbfedd8ee4c139af82439",
+    "units": 4,
+    "entities": 1363,
+    "layers": {
+      "0": 1307,
+      "Hilfslinien": 56
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Studies/Newton_Test.dxf",
+    "sha256": "3bc99710cff6be0a7a03380ca7d73ed9773273077bd349639fe34945894854d1",
+    "units": 4,
+    "entities": 1006,
+    "layers": {
+      "0": 434,
+      "Explodelayer 1": 368,
+      "layer 1": 125,
+      "testlayer": 49,
+      "BaseSize": 30
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Studies/Newton_Test_v1.dxf",
+    "sha256": "a6af5bc1d4e06d7b76b2e9f3a3eb6e783534605d42e304c7d240188d8489d87c",
+    "units": 4,
+    "entities": 639,
+    "layers": {
+      "0": 443,
+      "layer 1": 132,
+      "Hilfslinien": 60,
+      "textlayer": 4
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Studies/Newton_Test_v1_Explosion.dxf",
+    "sha256": "59a0da4a80fe8dca26ee9c0bbaf7d92ae25a4b2eca383fd4fa2ef469573a3487",
+    "units": 4,
+    "entities": 1355,
+    "layers": {
+      "0": 1299,
+      "Hilfslinien": 56
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Studies/Newton_Test_v2.dxf",
+    "sha256": "5c3cebfda26913e17127bb221ca33df0363e6a2d7b9a543065c3bf5f8e69c36d",
+    "units": 4,
+    "entities": 879,
+    "layers": {
+      "0": 429,
+      "layer 1": 132,
+      "Hilfslinien": 98,
+      "Layer Oberteil2": 62,
+      "Layer Unterteil 2": 87,
+      "Layer Unterteil 1": 67,
+      "textlayer": 4
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Studies/Newton_Test_v2_Explosion.dxf",
+    "sha256": "a4cd6bf2a570594813936717f9b6a308d61a5e43f8c242c9c8cb3e29ba2cb9a5",
+    "units": 4,
+    "entities": 372,
+    "layers": {
+      "0": 356,
+      "Layer Unterteil 2": 16
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Studies/Newton_Test_v2_Teil1_(12mm).dxf",
+    "sha256": "de0570180f2a007e30206e357f800ed3b0dc6c98d239414f7b98e0f772bd51aa",
+    "units": 4,
+    "entities": 106,
+    "layers": {
+      "0": 106
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Studies/Newton_Test_v2_Teil2_(12mm).dxf",
+    "sha256": "e62afd6588bcc7020b0ac26fcb6e50a31175ac9a7ec5571ee852fe08bbd01ec2",
+    "units": 4,
+    "entities": 92,
+    "layers": {
+      "0": 92
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Studies/Newton_Test_v2_Teil3_(12mm).dxf",
+    "sha256": "236a67bec28b4e8a5548478752959e762f1c9cf9ed8694b0f0608587a52bcba8",
+    "units": 4,
+    "entities": 94,
+    "layers": {
+      "0": 94
+    },
+    "errors": 0,
+    "fixes": 16
+  },
+  {
+    "file": "DXF/Studies/Newton_Test_v2_Teil4_(12mm).dxf",
+    "sha256": "92fe92ed3549854bd500ef824327b2ff9ac713a6aaa7e971177424dcb7d4e4e3",
+    "units": 4,
+    "entities": 64,
+    "layers": {
+      "0": 64
+    },
+    "errors": 0,
+    "fixes": 16
+  }
+]

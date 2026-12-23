@@ -101,3 +101,6 @@ A second card can approach that projecting disc when the row lies nearly flat. I
 
 The source folder contains Python 3.13 scripts. Install requirements.txt in an isolated environment. Run build.py, sections.py, joints.py, pair.py, verify.py, render.py all and viewer.py from the source folder. The scripts rebuild into their own directory. The verification script accepts step, fit, support and cards as separate checks. Keep revision-specific dimensions in Hinge.html, drawing labels and layouts in sync when changing parameters. The 3D viewer embeds Three.js r160 with its MIT license.
 
+## Earlier drawings
+
+[Explore the original deck, plates and rail](Originals/README.md) in a separate viewer.

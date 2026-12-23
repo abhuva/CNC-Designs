@@ -1,0 +1,56 @@
+Juggleboard Modular
+
+version 						: 1.0
+author							: Marc Bielert
+website							: http://eigenarts-halle.de/
+contact	email					: kontakt@eigenarts-halle.de
+facebook						: https://web.facebook.com/marc.bielert
+
+license							: CC BY-SA 4.0   ( http://creativecommons.org/licenses/by-sa/4.0/ )
+license info					: This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License. 
+								  To view a copy of this license, visit http://creativecommons.org/licenses/by-sa/4.0/ or send a letter to Creative Commons, 
+								  PO Box 1866, Mountain View, CA 94042, USA.
+
+changelog						: constructed the original version in QCAD as dxf files.
+								  changed some measurements (holes) to fit standard 8mm wooden dowels	
+
+creation date 					: 10.07.2020
+publishing date 				: 12.01.2021
+file format						: DXF
+includes						: 3 files
+								  Juggleboard_Modular.dxf
+								  Juggleboard_Modular_Bottom.dxf
+								  Juggleboard_Modular_Top.dxf
+								  
+information						: the files "bottom" and "top" are the pieces that can be milled (by a cnc-machine) and then clued together. To aid in the correct positioning
+								  while gluing, there are the 8mm holes on each corner, use those to put 8mm wooden dowels in, to help and secure the pieces relative to each other.
+								  Its recommended to sand the pieces before glueing them, personally i paint them after everything is assembled - but this is not needed.
+								  In my opinion the measurements works best with 80mm Stage Balls, altough other  sizes can be used too.
+								  Included in the top and bottom files is the connector-piece (wich is also designed to have a bottom and top piece).
+								  You need to drill 2 top and 2 bottom pieces to have a full set in the end. (wich gives you 6 lanes and 2 connector pieces)
+								  
+								  IMPORTANT: The holes in the board pieces are also used later to assemble/disassemble the board, make sure to remove the dowels after glueing, 
+								  so the holes are free again.
+								  
+								  The Juggleboard_Modular.dxf is the file i used for construction, here the top and bottom are in different layers. You will also notice some
+								  small pieces - these are connector pieces in 2 different lenghts (one to connect 3 lanes, one to connect 5 lanes) - 
+								  to put together a connector-piece you have to use 2 same-size connector pieces on top of each other, put 8mm dowels in the holes to connect them
+								  and make sure that the dowels all stand out on one side (these are the parts that fit into the holes in the lanes later to secure everything in place)
+								  Glue them together (just the 2 connector pieces and dowels).
+								  
+								  You are free to either use the connector pieces on top or bottom (i prefer bottom). If used on bottom they also act as a seperator between board 
+								  and ground - means you are more free with the thickness of the material used.
+								  						  
+								  My recommended thickness after several prototypes is 12mm thickness of material, both for top and bottom piece. 
+								  This is because it allows me to also use single lanes on the floor without a connector piece that acts as a space/seperator
+								  It will be a bit on the heavier site then, but its very sturdy.
+								  Of course you are free to choose the material, personally i build the prototypes with plywood
+								  
+								  IMPORTANT:
+								  This board overall measurements (if using 5 lanes) are 600mm X 960mm
+								  The files individual measurements are done in a way to fit on a 600mm x 1200mm piece of material, as this is a standard size here in Germany.
+								  
+								  If you follow my recommendation the overall thickness of the complete board is 24mm and 48mm with connectors added
+								  Make sure you have enough space on your source material for drillimg
+								  
+original idea / measurements 	: Craig Quat

@@ -30,9 +30,10 @@
   <a class="drawing" href="marble-plate/" aria-label="Explore the five-track Marble Plate"><img src="studio/plate.svg" width="590" height="370" alt="Five-track Marble Plate, diameter 280 mm"></a>
 </section>
 <section id="projects">
-  <div class="line"><h2>Projects</h2><span class="label">DXF &nbsp; / &nbsp; STEP &nbsp; / &nbsp; 3D</span></div>
-  <div class="grid">
-  {% for p in page.meta.projects %}
+  {% for archive in [false, true] %}
+  <div class="line"><h2>{% if archive %}Original designs{% else %}Projects{% endif %}</h2>{% if archive %}<span class="label">DXF &nbsp; / &nbsp; 3D</span>{% else %}<span class="label">DXF &nbsp; / &nbsp; STEP &nbsp; / &nbsp; 3D</span>{% endif %}</div>
+  <div class="grid{% if archive %} originals{% endif %}">
+  {% for p in page.meta.projects if p.archive == archive %}
     <article class="card">
       <a class="cardlink" href="{{ p.slug }}/">
         <div class="cover"><img src="{{ p.files }}/{{ p.image }}" alt="{{ p.title | e }} model"></div>
@@ -40,23 +41,24 @@
       </a>
       <p>{{ p.summary | e }}</p>
       <div class="more"><a href="{{ p.files }}/Review.html">3D viewer</a>
-      {% for other in p.versions %}<a href="{{ other.slug }}/">Three-track version</a>{% endfor %}
+      {% for other in p.versions %}<a href="{{ other.slug }}/">{{ other.title | e }}</a>{% endfor %}
       </div>
     </article>
   {% endfor %}
   </div>
+  {% endfor %}
 </section>
 {% elif page and page.meta and page.meta.kind == 'project' %}
   {% set p = page.meta.design %}
   <a class="back" href="{{ home }}#projects">← All projects</a>
   <section class="intro">
     <div>
-      <div class="eyebrow"><span class="dot"></span>Prototype &nbsp; / &nbsp; {{ p.revision }}</div>
+      <div class="eyebrow"><span class="dot"></span>{% if p.archive %}Archive{% else %}Prototype{% endif %} &nbsp; / &nbsp; {{ p.revision }}</div>
       <h1>{{ p.title | e }}</h1><p>{{ p.summary | e }}</p>
-      <div class="label">{{ p.size }} &nbsp; · &nbsp; Workshop test pending</div>
+      <div class="label">{{ p.size }} &nbsp; · &nbsp; {{ p.status | e }}</div>
       <div class="actions"><a class="btn" href="../{{ p.files }}/Review.html">Open 3D viewer <span aria-hidden="true">↗</span></a>
       <a class="btn plain" download href="../files/{{ p.family }}/{{ p.family }}.zip">Download ZIP <span aria-hidden="true">↓</span></a></div>
-      {% for other in page.meta.related %}<a class="variant" href="../{{ other.slug }}/">View the {% if other.parent %}three{% else %}five{% endif %}-track version →</a>{% endfor %}
+      {% for other in page.meta.related %}<a class="variant" href="../{{ other.slug }}/">{{ other.label | default(other.title) | e }} →</a>{% endfor %}
     </div>
     <a class="photo" href="../{{ p.files }}/Review.html"><img src="../{{ p.files }}/{{ p.image }}" alt="View {{ p.title | e }} in 3D"></a>
   </section>
@@ -64,9 +66,18 @@
     <aside><div class="sticky"><div class="label">On this page</div>
       {% for section in page.toc %}<a href="{{ section.url }}">{{ section.title }}</a>{% endfor %}
       <a href="{{ config.repo_url }}/tree/main/Projects/{{ p.folder }}/DXF">DXF files ↗</a>
-      <a href="{{ config.repo_url }}/tree/main/Projects/{{ p.family }}/source">Design source ↗</a>
+      {% if p.archive %}<a href="{{ config.repo_url }}/tree/main/Tools/Originals">Viewer source ↗</a>
+      {% else %}<a href="{{ config.repo_url }}/tree/main/Projects/{{ p.family }}/source">Design source ↗</a>{% endif %}
     </div></aside>
-    <article class="notes">{{ page.content | safe }}</article>
+    <article class="notes">
+      {% if p.archive %}
+      <details class="drawings">
+        <summary>Individual DXF downloads ({{ p.drawings | length }})</summary>
+        <ul>{% for file in p.drawings %}<li><a download href="../{{ p.files }}/{{ file | e }}">{{ file[4:] | e }}</a></li>{% endfor %}</ul>
+      </details>
+      {% endif %}
+      {{ page.content | safe }}
+    </article>
   </div>
 {% elif page and page.meta and page.meta.kind == 'workshop' %}
   <section class="workshop"><div class="eyebrow"><span class="dot"></span>CNC Designs</div><h1>Workshop notes</h1>

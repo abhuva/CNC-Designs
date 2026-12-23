@@ -17,6 +17,18 @@ Marc Bielert’s CNC projects, drawings and workshop notes. Each folder in [Proj
 
 Open the HTML viewer locally in a browser. Keep the whole project folder together so the viewer, drawings, source files and instructions travel together.
 
+## Original drawings
+
+| Project | Contents | Open |
+| --- | --- | --- |
+| [Juggleboard](Projects/Juggleboard/README.md) | Compact v1.0 · Five lanes | [3D viewer](Projects/Juggleboard/Review.html) · [DXF](Projects/Juggleboard/DXF/) |
+| [Tracks](Projects/Tracks/README.md) | Modular v1.0 · One, three or five lanes | [3D viewer](Projects/Tracks/Review.html) · [DXF](Projects/Tracks/DXF/) |
+| [Newton](Projects/Newton/README.md) | V01 · Reconstructed mechanism and eight part sheets | [3D viewer](Projects/Newton/Review.html) · [DXF](Projects/Newton/DXF/) |
+| [Puzzle](Projects/Puzzle/README.md) | Four pieces · Four cutting layouts | [3D viewer](Projects/Puzzle/Review.html) · [DXF](Projects/Puzzle/DXF/) |
+| [Domino Board · Early drawings](Projects/Domino-Board/Originals/README.md) | Deck, plates and rail | [3D viewer](Projects/Domino-Board/Originals/Review.html) · [DXF](Projects/Domino-Board/Originals/DXF/) |
+
+Each archive contains the unchanged DXFs, a SHA-256 inventory and an offline viewer. [Rebuild the views](Tools/Originals/README.md) from the originals.
+
 ## Workshop
 
 - [Component library](Library/README.md) · Joints, bearings, connectors and materials

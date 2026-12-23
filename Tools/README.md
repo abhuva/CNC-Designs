@@ -5,3 +5,4 @@ Project-specific scripts travel with the design. These indexes point to working 
 - [DXF generation](DXF/README.md)
 - [Rendering and offline viewing](Rendering/README.md)
 - [Verification](Verification/README.md)
+- [Original DXF archive and 3D viewers](Originals/README.md)

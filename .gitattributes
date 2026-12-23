@@ -1,0 +1,8 @@
+# Keep historical downloads byte-identical across Git line-ending settings.
+Projects/Juggleboard/DXF/** -text
+Projects/Tracks/DXF/** -text
+Projects/Newton/DXF/** -text
+Projects/Puzzle/DXF/** -text
+Projects/Domino-Board/Originals/DXF/** -text
+"Projects/Juggleboard/Read Me.txt" -text
+"Projects/Tracks/Read Me.txt" -text

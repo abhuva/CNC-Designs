@@ -1,5 +1,6 @@
 [[project]]
 slug = "domino-board"
+label = "Removable frame · R04"
 title = "Domino Board"
 folder = "Domino-Board"
 image = "Domino.png"
@@ -9,6 +10,7 @@ summary = "Tip the first hinged card to send a wave down one of five lanes."
 
 [[project]]
 slug = "marble-plate"
+label = "Five-track version"
 title = "Marble Plate"
 folder = "Marble-Plate"
 image = "Marble-Plate.png"
@@ -34,3 +36,57 @@ revision = "R01"
 size = "Ø200 × 25 mm"
 summary = "The compact plate puts three marbles within a 40 mm finger span."
 parent = "marble-plate"
+label = "Three-track version"
+
+[[project]]
+slug = "juggleboard"
+title = "Juggleboard"
+folder = "Juggleboard"
+image = "Overview.png"
+revision = "Compact v1.0"
+size = "600 × 960 × 24 mm"
+summary = "Roll five stageballs along fixed lanes. Separate the layers to see how each ball sits."
+archive = true
+
+[[project]]
+slug = "tracks"
+title = "Tracks"
+folder = "Tracks"
+image = "Overview.png"
+revision = "Modular v1.0"
+size = "118 × 960 mm per lane"
+summary = "Start with one straight track, then join three or five with removable connectors."
+archive = true
+
+[[project]]
+slug = "newton"
+title = "Newton"
+folder = "Newton"
+image = "Overview.png"
+revision = "V01"
+size = "10 cord pairs"
+summary = "Pull a ball down and watch its partner rise on the opposite side of the frame."
+archive = true
+status = "Reconstructed assembly"
+
+[[project]]
+slug = "puzzle"
+title = "Puzzle"
+folder = "Puzzle"
+image = "Overview.png"
+revision = "Four pieces"
+size = "400 × 400 mm"
+summary = "Slide four wooden shapes apart and compare the cutting layouts for full sheets and offcuts."
+archive = true
+
+[[project]]
+slug = "domino-originals"
+title = "Domino Board · Early drawings"
+folder = "Domino-Board/Originals"
+image = "Overview.png"
+revision = "Studies"
+size = "600 × 960 mm deck"
+summary = "Explore the first slotted deck and the separate plate and rail drawings."
+parent = "domino-board"
+label = "Early drawings"
+archive = true

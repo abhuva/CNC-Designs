@@ -1,0 +1,45 @@
+Juggleboard Compact
+
+version 						: 1.0
+author							: Marc Bielert
+website							: http://eigenarts-halle.de/
+contact	email					: kontakt@eigenarts-halle.de
+facebook						: https://web.facebook.com/marc.bielert
+
+license							: CC BY-SA 4.0   ( http://creativecommons.org/licenses/by-sa/4.0/ )
+license info					: This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License. 
+								  To view a copy of this license, visit http://creativecommons.org/licenses/by-sa/4.0/ or send a letter to Creative Commons, 
+								  PO Box 1866, Mountain View, CA 94042, USA.
+
+changelog						: constructed the original version in QCAD as dxf files.
+								  changed some measurements (holes) to fit standard 8mm wooden dowels	
+
+creation date 					: 21.08.2020
+publishing date 				: 12.01.2021
+file format						: DXF
+includes						: 3 files
+								  Juggleboard_v1_Compact_Bottom.dxf
+								  Juggleboard_v1_Compact_Top.dxf
+								  Juggleboard_v1_Compact.dxf
+								  
+information						: the files "bottom" and "top" are the 2 pieces that can be milled (by a cnc-machine) and then clued together. To aid in the correct positioning
+								  while gluing, there are the 8mm holes on each corner, use those to put 8mm wooden dowels in, to help and secure the pieces relative to each other.
+								  Its recommended to sand the pieces before glueing them, personally i paint them after everything is assembled - but this is not needed.
+								  In my opinion the measurements works best with 80mm Stage Balls, altough other  sizes can be used too.
+								
+								  The Juggleboard_v1_compact.dxf file is both pieces (bottom and top) in different layers and is also the document used for constructing. 
+								  The other 2 files are the layers seperately - wich comes in handy when working with cnc machines.
+								  
+								  The design doesnt have any spacers between the board and the ground anymore - this simplifies it, makes it more robust but you have to make sure
+								  that the thickness of the board (or better the thickness of the bottom plane) fits the size of the balls you use.
+								  
+								  My recommended thickness after several prototypes is 12mm thickness of material, both for top and bottom piece. 
+								  It will be a bit on the heavier site then, but its very sturdy.
+								  Of course you are free to choose the material, personally i build the prototypes with plywood
+								  
+								  IMPORTANT:
+								  This designs overall measurements are 600mm X 960mm
+								  If you follow my recommendation the overall thickness of the complete board is 24mm
+								  Make sure you have enough space on your source material for drillimg 
+								  
+original idea / measurements 	: Craig Quat
