@@ -1,0 +1,7 @@
+# Workshop notes
+
+- [Construction principles](Construction-Principles.md)
+- [CNC tolerances](CNC-Tolerances.md)
+- [Materials](Materials.md)
+
+The [project catalogue](../README.md) links to the build notes for each design.
