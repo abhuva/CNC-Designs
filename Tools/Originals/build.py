@@ -180,56 +180,144 @@ def studies(root):
             model.add(layer+str(i),slab(translate(p,-(x+a)/2,-(y+b)/2),t),['Teal','Maple','Gold'][i%3])
     model.save(root)
 
+def newton_profiles(source):
+    """Photo-matched assembly from the four-sided study. Source coordinates in mm."""
+    layer0=polygons(source,'0',1800)
+    braces=polygons(source,'layer 1',1800)
+    middle=polygons(source,'Layer Unterteil 1',1800)
+    faces=polygons(source,'Layer Unterteil 2',1800)
+    # Layer 0 carries the mortises. The large centre opening has a line gap
+    # at a corner in the source, so use its straight limits and R40 arcs.
+    outline=next(p for p in layer0 if p.bounds[1]>1000)
+    outline=translate(outline,-400,-1506)
+    window=sh.box(-340,-314,340,314).buffer(40,quad_segs=32)
+    perimeter=sh.Polygon(outline.exterior).difference(window)
+    bores=[sh.Polygon(h) for h in outline.interiors if h.bounds[2]-h.bounds[0]>7]
+    slots=[p for p in bores if p.area>300]
+    assert len(slots)==10 and len(bores)==30
+    # Only the four perimeter members, excluding the stock/centre rectangle.
+    def rails(parts):
+        return [translate(p,-400,-1506) for p in parts if p.area<150000]
+    face=rails(faces)
+    clearances=[sh.Polygon(h) for p in rails(middle) for h in p.interiors
+                if math.isclose(h.bounds[2]-h.bounds[0],35,abs_tol=.01)]
+    legs=[sh.Polygon(h) for p in face for h in p.interiors
+          if math.isclose(h.bounds[2]-h.bounds[0],7,abs_tol=.01)]
+    assert len(face)==4 and len(clearances)==20 and len(legs)==40
+    stations=[]
+    for hole in clearances:
+        x,y=(round(v,3) for v in hole.centroid.coords[0])
+        dx,dy=(7,0) if abs(x)>abs(y) else (0,7)
+        for sign in (-1,1):
+            point=sh.Point(x+sign*dx,y+sign*dy)
+            assert sum(p.centroid.distance(point)<.01 for p in legs)==1
+        stations.append((x,y))
+    assert math.isclose(sum(p.area for p in face),sh.union_all(face).area)
+    # Combine the V2 slot and access patterns into the requested middle layer.
+    core=perimeter.difference(sh.union_all(bores+clearances))
+    # The outer cover has half-round finger openings at the ten side tabs.
+    doc=ezdxf.readfile(source)
+    scallops=[sh.Point(e.dxf.center.x-400,e.dxf.center.y-1506).buffer(55,quad_segs=32)
+              for e in doc.modelspace().query('ARC')
+              if e.dxf.layer=='Layer Oberteil2' and abs(e.dxf.radius-55)<.001]
+    assert len(scallops)==10
+    cover=perimeter.difference(sh.union_all(scallops+[p for p in bores if p.area<300]))
+    assert all(cover.contains(hole) for hole in clearances)
+    assert all(cover.disjoint(slot) for slot in slots)
+    assert all(p.is_valid for p in [core,cover,*face])
+    # The assembly drawing shows a mitred 800 mm frame and a second 820 mm
+    # frame with mortises. Keep their true tabs, corner radii and dowel holes.
+    rails_a=[p for p in layer0 if p.bounds[2]<=825 and p.bounds[3]<900 and len(p.interiors)==4]
+    wall_a=sh.union_all(rails_a)
+    wall_b=next(p for p in layer0 if len(p.interiors)==23)
+    assert len(rails_a)==4 and wall_a.geom_type=='Polygon'
+    sides=[]
+    for x0,p in [(400,wall_a),(1300,wall_b)]:
+        corners=[translate(q,-x0,0) for q in braces if q.bounds[3]<900 and abs(q.centroid.x-x0)<420]
+        assert len(corners)==4
+        sides.append((translate(p,-x0,0),corners))
+    # Check that every top and bottom tab clears its matching mortise.
+    for axis,(wall,_) in enumerate(sides):
+        for z in (-24,800):
+            tabs=wall.intersection(sh.box(-500,z+.01,500,z+23.99))
+            assert len(tabs.geoms)==2+axis
+            for tab in tabs.geoms:
+                left,_,right,_=tab.bounds
+                for sign in (-1,1):
+                    y=sign*380
+                    x=sign*406
+                    section=sh.box(x-6,left,x+6,right) if axis else sh.box(left,y-6,right,y+6)
+                    assert any(slot.contains(section) for slot in slots)
+    return cover,core,face,sides,stations
+
+
+def bow():
+    """U-bolt in the XZ plane. Z=0 is the exposed face, nuts sit behind it."""
+    # The drawing fixes the 14 mm leg pitch. Hardware section is illustrative.
+    pts=[(-7,0,-21)]+[(7*math.cos(t),0,7+7*math.sin(t)) for t in np.linspace(math.pi,0,25)]+[(7,0,-21)]
+    loop=tr.creation.sweep_polygon(sh.Point(0,0).buffer(2.5,quad_segs=4),np.array(pts),engine='earcut')
+    nuts=[tr.creation.cylinder(5.3,5,sections=6).apply_translation((x,0,-14.5)) for x in (-7,7)]
+    return tr.util.concatenate([loop,*nuts])
+
+
+def link(height):
+    # A separate coloured link like the ones visible in the assembled example.
+    r=6
+    pts=[(0,r*math.cos(t),height-r+r*math.sin(t)) for t in np.linspace(0,math.pi,15)]
+    pts+=[(0,r*math.cos(t),6+r+r*math.sin(t)) for t in np.linspace(math.pi,math.pi*2,15)]
+    pts.append(pts[0])
+    return tr.creation.sweep_polygon(sh.Point(0,0).buffer(1.7,quad_segs=3),np.array(pts),engine='earcut')
+
+
+def newton_assembly(model,source):
+    cover,core,face,sides,stations=newton_profiles(source)
+    model.mode('frame','Newton','Two matching three-layer panels. Hide the rig and pull the layers apart to inspect the woodwork.',(1.23,-1.47,.94),1250,1190,1.10)
+    # Local stack runs from the exterior cover towards the open centre.
+    # Mirror the order at the top without moving the slightly offset stations.
+    for sign in (-1,1):
+        for key,pieces,z,colour in [('cover',[cover],6,'Yellow'),('clearance',[core],18,'Gold'),('guideFace',face,30,'Yellow')]:
+            for i,p in enumerate(pieces):
+                model.add(key+str(i),lambda:slab(p),colour,matrix((0,0,424+sign*(424-z)-6)),
+                          (0,0,sign*{'cover':3,'clearance':2,'guideFace':1}[key]),'frame')
+    for axis,(panel,corners) in enumerate(sides):
+        for sign in (-1,1):
+            # Centre the wall thickness on the panel slots of the panels.
+            shift=(0,sign,0) if axis==0 else (sign,0,0)
+            for k,poly in enumerate([panel,*corners]):
+                offset=(380 if axis==0 else 406)+(12 if k else 0)
+                transform=matrix((0,sign*offset+6,24),x=90) if axis==0 else matrix((sign*offset-6,0,24),z=90,x=90)
+                model.add(f'wall{axis}_{k}',lambda:slab(poly),'Lime',transform,shift,'frame')
+    # One U-bolt per pair of holes. Crossing cords run at two heights.
+    for i in range(10):
+        across=i<5
+        row=sorted(x for x,y in stations if y< -400) if across else sorted(y for x,y in stations if x< -420)
+        c=row[i%5]
+        lo=74 if across else 86
+        hi=848-lo
+        def pos(side,z):
+            return (c,side*440,z) if across else (side*455,c,z)
+        for z in (lo,hi):
+            model.rod(pos(-1,z),pos(1,z),1.85,idx=i)
+        # Reused rope clip saddle, shown schematically on the lower return.
+        model.add('splice',lambda:tr.creation.box((11,24,7)),'Steel',matrix(pos(0,lo),0 if across else 90),role='splice',index=i)
+        for j,side in enumerate((-1,1)):
+            assert pos(side,0)[:2] in stations
+            model.rod(pos(side,lo),pos(side,hi),1.85,idx=i)
+            for end in (-1,1):
+                pose=matrix(pos(side,424+end*388),90 if across else 0,180 if end==1 else 0)
+                model.add('bow',bow,'Steel',pose,(0,0,end),'bolt',i)
+                model.add('clip'+str(lo),lambda:link(lo-36+3),COLORS[i%5],pose,(0,0,end),'guide',i)
+            delta=[174,-65,30,-173,130,-120,160,-20,125,-162][i]
+            model.ball(pos(side,424+side*delta),i,31,'handle',COLORS[(i+j*2)%5])
+
+
 def newton(root):
     model=Model('Newton')
     sheets=sorted((root/'DXF').glob('Newton_V01_Part*.dxf'))
     assert len(sheets)==8
     groups=[polygons(f,minimum=1800) for f in sheets]
     assert list(map(len,groups))==[4,5,5,5,4,5,16,4]
-    model.mode('frame','Newton','Ten independent loops. Select a line and pull down on one side to lift its partner. Frame placement and rigging are a reconstruction from the assembled example.',(1.23,-1.47,.94),1250,1190,1.10)
-    # First mitred member supplies a five-station pattern on 127 pitch.
-    timber=min(groups[0],key=lambda q:q.bounds[0])
-    assert len(timber.interiors)==16
-    strip=translate(timber,-431,-431)
-    # Photo-based yellow cap and green side frames. These illustrative solids
-    # are kept separate from the exact profile views of the original sheets.
-    cap=sh.box(-431,-431,431,431).buffer(-28).buffer(28).difference(
-        sh.box(-344,-344,344,344).buffer(-60).buffer(60))
-    for j in range(4):
-        for c in (-200,200):
-            cap=cap.difference(rotate(sh.box(-412,c-31,-398,c+31),90*j,origin=(0,0)))
-    side=sh.box(-400,0,400,800).difference(sh.box(-352,44,352,756).buffer(-68).buffer(68))
-    for c in (-200,200):
-        side=side.union(sh.box(c-30,-26,c+30,826).difference(sh.box(c-35,40,c+35,760)))
-    for k in range(4):
-        for z in [12,824]:
-            model.add('mitre',lambda:slab(strip),'Yellow',matrix((0,0,z),90*k),role='frame')
-        # Local X along the face, Z vertical after rotation.
-        model.add('upright',lambda:slab(side),'Lime',matrix(z=90*k)@matrix((0,-399,24),x=90),role='frame')
-        for z in (224,424,624):
-            model.add('ear',lambda:tr.creation.box((7,38,60)),'Lime',matrix(z=90*k)@matrix((414,-378,z)),role='frame')
-    for z in (0,836):
-        model.add('cap',lambda:slab(cap),'Yellow',matrix((0,0,z)),role='frame')
-    # The tangent legs lie outside the wood opening, facing the player.
-    # Stagger the perpendicular runs so their crossings remain distinct.
-    for i in range(10):
-        c=(i%5-2)*127
-        lo,hi=(82,766) if i<5 else (97,751)
-        def pos(side,z):
-            return (c,side*366,z) if i<5 else (side*366,c,z)
-        for z in (lo,hi):
-            model.rod(pos(-1,z),pos(1,z),1.85,idx=i)
-        for j,sign in enumerate([-1,1]):
-            model.rod(pos(sign,lo),pos(sign,hi),1.85,idx=i)
-            for z in (lo,hi):
-                guide=matrix(pos(sign,z),90 if i>=5 else 0)
-                for dx in [-7,7]:
-                    model.rod(tuple(np.add(pos(sign,z),[dx,0,0] if i<5 else [0,dx,0])),
-                              tuple(np.add(pos(sign,24 if z==lo else 824),[dx,0,0] if i<5 else [0,dx,0])),2.7,'Steel','guide',i)
-                model.add('ring',lambda:tr.creation.torus(7,2.7,major_sections=24,minor_sections=8),'Steel',
-                          guide@matrix(x=90),role='guide',index=i)
-            delta=[174,-65,30,-173,130,-120,160,-20,125,-162][i]
-            model.ball(pos(sign,424+sign*delta),i,31,'handle',COLORS[(i+j*2)%5])
+    newton_assembly(model,root/'DXF/Studies/Newton_Test_v2.dxf')
     for i,(pieces,f) in enumerate(zip(groups,sheets)):
         thick=[12,12,12,12,12,12,10,6][i]
         model.mode('sheet'+str(i+1),'Part '+str(i+1),f.name+' · Closed profiles on layer 0. Guide geometry is hidden.',(0,-.7,2.4))

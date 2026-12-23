@@ -7,7 +7,7 @@ repo=src.parents[1]
 notes={
  'Juggleboard':'Compact v1.0 · 600 × 960 × 36 mm · Three 12 mm sheets. Separate the layers to see the repeated lower profile.',
  'Tracks':'Modular v1.0 · 118 × 960 per lane. The files include 360 and 600 mm connectors.',
- 'Newton':'The assembled view illustrates the mechanism. Parts 1–8 show the V01 DXF profiles with the thicknesses from their filenames.',
+ 'Newton':'The assembly follows the four-sided Newton_Test_v2 study. Parts 1–8 show the separate V01 sheets.',
  'Puzzle':'Two identical sets of four pieces on the complete sheet. A single set is shown assembled.',
  'Domino-Board/Originals':'These early drawings predate the current removable board. The deck, plates and rail are separate studies.'
 }
@@ -22,7 +22,7 @@ for dest,info in notes.items():
     model=json.loads(data)
     credit = '<div class="origin">Original idea by Craig Quat (<a href="https://www.quatprops.net/">Quatprops</a>)</div>' if dest in {'Juggleboard', 'Tracks', 'Newton', 'Domino-Board/Originals'} else ''
     html=template.render(
-        compact_header=dest=='Juggleboard', title=model['name'],
+        compact_header=dest=='Juggleboard', newton=dest=='Newton', title=model['name'],
         multiple_views=len(model['views'])>1,
         credit=credit, display=display, data=data, info=info,
         library=library, license_text=license_text,

@@ -24,7 +24,15 @@ select{display:block;width:100%;padding:8px 10px;font:inherit;color:inherit;back
 .viewer-home:hover{background:#dae6df}
 .viewer-home:focus-visible{outline:3px solid #e97845;outline-offset:3px}
 .origin{font-size:13px;color:#42635e}.origin a{color:#075e54}
-{% if compact_header %}
+{% if newton %}
+header,footer{padding:10px 20px;gap:8px}header h1{font-size:30px;margin:4px 0}
+#note{min-height:0}aside{padding:15px 22px}aside label{margin:8px 0 4px}aside p{margin:6px 0 12px}
+#rig{width:18px;height:18px;margin:0}#newton label[for=rig]{cursor:pointer;padding:7px 0}
+#newton output{font-size:14px;font-weight:600;color:#075e54;font-variant-numeric:tabular-nums}
+#pullControls{margin-top:12px;padding-top:4px;border-top:1px solid #cfdad3}
+@media(min-width:901px){main{height:100dvh}aside{overflow:auto;max-height:100%}}
+@media(max-width:900px){ #stage{height:44svh}aside{display:flex;flex-direction:column}aside>hr{width:100%}aside>small:first-child,#heading{display:none}#note{order:1}aside{padding:10px 18px}header{padding:8px 14px}header h1{display:inline;font-size:23px}header small{display:none}header .origin{font-size:12px}nav button{padding:6px 9px}footer{font-size:12px;padding:5px 12px}}
+{% endif %}{% if compact_header %}
 body{display:flex;flex-direction:column;height:100dvh}
 header{flex:none;padding:9px 22px;gap:14px;justify-content:flex-start;background:#fbfaf6;border-bottom:1px solid #d6dfd8}
 header small{border-right:1px solid #c8d6ce;padding-right:15px;margin-left:4px}
@@ -83,20 +91,28 @@ footer{padding:7px 20px;gap:6px}
 </header>
 {{ display }}
 {% endif %}<div id="stage"><img id="fallback" hidden src="Overview.png" alt="Project render"></div>
-<footer><span id="guide">Drag to rotate · Scroll to zoom · Arrow keys to turn</span>
+<footer><span id="guide">Drag to rotate · Scroll to zoom · {% if newton %}Shift + drag to pan{% else %}Arrow keys to turn{% endif %}</span>
 <button id="reset">Reset</button></footer>
 </article><aside>
 <small>Original DXF &nbsp; / &nbsp; mm</small>
 <h2 id="heading"></h2>
 <p id="note"></p>
-{% if multiple_views %}<label for="mode">View</label><select id="mode"></select>
+{% if multiple_views %}<label for="mode">{{ "Drawing" if newton else "View" }}</label><select id="mode"></select>
 {% endif %}<div id="newton" hidden>
-<label for="cord">Cord pair</label><select id="cord"></select>
+{% if newton %}<label for="assembly">Inspect</label>
+<select id="assembly"><option value="0">Whole frame</option><option value="1">Top panel</option><option value="-1">Bottom panel</option></select>
+<label for="rig"><input id="rig" type="checkbox" checked><span id="rigLabel">Show balls, cords &amp; hardware</span></label>
+<label for="explode">Exploded view <output id="percent" for="explode">0%</output></label>
+<input id="explode" type="range" min="0" max="100" step="1" value="0">
+<p id="layers"></p>
+<div id="pullControls">
+{% endif %}<label for="cord">Cord pair</label><select id="cord"></select>
 <label for="height">Pull <output id="mm"></output></label>
 <input id="height" type="range" min="-225" max="225" step="1" value="0">
 <p id="touch">Drag either ball up or down. The highlighted cord shows the opposite partner.</p>
 <button id="level">Level this pair</button>
-</div>
+{% if newton %}</div>
+{% endif %}</div>
 <div id="roll" hidden><label for="pos">Ball position <output id="distance"></output></label>
 <input id="pos" type="range" min="-220" max="220" step="1" value="0">
 <label><input id="show" type="checkbox" checked> Show Ø80 stageballs</label>
@@ -149,13 +165,15 @@ function draw(){
  camera.left=-span/2;camera.right=span/2;camera.top=span*h/w/2;camera.bottom=-camera.top;
  look();camera.updateProjectionMatrix();display.render(centre,Math.max(fit[0],fit[1]))
 }
-function frame(){
+{% set framed = 'visible' if newton else 'items' %}{% if newton %}const pan=new T.Vector3();
+{% endif %}function frame({% if newton %}keepZoom{% endif %}){
  if(!items.length)return;
  const bb=new T.Box3();
- for(const a of items){a.mesh.updateMatrixWorld();bb.union(a.mesh.geometry.boundingBox.clone().applyMatrix4(a.mesh.matrixWorld))}
+{% if newton %} const visible=items.filter(a=>a.mesh.visible);
+{% endif %} for(const a of {{ framed }}){a.mesh.updateMatrixWorld();bb.union(a.mesh.geometry.boundingBox.clone().applyMatrix4(a.mesh.matrixWorld))}
  bb.getCenter(centre);look();
  const screen=new T.Box3(),pt=new T.Vector3();
- for(const a of items){
+ for(const a of {{ framed }}){
    const matrix=camera.matrixWorldInverse.clone().multiply(a.mesh.matrixWorld);
    const v=a.mesh.geometry.attributes.position;
    for(let j=0;j<v.count;j++)screen.expandByPoint(pt.fromBufferAttribute(v,j).applyMatrix4(matrix))
@@ -163,7 +181,9 @@ function frame(){
  const size=screen.getSize(new T.Vector3());
  fit=[Math.max(size.x*1.14,100),Math.max(size.y*1.16,100)];
  centre.add(screen.getCenter(pt).setZ(0).applyQuaternion(camera.quaternion));
- zoom=1;draw()
+{% if newton %} if(keepZoom!==true){zoom=1;pan.set(0,0,0)}
+ centre.add(pan);draw()
+{% else %} zoom=1;draw(){% endif %}
 }
 function angle(kind){
  const [x,y,z]=data.views[mode][0];
@@ -178,7 +198,7 @@ function selectPair(){
  $('height').value=Math.round(424-front.mesh.position.z);$('mm').textContent=$('height').value+' mm';
  for(const item of items)if(item.role==='line'){
    item.mesh.material=mats[(item.index===index?'Highlight':'Cord')+true];
-   item.mesh.scale.set(index===item.index?1.75:1,index===item.index?1.75:1,1)
+   item.mesh.scale.set(index===item.index?1.75:1,index===item.index?1.75:1,{{ 'item.mesh.scale.z' if newton else '1' }})
  }
  draw()
 }
@@ -186,9 +206,50 @@ function pull(mm){
  const index=Number($('cord').value);
  const value=Math.max(-225,Math.min(225,Math.round(mm)));
  for(const a of items)if(a.role==='handle'&&a.index===index)a.mesh.position.z=424+a.sign*value;
- $('height').value=value;$('mm').textContent=value+' mm';draw()
+{% if newton %} const initialPull=items.find(a=>a.role==='handle'&&a.index===index&&a.sign===1).origin.z-424;
+ for(const a of items)if(a.role==='splice'&&a.index===index){
+   const axis=index<5?'y':'x';
+   a.mesh.position[axis]=value+a.origin[axis]-initialPull;
+ }
+{% endif %} $('height').value=value;$('mm').textContent=value+' mm';draw()
 }
-function arrange(){
+{% if newton %}function updateAssembly(keepZoom=false){
+ if(mode!=='frame')return;
+ const end=Number($('assembly').value),rig=$('rig').checked,t=Number($('explode').value)/100;
+ $('rigLabel').textContent=end?'Show U-bolts & nuts':'Show balls, cords & hardware';
+ $('percent').textContent=$('explode').value+'%';
+ $('explode').setAttribute('aria-valuetext',$('percent').textContent);
+ $('pullControls').hidden=!!end||!rig;
+ $('layers').textContent=end?'The cover sits over Ø35 mm pockets. Each pocket aligns with two Ø7 mm holes in the face.':
+   rig?'Hide the rig to separate the green sides too.':'The panels lift off the tabs first. The gold layers have clearance holes for the nuts.';
+ // Clear the tabs before spreading the panel layers and withdrawing the walls.
+ const lift=end?0:145*Math.min(1,t*4);
+ const progress=end?t:Math.max(0,(t-.25)/.75);
+ const gap=(end?220:180)*progress;
+ for(const a of items){
+   const {mesh,origin,shift,role}=a;
+   const side=Math.sign(shift.z);
+   mesh.visible=end?side===end&&(role==='frame'||(rig&&role==='bolt')):rig||role==='frame';
+   if(!mesh.visible)continue;
+   if(role==='frame'&&!side){
+     const spread=shift.x?Math.min(1,progress*2):Math.max(0,progress*2-1);
+     mesh.position.copy(origin).addScaledVector(shift,rig?0:160*spread);
+   }else if(role==='frame'||role==='bolt'||role==='guide'){
+     // The face carries its bolts and links. The core and cover move further out.
+     mesh.position.z=origin.z+side*(lift+(Math.abs(shift.z)-1)*gap);
+   }else if(role==='line'&&Math.abs(origin.z-424)<.01){
+     const length=mesh.geometry.boundingBox.max.z-mesh.geometry.boundingBox.min.z;
+     mesh.scale.z=1+2*lift/length;
+   }else if(role==='line'||role==='splice'){
+     mesh.position.z=origin.z+Math.sign(origin.z-424)*lift;
+   }
+ }
+ frame(keepZoom)
+}
+$('assembly').onchange=()=>updateAssembly();
+$('rig').onchange=()=>updateAssembly(true);
+$('explode').oninput=()=>updateAssembly(true);
+{% endif %}function arrange(){
  const t=Number($('amount').value)/100;
 {% if compact_header %} const step=items.find(a=>a.role==='wood'&&a.shift.z>0).shift.z;
  $('gap').textContent=Number((step*t).toFixed(1))+' mm';
@@ -221,7 +282,11 @@ function choose(next){
 {% if compact_header %} $('gap').textContent='0 mm';$('amount').setAttribute('aria-valuetext','0 mm');
 {% else %} $('splitlabel').textContent=mode==='fit'?'Separate puzzle pieces':'Separate layers';
 {% endif %} angle('oblique');
- if(mode==='frame'){$('cord').value='0';selectPair()}
+{% if newton %} if(mode==='frame'){
+   $('assembly').value='0';$('rig').checked=true;$('explode').value=0;
+   $('cord').value='0';selectPair();updateAssembly()
+ }
+{% else %} if(mode==='frame'){$('cord').value='0';selectPair()}{% endif %}
 }
 {% if multiple_views %}$('mode').onchange=e=>choose(e.target.value);
 {% endif %}$('cord').onchange=selectPair;$('height').oninput=e=>pull(+e.target.value);$('level').onclick=()=>pull(0);
@@ -237,10 +302,12 @@ function turn(dx,dy,scale=1){
 host.onpointerdown=e=>{
  host.setPointerCapture(e.pointerId);
  down={x:e.clientX,y:e.clientY};
- if(!display||mode!=='frame'||Math.abs(Math.cos(pitch))<.1)return;
+{% if newton %} if(e.shiftKey&&display){down.pan=true;return}
+ if($('pullControls').hidden)return;
+{% endif %} if(!display||mode!=='frame'||Math.abs(Math.cos(pitch))<.1)return;
  const r=host.getBoundingClientRect();
  ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),display.camera);
- const hit=ray.intersectObjects(items.map(a=>a.mesh),false)[0];
+ const hit=ray.intersectObjects(items{% if newton %}.filter(a=>a.mesh.visible){% endif %}.map(a=>a.mesh),false)[0];
  const a=hit&&items.find(v=>v.mesh===hit.object);
  if(!a||a.role!=='handle')return;
  $('cord').value=String(a.index);selectPair();
@@ -252,7 +319,12 @@ host.onpointerdown=e=>{
 };
 host.onpointermove=e=>{
  if(!down)return;
- if(down.a){
+{% if newton %} if(down.pan){
+   const units=(camera.right-camera.left)/host.clientWidth*(display.camera.isPerspectiveCamera?1.10:1);
+   const delta=new T.Vector3(down.x-e.clientX,e.clientY-down.y,0).multiplyScalar(units).applyQuaternion(camera.quaternion);
+   pan.add(delta);centre.add(delta);down.x=e.clientX;down.y=e.clientY;draw();return
+ }
+{% endif %} if(down.a){
    const y=down.ndc.y-2*(e.clientY-down.y)/host.clientHeight;
    ray.setFromCamera(new T.Vector2(down.ndc.x,y),display.camera);
    const p=ray.ray.intersectPlane(down.plane,new T.Vector3());
