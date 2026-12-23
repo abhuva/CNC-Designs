@@ -117,5 +117,5 @@ if __name__=='__main__':
     scene.render.resolution_x=1140
     scene.render.resolution_y=1320
     scene.cycles.samples=6
-    scene.render.filepath=str(out/'Cascade.png')
+    scene.render.filepath=str(out/'Tower.png')
     b.ops.render.render(write_still=True)

@@ -150,6 +150,21 @@ def bundle():
     shutil.copytree(WEB / "assets", DOCS / "studio", dirs_exist_ok=True)
 
 
+def tower_redirects():
+    """Keep previously shared ramp bookmarks and downloads working on GitHub Pages."""
+    for old, new in (("cascade/index.html", "../tower/"),
+                     ("files/Cascade/Review.html", "../Tower/Review.html")):
+        path = SITE / old
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            f'<!doctype html><html lang="en"><meta charset="utf-8"><title>Tower</title>'
+            f'<meta http-equiv="refresh" content="0;url={new}">'
+            f'<a href="{new}">Open Tower</a></html>',
+            encoding="utf-8",
+        )
+    shutil.copyfile(SITE / "files/Tower/Tower.zip", SITE / "files/Cascade/Cascade.zip")
+
+
 class Links(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -194,4 +209,5 @@ if __name__ == "__main__":
     generate()
     bundle()
     subprocess.run([sys.executable, "-m", "zensical", "build", "--clean", "--strict"], check=True)
+    tower_redirects()
     verify()

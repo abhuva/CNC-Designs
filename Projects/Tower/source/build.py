@@ -1,4 +1,4 @@
-"""Cascade R02. All dimensions in mm. Run from a complete project folder."""
+"""Tower R02. All dimensions in mm. Run from a complete project folder."""
 from pathlib import Path
 from collections import Counter
 import math, json
@@ -172,6 +172,6 @@ def assemble(rows=ROWS,step=1,tall=True):
 items=assemble()
 counts.update(k for _,k,c,m in items)
 demo=items+[['Stageball','Ball','Vermilion',(ramp_pose(47,1,1)@T(-180,0,math.sqrt(700))).tolist()]]
-data={'pin':PIN,'opening':2*OPEN,'grid':GRID,'groups':groups,'meshes':meshes,'tower':demo,'views':{'tower':[[.42,-1.92,.70],1220,1400,1.12,'Cascade']}}
+data={'pin':PIN,'opening':2*OPEN,'grid':GRID,'groups':groups,'meshes':meshes,'tower':demo,'views':{'tower':[[.42,-1.92,.70],1220,1400,1.12,'Tower']}}
 if __name__=='__main__':
     (ROOT/'assembly.json').write_text(json.dumps(data,separators=(',',':')),encoding='utf-8')

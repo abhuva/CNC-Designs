@@ -82,7 +82,7 @@ def linework(points,layer='Stock',close=True):
     m.add_lwpolyline(points,close=close,dxfattribs={'layer':layer})
 def box(x,y,w,h):
     linework([(x,y),(x+w,y),(x+w,y+h),(x,y+h)])
-label(m,-495,1590,'CASCADE    /    R02    +    REFERENCE ONLY    /    mm',26)
+label(m,-495,1590,'TOWER    /    R02    +    REFERENCE ONLY    /    mm',26)
 label(m,-495,1530,f'FRONT     {OPEN*2} clear   /   28 fall per {SPAN}    /    rows counted from 1',15)
 box(-495,0,990,36)
 for z in [36,764]:

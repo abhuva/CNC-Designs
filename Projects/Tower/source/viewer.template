@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cascade · Ramp workshop</title>
+<title>Tower · Ramp workshop</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#153a38;background:#fcfbf6;font:15px/1.5 system-ui,sans-serif}
 header,footer,.row,nav,label{display:flex;align-items:center;gap:8px}header{padding:10px 20px;gap:18px;border-bottom:1px solid #d5dfd9;flex-wrap:wrap}
@@ -27,11 +27,11 @@ output{margin-left:auto;color:#066254;font-variant-numeric:tabular-nums}input{ac
 #stage{height:51svh;min-height:325px}footer{padding:5px 13px;font-size:12px}aside{padding:16px 21px}header .display-tools{width:100%}header button,header a{padding:7px 10px}}
 </style></head>
 <body><header><a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/">⌂ Home</a>
-<h1>Cascade</h1><small>R02</small>
+<h1>Tower</h1><small>R02</small>
 <nav aria-label="Inspect"><button data-mode="tower">Tower</button><button data-mode="transfer">Transfer</button><button data-mode="ramp">Ramp</button></nav>
 __DISPLAY__
 </header>
-<main><article><div id="stage"><img id="fallback" hidden src="Cascade.png" alt="Cascade, seven ramps on two stacked modules"></div>
+<main><article><div id="stage"><img id="fallback" hidden src="Tower.png" alt="Tower, seven ramps on two stacked modules"></div>
 <footer><span id="guide">Drag to rotate · Scroll to zoom · Shift + drag to pan</span><button id="reset">Reset</button></footer></article>
 <aside>
 <small>Prototype · Ø80 stageball</small><h2 id="heading">Seven ramps</h2>

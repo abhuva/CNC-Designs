@@ -55,7 +55,7 @@ def check():
         doc=ezdxf.readfile(f)
         assert not doc.audit().errors and doc.units==4
     import cadquery as cq
-    obj=cq.importers.importStep(str(ROOT/'Cascade.step'))
+    obj=cq.importers.importStep(str(ROOT/'Tower.step'))
     solids=obj.solids().vals()
     assert len(solids)==len(items),len(solids)
     print('Reopened',len(solids),'STEP solids')

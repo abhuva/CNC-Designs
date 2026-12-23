@@ -1,4 +1,4 @@
-"""Pack three.js, attribution and the Cascade assembly into a single offline file."""
+"""Pack three.js, attribution and the Tower assembly into a single offline file."""
 from pathlib import Path
 src=Path(__file__).resolve().parent
 root=src.parent

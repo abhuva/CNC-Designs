@@ -34,7 +34,7 @@ def solid(k):
 
 def export():
     models={k:solid(k) for k in counts}
-    assy=cq.Assembly(name='Cascade')
+    assy=cq.Assembly(name='Tower')
     palette={'Teal':(.06,.47,.44),'Lake':(.09,.30,.53),'Birch':(.9,.73,.51),'Amber':(.98,.61,.09),'Hub':(.66,.38,.20)}
     for name,k,c,m in items:
         m=np.array(m)
@@ -42,7 +42,7 @@ def export():
         rot=tr.transformations.euler_from_matrix(m)
         loc=cq.Location(tuple(m[:3,3]),tuple(np.degrees(rot)))
         assy.add(models[k],name=name,loc=loc,color=cq.Color(*palette[c]))
-    assy.export(str(ROOT/'Cascade.step'))
+    assy.export(str(ROOT/'Tower.step'))
     print('STEP assembly',len(items),'parts',flush=True)
 
 if __name__=='__main__':export()

@@ -1,10 +1,10 @@
-# Cascade
+# Tower
 
 **R02 · Open-front ramp study · Ø80 mm stageball · Workshop tests pending**
 
-![Seven alternating wooden ramps with a red stageball, side wings and braced back](Cascade.png)
+![Seven alternating wooden ramps with a red stageball, side wings and braced back](Tower.png)
 
-[Open the 3D viewer](Review.html) · [Assembly drawing](DXF/00_Assembly.dxf) · [STEP model](Cascade.step) · [Transfer test](DXF/08_Test_Ends.dxf) · [Parts list](Parts.csv)
+[Open the 3D viewer](Review.html) · [Assembly drawing](DXF/00_Assembly.dxf) · [STEP model](Tower.step) · [Transfer test](DXF/08_Test_Ends.dxf) · [Parts list](Parts.csv)
 
 Release one ball at the high end. At the other end the running slot opens into a drop. The ball lands on a ramp facing the other way. The final ramp has a closed end so the ball stays within reach.
 
