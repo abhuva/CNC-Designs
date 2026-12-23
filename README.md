@@ -23,7 +23,7 @@ Keep the whole project folder together so the viewer, drawings, source files and
 
 | Project | Contents | Open |
 | --- | --- | --- |
-| [Juggleboard](Projects/Juggleboard/README.md) | Compact v1.0 · Five lanes | [3D viewer](Projects/Juggleboard/Review.html) · [DXF](Projects/Juggleboard/DXF/) |
+| [Juggleboard](Projects/Juggleboard/README.md) | Compact v1.0 · Five lanes · Three layers | [3D viewer](Projects/Juggleboard/Review.html) · [DXF](Projects/Juggleboard/DXF/) |
 | [Tracks](Projects/Tracks/README.md) | Modular v1.0 · One, three or five lanes | [3D viewer](Projects/Tracks/Review.html) · [DXF](Projects/Tracks/DXF/) |
 | [Newton](Projects/Newton/README.md) | V01 · Reconstructed mechanism and eight part sheets | [3D viewer](Projects/Newton/Review.html) · [DXF](Projects/Newton/DXF/) |
 | [Puzzle](Projects/Puzzle/README.md) | Four pieces · Four cutting layouts | [3D viewer](Projects/Puzzle/Review.html) · [DXF](Projects/Puzzle/DXF/) |

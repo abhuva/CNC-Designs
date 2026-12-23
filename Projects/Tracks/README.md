@@ -18,7 +18,7 @@ The 8 mm alignment dowels used while gluing a lane must come back out. The same 
 
 The lane holes sit 20 mm from each end. The connector holes sit 15 mm from the straight edge, so the straight edge sits 5 mm in from the end of the lane in this view. The viewer registers the parts by their holes, compensating for the offset between the two sheet layouts.
 
-For a single lane resting on a table, check the clearance under an 80 mm ball. The nominal free position extends 1.54 mm below the lower sheet, as on the [Compact Juggleboard](../Juggleboard/README.md).
+For a single lane resting on a table, check the clearance under an 80 mm ball. The nominal free position extends 1.54 mm below the lower sheet. The [Compact Juggleboard](../Juggleboard/README.md) uses a second Bottom sheet to raise its rails.
 
 ## Original sheets
 

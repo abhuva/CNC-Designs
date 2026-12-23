@@ -77,15 +77,32 @@ class Model:
 def board(root):
     model=Model('Juggleboard')
     dx=root/'DXF'
-    model.mode('compact','Compact','Five fixed lanes. The two 12 mm sheets align on four dowels. The balls are shown seated on the lower edges.')
-    for j,key in enumerate(['Bottom','Top']):
+    thickness, radius = 12, 40
+    stack = ('Bottom', 'Bottom', 'Top')
+    profiles = {}
+    for key in dict.fromkeys(stack):
         poly=polygons(next(dx.glob('*_'+key+'.dxf')))[0]
         assert len(poly.interiors)==9
-        model.add(key,slab(rotate(translate(poly,-300,-480),-90,origin=(0,0))),['Honey','Maple'][j],matrix((0,0,12*j)),(0,0,60*j))
-    for j in range(5):
-        model.ball(([-172,154,-65,199,-190][j],240-120*j,12+math.sqrt(700)),j)
+        profiles[key]=rotate(translate(poly,-300,-480),-90,origin=(0,0))
+    # A ball rests on the upper edges of the second Bottom sheet.
+    rail_z=2*thickness
+    height=len(stack)*thickness
+    half_gap=profiles['Bottom'].distance(sh.Point(0,0))
+    ball_z=rail_z+math.sqrt(radius**2-half_gap**2)
+    assert math.isclose(half_gap,30) and ball_z>radius
+    model.mode('compact','Compact',f'Two Bottom sheets and one Top sheet. The Ø80 mm balls sit on the middle layer with {ball_z-radius:.2f} mm of clearance above the table along the straight runs.')
+    for j,key in enumerate(stack):
+        model.add(key,lambda:slab(profiles[key],thickness),'Honey' if key=='Bottom' else 'Maple',
+                  matrix((0,0,thickness*j)),(0,0,40*j))
+    for j,x in enumerate([-172,154,-65,199,-190]):
+        y=240-120*j
+        for station in (-220,x,0,220):
+            point=sh.Point(station,y)
+            assert math.isclose(profiles['Bottom'].distance(point),half_gap)
+            assert math.hypot(profiles['Top'].distance(point),ball_z-height)>radius
+        model.ball((x,y,ball_z),j,radius)
     for x in (-450,450):
-        for y in (-180,180):model.rod((x,y,0),(x,y,24),4,'Walnut','dowel')
+        for y in (-180,180):model.rod((x,y,0),(x,y,height),4,'Walnut','dowel')
     for f,k in [('Lines','lines'),('Juggleboard','early')]:
         file=dx/'Studies'/(f+'.dxf')
         bottom=polygons(file)[0]

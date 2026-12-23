@@ -4,7 +4,7 @@ import json
 src=Path(__file__).resolve().parent
 repo=src.parents[1]
 notes={
- 'Juggleboard':'Compact v1.0 · 600 × 960 · Two 12 mm layers. Earlier studies are shown separately.',
+ 'Juggleboard':'Compact v1.0 · 600 × 960 × 36 mm · Three 12 mm sheets. Separate the layers to see the repeated lower profile.',
  'Tracks':'Modular v1.0 · 118 × 960 per lane. The files include 360 and 600 mm connectors.',
  'Newton':'The assembled view illustrates the mechanism. Parts 1–8 show the V01 DXF profiles with the thicknesses from their filenames.',
  'Puzzle':'Two identical sets of four pieces on the complete sheet. A single set is shown assembled.',

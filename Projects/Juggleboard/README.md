@@ -8,16 +8,24 @@
 
 ## Compact v1.0
 
-Five fixed lanes run along a 600 × 960 mm board. Each lane centres an 80 mm stageball between two straight edges. Move the ball position slider to line up the balls, or hide them and separate the two sheets to see how the slots overlap.
+**Cut the Bottom profile twice and the Top profile once** from 12 mm plywood. The three sheets make a 600 × 960 × 36 mm board with five lanes on 120 mm centres.
 
-The lower slots are 60 mm wide and the upper slots are 80 mm wide along the straight runs. The lane centres are 120 mm apart. The original build uses two 12 mm plywood sheets glued together, with four 8 mm wooden dowels for alignment.
+| Position | Drawing | Slot width along the straight run |
+| --- | --- | --- |
+| Top | `Juggleboard_v1_Compact_Top.dxf` | 80 mm |
+| Middle | `Juggleboard_v1_Compact_Bottom.dxf` | 60 mm |
+| Base | `Juggleboard_v1_Compact_Bottom.dxf` | 60 mm |
+
+Align the sheets with four 8 mm wooden dowels and glue the stack together. In the viewer, choose **Side** and move **Separate layers** to see where each sheet sits.
 
 ## Ball clearance
 
-The prototype notes recommend 12 mm per layer. With an ideal rigid 80 mm sphere on sharp lower edges 60 mm apart, the bottom of the ball extends about **1.54 mm below the board**. The viewer shows that free position. On a flat table the ball may instead ride on the surface. Check with the actual balls, finish and support before cutting a new set.
+The upper edges of the middle sheet support the ball 24 mm above the table. On the straight runs, an 80 mm stageball drops about 13.54 mm below those edges, leaving **10.46 mm of clearance** under the ball. This assumes a rigid sphere and sharp rail edges. Check the fit with the finished rails and actual balls.
 
 ## Drawing history
 
-The combined Compact drawing contains both layers. The separate Top and Bottom files are the original machining layouts. The two 520 × 1000 mm drawings under [Studies](DXF/Studies/) are earlier alternatives. Select either filename in the viewer to compare them. Those views use the lower perimeter for both layers and assume 12 mm sheets.
+The original 2021 `Read Me.txt` in the ZIP describes a 24 mm board. This assembly follows Marc’s clarification to use the Bottom profile twice. The original files are unchanged.
 
-Marc Bielert published Compact v1.0 on 12 January 2021 under CC BY-SA 4.0. The original notes are included in the ZIP as `Read Me.txt`.
+The combined Compact drawing contains both profiles. The separate Top and Bottom files are the original machining layouts. The two 520 × 1000 mm drawings under [Studies](DXF/Studies/) are earlier alternatives. Select either filename in the viewer to compare them. Those views use the lower perimeter for both layers and assume 12 mm sheets.
+
+Marc Bielert published Compact v1.0 on 12 January 2021 under CC BY-SA 4.0.
