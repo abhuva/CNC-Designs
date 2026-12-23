@@ -1,5 +1,7 @@
 ﻿# Domino board · R04 · Removable frame
 
+**Original idea** by Craig Quat ([Quatprops](https://www.quatprops.net/)). **CNC design** by Marc Bielert.
+
 23 December 2026 · Prototype geometry in mm. The R03 plain disc pivots and 960 × 600 footprint are unchanged. The trial base is now 960 × 144 to clear the border. R03 is available at Git commit `05d32fd`.
 
 [Interactive assembly](Review.html) · [Through-tenon](Joint.png) · [Underside](Underside.png) · [Joint dimensions](Joints.png) · [Five lanes](Domino.png) · [Single lane](Single_lane.png)

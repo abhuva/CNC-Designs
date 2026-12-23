@@ -1,5 +1,7 @@
 # Tracks
 
+**Original idea and measurements** by Craig Quat ([Quatprops](https://www.quatprops.net/)). **CNC design** by Marc Bielert.
+
 ![Three modular lanes on a pair of connectors](Overview.png)
 
 [Open the 3D viewer](Review.html) · [Original drawings](DXF/) · [File checks](Originals.json)
@@ -22,4 +24,4 @@ For a single lane resting on a table, check the clearance under an 80 mm ball. T
 
 The combined drawing includes the short connectors. Each separate Top or Bottom layout contains three lane profiles and one long connector layer. The viewer repeats matching parts to show the assembled configurations. Some short line ends do not form closed contours and are omitted from the preview.
 
-Marc Bielert published Modular v1.0 on 12 January 2021 under CC BY-SA 4.0, crediting Craig Quat for the original idea and measurements. The original `Read Me.txt` travels with the ZIP.
+Marc Bielert published Modular v1.0 on 12 January 2021 under CC BY-SA 4.0. The original `Read Me.txt` travels with the ZIP.

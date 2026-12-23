@@ -1,5 +1,7 @@
 # Newton
 
+**Original idea** by Craig Quat ([Quatprops](https://www.quatprops.net/)). **CNC design** by Marc Bielert.
+
 ![Newton frame with coloured balls on opposing cords](Overview.png)
 
 [Open the 3D viewer](Review.html) · [Original drawings](DXF/) · [File checks](Originals.json)

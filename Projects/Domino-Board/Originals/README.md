@@ -1,5 +1,7 @@
 # Domino Board · Early drawings
 
+**Original idea** by Craig Quat ([Quatprops](https://www.quatprops.net/)). **CNC design** by Marc Bielert.
+
 ![Original slotted Domino deck](Overview.png)
 
 [Open the 3D viewer](Review.html) · [Original drawings](DXF/) · [File checks](Originals.json)

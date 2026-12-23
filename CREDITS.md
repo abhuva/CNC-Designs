@@ -1,9 +1,11 @@
 # Licence and credits
 
-The original designs, drawings, renders, documentation and source files in CNC Designs are © Marc Bielert (abhuva), licensed under [Creative Commons Attribution-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-sa/4.0/). The full terms are in [LICENSE](LICENSE).
+Craig Quat ([Quatprops](https://www.quatprops.net/)) developed the original ideas for **Juggleboard**, **Tracks** (Juggleboard Modular), **Newton** and **Domino Board**. These ideas circulated freely within the functional juggling community. The 2021 Compact and Modular release notes also credit Craig for the original measurements.
 
-When sharing, credit Marc Bielert (abhuva), link to [CNC Designs](https://github.com/abhuva/CNC-Designs) and the licence, and identify any changes. Share adaptations under the same licence.
+Marc Bielert (abhuva) created the CNC designs in this collection. Marc’s contributions, including his drawings, renders, documentation and source files, are licensed under [Creative Commons Attribution-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-sa/4.0/). The full terms are in [LICENSE](LICENSE). This licence covers Marc’s work only. No licence is stated here on Craig’s behalf.
 
-The 2021 Juggleboard Compact and Modular designs by Marc Bielert credit Craig Quat for the original idea and measurements. The original release notes accompany both projects.
+When sharing these files, credit Marc Bielert (abhuva), link to [CNC Designs](https://github.com/abhuva/CNC-Designs) and the licence, and identify any changes. Share adaptations under the same licence. For the four projects above, please keep both credits together.
+
+> Original idea by Craig Quat ([Quatprops](https://www.quatprops.net/)). CNC design by Marc Bielert ([CNC Designs](https://github.com/abhuva/CNC-Designs)), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 The bundled Three.js library is © the Three.js authors and retains its MIT licence. Each project's `source/package/LICENSE` accompanies the library. Third-party dependencies and linked external resources retain their respective licences.

@@ -15,6 +15,8 @@ for dest,info in notes.items():
     folder=repo/'Projects'/dest
     data=(folder/'view.json').read_text()
     html=template.replace('__TITLE__',json.loads(data)['name']).replace('__INFO__',info).replace('__DATA__',data)
+    credit = '<div class="origin">Original idea by Craig Quat (<a href="https://www.quatprops.net/">Quatprops</a>)</div>' if dest in {'Juggleboard', 'Tracks', 'Newton', 'Domino-Board/Originals'} else ''
+    html=html.replace('__CREDIT__',credit)
     html=html.replace('__LIB__',(src/'package/build/three.min.js').read_text(encoding='utf-8'))
     html=html.replace('__LICENSE__',(src/'package/LICENSE').read_text(encoding='utf-8'))
     (folder/'Review.html').write_bytes(html.encode())

@@ -128,7 +128,16 @@ def bundle():
                 ):
                     out = DOCS / "files" / relative
                     out.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copyfile(path, out)
+                    if path.name == "Review.html":
+                        # Downloads retain the public URL. Hosted viewers also work on local previews.
+                        home = Path(os.path.relpath(DOCS, out.parent)).as_posix() + "/"
+                        link = b'class="viewer-home" href="https://abhuva.github.io/CNC-Designs/"'
+                        viewer = path.read_bytes()
+                        if viewer.count(link) != 1:
+                            raise ValueError(f"{relative} needs a single link to the home page")
+                        out.write_bytes(viewer.replace(link, f'class="viewer-home" href="{home}"'.encode()))
+                    else:
+                        shutil.copyfile(path, out)
             for name in ("LICENSE", "CREDITS.md"):
                 bundle.write(ROOT / name, family + "/" + name)
     shutil.copytree(WEB / "assets", DOCS / "studio", dirs_exist_ok=True)

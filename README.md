@@ -50,4 +50,6 @@ git archive --format=zip --prefix=Domino-Board/ --output=../Domino-Board.zip HEA
 
 ## Licence
 
-Original work © Marc Bielert (abhuva). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) applies to the original project files. See [credits](CREDITS.md) for attribution and third-party licences.
+The original ideas for Juggleboard, Tracks, Newton and Domino Board came from Craig Quat ([Quatprops](https://www.quatprops.net/)).
+
+CNC work © Marc Bielert (abhuva). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) applies to Marc’s contributions. See [credits](CREDITS.md) for attribution and third-party licences.
