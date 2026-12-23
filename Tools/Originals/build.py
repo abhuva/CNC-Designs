@@ -103,14 +103,6 @@ def board(root):
         model.ball((x,y,ball_z),j,radius)
     for x in (-450,450):
         for y in (-180,180):model.rod((x,y,0),(x,y,height),4,'Walnut','dowel')
-    for f,k in [('Lines','lines'),('Juggleboard','early')]:
-        file=dx/'Studies'/(f+'.dxf')
-        bottom=polygons(file)[0]
-        top=sh.Polygon(bottom.exterior,[p.exterior for p in polygons(file,'1') if p.area>10000])
-        assert len(top.interiors)==5 and top.is_valid
-        model.mode(k,f+'.dxf','Earlier 520 × 1000 drawing. Layer 1 supplies the upper slots. Shared perimeter and 12 mm sheet thickness are visual assumptions.')
-        for j,pp in enumerate([bottom,top]):
-            model.add(k+str(j),slab(rotate(centre(pp),-90)),['Honey','Maple'][j],matrix((0,0,12*j)),(0,0,70*j))
     model.save(root)
 
 def tracks(root):

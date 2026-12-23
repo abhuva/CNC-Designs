@@ -26,6 +26,6 @@ The upper edges of the middle sheet support the ball 24 mm above the table. On t
 
 The original 2021 `Read Me.txt` in the ZIP describes a 24 mm board. This assembly follows Marc’s clarification to use the Bottom profile twice. The original files are unchanged.
 
-The combined Compact drawing contains both profiles. The separate Top and Bottom files are the original machining layouts. The two 520 × 1000 mm drawings under [Studies](DXF/Studies/) are earlier alternatives. Select either filename in the viewer to compare them. Those views use the lower perimeter for both layers and assume 12 mm sheets.
+Compact v1.0 is the final Juggleboard design. The combined drawing contains both profiles. The separate Top and Bottom files are the original machining layouts.
 
 Marc Bielert published Compact v1.0 on 12 January 2021 under CC BY-SA 4.0.

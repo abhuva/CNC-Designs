@@ -89,8 +89,8 @@ footer{padding:7px 20px;gap:6px}
 <small>Original DXF &nbsp; / &nbsp; mm</small>
 <h2 id="heading"></h2>
 <p id="note"></p>
-<label for="mode">View</label><select id="mode"></select>
-<div id="newton" hidden>
+{% if multiple_views %}<label for="mode">View</label><select id="mode"></select>
+{% endif %}<div id="newton" hidden>
 <label for="cord">Cord pair</label><select id="cord"></select>
 <label for="height">Pull <output id="mm"></output></label>
 <input id="height" type="range" min="-225" max="225" step="1" value="0">
@@ -134,8 +134,8 @@ for(const [key,[verts,faces]] of Object.entries(data.meshes)){
 for(const [name,color] of Object.entries({Maple:0xe9bd87,Honey:0xb77743,Walnut:0x804729,Red:0xd63927,Green:0x1b8c5a,Blue:0x2678b6,Teal:0x087b7c,Gold:0xf9ac27,Coral:0xe66540,Lime:0x8dbf54,Yellow:0xf3cb45,Steel:0x4d6366,Cord:0x607a83,Highlight:0xe14512})){
  for(const flat of [true,false])mats[name+flat]=new T.MeshPhongMaterial({color,shininess:flat?14:52,specular:flat?0x111111:0x888888,flatShading:flat,side:T.DoubleSide});
 }
-for(const [id,v] of Object.entries(data.views))$('mode').add(new Option(v[4],id));
-for(let i=0;i<10;i++)$('cord').add(new Option((i<5?'Front ↔ back  ':'Left ↔ right  ')+(i%5+1),i));
+{% if multiple_views %}for(const [id,v] of Object.entries(data.views))$('mode').add(new Option(v[4],id));
+{% endif %}for(let i=0;i<10;i++)$('cord').add(new Option((i<5?'Front ↔ back  ':'Left ↔ right  ')+(i%5+1),i));
 function look(){
  camera.position.set(Math.cos(pitch)*Math.sin(yaw),-Math.cos(pitch)*Math.cos(yaw),Math.sin(pitch)).multiplyScalar(4800).add(centre);
  camera.lookAt(centre);camera.updateMatrixWorld()
@@ -205,7 +205,7 @@ function arrange(){
  frame()
 }
 function choose(next){
- mode=next;$('mode').value=mode;
+ mode=next;{% if multiple_views %}$('mode').value=mode;{% endif %}
  const info=data.views[mode];$('heading').textContent=info[4];$('note').textContent=info[5];
  for(const a of items)scene.remove(a.mesh);
  items=data.models[mode].map(([key,color,mat,shift,role,index])=>{
@@ -223,8 +223,8 @@ function choose(next){
 {% endif %} angle('oblique');
  if(mode==='frame'){$('cord').value='0';selectPair()}
 }
-$('mode').onchange=e=>choose(e.target.value);
-$('cord').onchange=selectPair;$('height').oninput=e=>pull(+e.target.value);$('level').onclick=()=>pull(0);
+{% if multiple_views %}$('mode').onchange=e=>choose(e.target.value);
+{% endif %}$('cord').onchange=selectPair;$('height').oninput=e=>pull(+e.target.value);$('level').onclick=()=>pull(0);
 $('pos').oninput=e=>{
  for(const a of items)if(a.role==='ball'){a.changed=true;a.mesh.position.x=+e.target.value}
  $('distance').textContent=e.target.value+' mm';draw()

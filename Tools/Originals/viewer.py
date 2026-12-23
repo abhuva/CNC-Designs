@@ -19,9 +19,11 @@ license_text=(src/'package/LICENSE').read_text(encoding='utf-8')
 for dest,info in notes.items():
     folder=repo/'Projects'/dest
     data=(folder/'view.json').read_text()
+    model=json.loads(data)
     credit = '<div class="origin">Original idea by Craig Quat (<a href="https://www.quatprops.net/">Quatprops</a>)</div>' if dest in {'Juggleboard', 'Tracks', 'Newton', 'Domino-Board/Originals'} else ''
     html=template.render(
-        compact_header=dest=='Juggleboard', title=json.loads(data)['name'],
+        compact_header=dest=='Juggleboard', title=model['name'],
+        multiple_views=len(model['views'])>1,
         credit=credit, display=display, data=data, info=info,
         library=library, license_text=license_text,
     )

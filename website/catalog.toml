@@ -44,6 +44,7 @@ title = "Juggleboard"
 folder = "Juggleboard"
 image = "Overview.png"
 revision = "Compact v1.0"
+status = "Final design"
 size = "600 × 960 × 36 mm"
 summary = "Roll five stageballs along fixed lanes. Separate the three layers to see how the rails support each ball."
 archive = true
