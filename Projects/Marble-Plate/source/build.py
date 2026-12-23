@@ -77,7 +77,7 @@ def drawings():
         m.add_text(s,dxfattribs={'height':h,'layer':'NOTES'}).set_placement((x,y))
     def line(p,q,layer='CENTRE'):
         m.add_line(p,q,dxfattribs={'layer':layer})
-    note(-140,172,'MARBLE PLATE    /    R01',8)
+    note(-140,172,'MARBLE PLATE    /    R02',8)
     note(-140,158,'1:1    mm     /     REVIEW ONLY      /      Z0 at underside',3.6)
     for rad in [R,R-ROUND]: m.add_circle((0,0),rad,dxfattribs={'layer':'RIM'})
     for t in TRACKS:
@@ -86,8 +86,8 @@ def drawings():
         m.add_circle((t['radius'],0),BALL,dxfattribs={'layer':'BALL_REF'})
     line((-147,0),(147,0));line((0,-147),(0,147))
     note(165,122,'01    Radial layout',5)
-    for i,txt in enumerate(['Outside diameter 280   /   Height 50','5 tracks   /   20 pitch   /   80 span','Ball diameter 10   /   Bed radius 6',
-                     'Opening 12 at inner lip height','Centre land Z35   /   Rim Z50','Top corner R3   /   lip R1.029']):
+    for i,txt in enumerate([f'Outside diameter {2*R:g}   /   Height {H:g}','5 tracks   /   20 pitch   /   80 span','Ball diameter 10   /   Bed radius 6',
+                     'Opening 12 at inner lip height',f'Centre land Z{LEVEL:g}   /   Rim Z{H:g}','Top corner R3   /   lip R1.029']):
         note(165,110-9*i,txt)
     note(165,35,'02    Track elevations',5)
     for j,title in enumerate(['Ring','Radius','Floor Z','Inner Z','Outer Z','Wall']):
@@ -102,17 +102,17 @@ def drawings():
     note(165,-109,'Keep the flat base at Z=0.')
     note(-140,-164,'04    Diametral section with 10 mm balls',5)
     for side in (-1,1):
-        outline(m,FULL,0,-235,side)
+        outline(m,FULL,0,-216,side)
     for t in TRACKS:
-        m.add_circle((t['radius'],t['ballZ']-235),BALL,dxfattribs={'layer':'BALL_REF'})
-    note(165,-191,'Max. face removal 19 from Z50')
-    note(165,-201,'Minimum remaining thickness 31')
+        m.add_circle((t['radius'],t['ballZ']-216),BALL,dxfattribs={'layer':'BALL_REF'})
+    note(165,-191,f'Max. face removal {H-LEVEL+INNER:g} from Z{H:g}')
+    note(165,-201,f'Minimum remaining thickness {LEVEL-INNER:g}')
     note(165,-211,'Ball projection above inner lip 6')
     write(d,'00_Review.dxf')
 if __name__=='__main__':
     body=model(FULL,360,'Marble-Plate')
     sample=model(TEST,TEST_ANGLE,'Hand-Test')
-    assy=cq.Assembly(name='Marble-Plate-R01')
+    assy=cq.Assembly(name='Marble-Plate-R02')
     assy.add(body,name='Plate',color=cq.Color(.85,.62,.35))
     for i,(t,col) in enumerate(zip(TRACKS,parameters()['colours'])):
         rgb=[int(col[a:a+2],16)/255 for a in (1,3,5)]

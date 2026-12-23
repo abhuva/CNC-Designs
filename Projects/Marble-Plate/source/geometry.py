@@ -1,9 +1,9 @@
-"""Marble Plate R01. Radius and elevation in mm, measured from the bottom centre."""
+"""Marble Plate R02. Radius and elevation in mm, measured from the bottom centre."""
 from math import sin,cos,pi,sqrt,hypot,atan2,atan,tan,ceil,acos,radians
 import json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-R,H=140.,50.
+R,H=140.,25.
 BALL=5.
 BED=6.
 INNER=4.
@@ -13,7 +13,7 @@ RADII=[40+i*PITCH for i in range(5)]
 RISES=[2.,2.5,3.,3.5,4.]
 LEVEL=H-sum(RISES)
 ROUND=3.
-TEST_MIN,TEST_MAX,TEST_ANGLE,TEST_DROP=22.,134.,44.,25.
+TEST_MIN,TEST_MAX,TEST_ANGLE=22.,134.,44.
 # Pick the tangent lip radius so the horizontal opening at the lower lip is exactly 12.
 OUTER_X=sqrt(2*BED*INNER-INNER**2)
 INNER_X=WIDTH-OUTER_X
@@ -51,7 +51,7 @@ def shoulder(depth):
 
 def section(test=False):
     a=TEST_MIN if test else 0.
-    z=LEVEL-(TEST_DROP if test else 0.)
+    z=LEVEL
     path=Outline(a,z)
     for i,(r,rise) in enumerate(zip(RADII,RISES)):
         d=INNER+rise
@@ -73,14 +73,14 @@ def section(test=False):
         path.arc(R,z-ROUND,-pi/2)
     path.add(path.pts[-1][0],0.)
     path.add(a,0.)
-    path.add(a,LEVEL-(TEST_DROP if test else 0.))
+    path.add(a,LEVEL)
     return path
 
 FULL=section()
 TEST=section(True)
 def parameters():
     return dict(radius=R,height=H,ball=BALL,bed=BED,inner=INNER,width=WIDTH,lip=LIP,
-        tracks=TRACKS,profile=FULL.sampled(),test=TEST.sampled(),angle=TEST_ANGLE,drop=TEST_DROP,
+        tracks=TRACKS,profile=FULL.sampled(),test=TEST.sampled(),angle=TEST_ANGLE,
         colours=['#137f82','#e58b1b','#2d60ba','#ce4738','#298051'])
 if __name__=='__main__':
     (ROOT/'shape.json').write_text(json.dumps(parameters()))

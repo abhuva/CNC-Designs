@@ -4,7 +4,7 @@ out=['''<!doctype html><html lang="en"><meta charset="utf-8"><title>Marble Plate
 <style>@page{size:A4 portrait;margin:0}body{margin:0;background:#eee}svg{display:block;background:white;margin:auto;font:3.6px Arial,sans-serif;fill:#183e39}</style>
 <svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="296mm" viewBox="0 0 210 296">
 <defs><clipPath id="window"><rect x="30" y="46" width="150" height="122"/></clipPath></defs>
-<text x="20" y="20" font-size="8">Marble Plate  /  R01</text>
+<text x="20" y="20" font-size="8">Marble Plate  /  R02</text>
 <text x="20" y="30">Print on A4 at 100% with margins off. Check the scale bar before trying the spacing.</text>
 <text x="20" y="37">Rest a fingertip on each dot, then trace the arcs. Turn the sheet around for your other hand.</text>
 <g clip-path="url(#window)" fill="none" stroke="#69837c" stroke-width=".34">''']
@@ -21,11 +21,13 @@ for t,col in zip(TRACKS,parameters()['colours']):
     circle(30+t['radius'],107,BALL,col)
 add('''<path d="M70 173v6m0 -3h80m0 -3v6" stroke="#183e39" stroke-width=".35"/>
 <text x="110" y="182" text-anchor="middle">80 mm between first and last centres</text>
-<text x="20" y="198" font-size="5">Radial section  /  centre to rim</text>''')
-pts=' '.join(f'{30+x:.4f},{263-y:.4f}' for x,y in FULL.sampled())
+<text x="20" y="198" font-size="5">Radial section  /  centre to rim  /  25 mm overall</text>''')
+pts=' '.join(f'{30+x:.4f},{251-y:.4f}' for x,y in FULL.sampled())
 add(f'<polygon points="{pts}" fill="#f3eadc" stroke="#866340" stroke-width=".32"/>')
 for t,col in zip(TRACKS,parameters()['colours']):
-    circle(30+t['radius'],263-t['ballZ'],BALL,col)
-add('''<path d="M30 274v5m0 -2.5h100m0 -2.5v5" stroke="#183e39" stroke-width=".4"/>
+    circle(30+t['radius'],251-t['ballZ'],BALL,col)
+add('''<path d="M69 248 L61 259 H47" fill="none" stroke="#183e39" stroke-width=".28"/>
+<text x="64" y="261">6 mm minimum wood beneath the first groove</text>
+<path d="M30 274v5m0 -2.5h100m0 -2.5v5" stroke="#183e39" stroke-width=".4"/>
 <text x="136" y="278">100 mm scale check</text></svg></html>''')
 (ROOT/'Hand-Check.html').write_text('\n'.join(out),encoding='utf-8')

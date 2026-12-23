@@ -111,17 +111,17 @@ def draw(kind,quick=False):
     for i,t in enumerate(data['tracks']):
         a=0 if test or section else math.radians([156,106,38,-13,-62][i])
         x,y=t['radius']*cos(a),t['radius']*sin(a)
-        z=t['ballZ']-(data['drop'] if test else 0)
+        z=t['ballZ']
         b.ops.mesh.primitive_uv_sphere_add(radius=data["ball"],segments=56,ring_count=32,location=(x,y,z))
         ball=b.context.object;objects.append(ball);ball.data.materials.append(balls[i])
         ball.rotation_euler=(i*.52,i*.9,i*1.1)
         for f in ball.data.polygons:f.use_smooth=True
-    target=Vector((78,0,12) if test else (0,0,23))
+    target=Vector((78,0,12) if test else (0,0,12))
     if section:
         # Keep the right half of the section in frame.
-        target=Vector((69,0,26))
-        cam.location=target+Vector((0,-720,86))
-        width=157;size=(1664,760)
+        target=Vector((69,0,17))
+        cam.location=target+Vector((0,-720,60))
+        width=157;size=(1664,496)
     elif test:
         cam.location=target+Vector((-330,-570,480));width=163;size=(1320,1000)
     else:

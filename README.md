@@ -7,7 +7,7 @@ Marc Bielert’s CNC projects, drawings and workshop notes. Each folder in [Proj
 | Project | Revision | Status | Open |
 | --- | --- | --- | --- |
 | [Domino Board](Projects/Domino-Board/README.md) | R04 · Removable frame | Prototype · bench testing pending | [3D viewer](Projects/Domino-Board/Review.html) · [DXF](Projects/Domino-Board/DXF/) · [STEP](Projects/Domino-Board/Domino.step) |
-| [Marble Plate](Projects/Marble-Plate/README.md) | R01 · Five stepped tracks | Prototype · hand test pending | [3D viewer](Projects/Marble-Plate/Review.html) · [Hand check](Projects/Marble-Plate/Hand-Check.html) · [DXF](Projects/Marble-Plate/DXF/) · [STEP](Projects/Marble-Plate/Marble-Plate.step) |
+| [Marble Plate](Projects/Marble-Plate/README.md) | R02 · 25 mm plate | Prototype · hand test pending | [3D viewer](Projects/Marble-Plate/Review.html) · [Hand check](Projects/Marble-Plate/Hand-Check.html) · [DXF](Projects/Marble-Plate/DXF/) · [STEP](Projects/Marble-Plate/Marble-Plate.step) |
 
 [![Five-lane Domino Board with a removable frame](Projects/Domino-Board/Domino.png)](Projects/Domino-Board/README.md)
 
