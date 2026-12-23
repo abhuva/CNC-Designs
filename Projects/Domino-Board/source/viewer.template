@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Domino board • R04</title>
 <style>
@@ -14,6 +14,8 @@ footer{border-top:1px solid #d5dfdf}.row{margin-bottom:10px}input{flex:1;min-wid
 </style>
 <header><div class="heading"><a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/" aria-label="CNC Designs home"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Home</a><div><h1>Domino board</h1><small>R04 &nbsp; / &nbsp; Geometry review &nbsp; · &nbsp; Dimensions in mm</small><div class="origin">Original idea by Craig Quat (<a href="https://www.quatprops.net/">Quatprops</a>)</div></div></div>
 <nav><button id="board" class="on">Five lanes</button><button id="trial">One lane</button><button id="joint">Tenon</button><button id="bottom">Underside</button><button id="apart">Disassembly</button><button id="detail">Pivot</button><a href="Hinge.html" style="color:#09605f;padding:6px">Check the fit</a><button id="reset">Reset view</button></nav></header>
+__DISPLAY__
+
 <main><canvas id="view"></canvas><aside>Drag to orbit &nbsp; · &nbsp; Scroll to zoom</aside></main>
 <footer><div class="row"><button id="go">Play</button><input id="pos" type="range" min="0" max="1000" value="500" aria-label="Wave position"><span id="read"></span><button id="cut">Hide near rail</button></div><div id="note"></div><small id="status">The slider follows contact geometry. Speed is illustrative. Friction and push force remain untested.</small></footer>
 <script>/* __LICENSE__ */
@@ -27,8 +29,9 @@ const canvas=$('view'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
 scene.add(new T.HemisphereLight(0xfffaf0,0xe2edff,1.8));
 for(const [x,y,z,p] of [[-1,-1,2,2.1],[1,.5,1,1.2]]){let lamp=new T.DirectionalLight(0xfff9ed,p);lamp.position.set(x,y,z);scene.add(lamp)}
+const display=createDisplay(T,renderer,scene,cam,redraw);
 const mats={Rubber:0x263336,Hub:0xac652b,Birch:0xe6bf8c,Edge:0xb98451,Teal:0x159c98,Amber:0xf7a427,Lake:0x336dac};
-for(let k in mats)mats[k]=new T.MeshStandardMaterial({color:mats[k],roughness:.65,side:T.DoubleSide});
+for(let k in mats)mats[k]=new T.MeshStandardMaterial({color:mats[k],roughness:.65,side:T.DoubleSide,shadowSide:T.BackSide});
 const shapes={};
 for(const [key,[v,f]] of Object.entries(data.meshes)){
  const g=new T.BufferGeometry(),ends=[],sides=[];
@@ -44,8 +47,10 @@ const lineMat=new T.LineBasicMaterial({color:0x412a19,transparent:true,opacity:.
 let group,mode,cut=false,yaw,pitch,scale,focus,width,items=[],running=false,dir=1,now=0;
 function redraw(){
  const w=canvas.clientWidth,h=canvas.clientHeight,span=Math.max(width,width*(mode==='joint'?1.15:mode==='detail'?1.14:mode==='trial'?.48:mode==='apart'?.59:.76)*w/h)/scale;
- renderer.setSize(w,h,false);cam.left=-span/2;cam.right=span/2;cam.top=span*h/w/2;cam.bottom=-cam.top;cam.updateProjectionMatrix();
- cam.position.set(Math.sin(yaw)*Math.cos(pitch),-Math.cos(yaw)*Math.cos(pitch),Math.sin(pitch)).multiplyScalar(2600).add(focus);cam.lookAt(focus);renderer.render(scene,cam)
+ if(!w||!h)return;
+ if(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);
+ cam.left=-span/2;cam.right=span/2;cam.top=span*h/w/2;cam.bottom=-cam.top;cam.updateProjectionMatrix();
+ cam.position.set(Math.sin(yaw)*Math.cos(pitch),-Math.cos(yaw)*Math.cos(pitch),Math.sin(pitch)).multiplyScalar(2600).add(focus);cam.lookAt(focus);display.render(focus,width)
 }
 function reset(){
  [yaw,pitch,scale]=mode==='detail'?[-1,.32,1]:mode==='trial'?[-.38,.37,1]:[-.64,.63,1];

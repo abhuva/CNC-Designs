@@ -25,6 +25,8 @@ a{color:#185648}hr{border:none;border-top:1px solid #cfdad3;margin:24px 0}
 <body><main><article>
 <header><div><a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/" aria-label="CNC Designs home"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Home</a> &nbsp; <small> __REV__</small><h1>Marble Plate</h1></div>
 <nav aria-label="View"><button data-mode="plate" aria-pressed="true">Plate</button><button data-mode="top">Top</button><button data-mode="section">Section</button><button data-mode="test">Hand test</button></nav></header>
+__DISPLAY__
+
 <div id="stage"><img id="fallback" hidden alt="Plate render"></div>
 <footer><span id="guide">Drag to rotate · Scroll to zoom · Arrow keys to turn</span><button id="reset">Reset view</button></footer>
 </article><aside>
@@ -61,6 +63,7 @@ if(renderer){
   const light=new T.DirectionalLight(0xffffff,n);light.position.set(x,y,z);scene.add(light);
  }
 }
+const display=renderer&&createDisplay(T,renderer,scene,camera,draw);
 const wood=new T.MeshStandardMaterial({color:0xddad78,roughness:.65,side:T.DoubleSide});
 const cut=new T.MeshStandardMaterial({color:0xc4915d,roughness:.8,side:T.DoubleSide});
 const balls=data.tracks.map((t,i)=>{
@@ -81,9 +84,11 @@ const shapes={};
 function draw(){
  if(!renderer)return;
  let v=modes[mode],w=host.clientWidth,h=host.clientHeight,span=Math.max(v[4],v[5]*w/h)/zoom;
- renderer.setSize(w,h);camera.left=-span/2;camera.right=span/2;camera.top=span*h/w/2;camera.bottom=-camera.top;
+ if(!w||!h)return;
+ if(renderer.domElement.clientWidth!==w||renderer.domElement.clientHeight!==h)renderer.setSize(w,h);
+ camera.left=-span/2;camera.right=span/2;camera.top=span*h/w/2;camera.bottom=-camera.top;
  camera.position.set(v[6]+900*Math.cos(pitch)*Math.sin(yaw),v[7]+900*Math.sin(pitch),900*Math.cos(pitch)*Math.cos(yaw));
- camera.lookAt(v[6],v[7],0);camera.updateProjectionMatrix();renderer.render(scene,camera)
+ camera.lookAt(v[6],v[7],0);camera.updateProjectionMatrix();display.render(new T.Vector3(v[6],v[7],0),v[4])
 }
 function position(){
  const free=mode==='plate'||mode==='top';

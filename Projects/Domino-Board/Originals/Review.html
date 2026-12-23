@@ -28,7 +28,146 @@ select{display:block;width:100%;padding:8px 10px;font:inherit;color:inherit;back
 <body><main><article>
 <header><div><a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/" aria-label="CNC Designs home"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Home</a> &nbsp; <small> Originals</small><h1>Domino · Original studies</h1><div class="origin">Original idea by Craig Quat (<a href="https://www.quatprops.net/">Quatprops</a>)</div></div>
 <nav><button id="persp">Oblique</button><button id="top">Top</button><button id="side">Side</button></nav>
-</header><div id="stage"><img id="fallback" hidden src="Overview.png" alt="Project render"></div>
+</header>
+<style>
+.display-tools{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 18px;padding:8px 6px;font:600 13px/1.35 system-ui,sans-serif}
+.display-tools[hidden]{display:none}
+.display-tools [role=group]{display:flex;align-items:center;padding:3px;gap:2px;background:#e4ebe6;border:1px solid #cddbd3;border-radius:12px}
+.display-tools svg{margin:0 6px;color:#3e645d;flex:none}
+.display-tools button{border:0;border-radius:8px;padding:8px 12px;font:inherit;background:transparent;color:#365952}
+.display-tools button:hover{background:#fff}
+.display-tools button[aria-pressed=true]{background:#105e55;color:#fff}
+.display-tools button:focus-visible{outline:3px solid #ec7732;outline-offset:2px}
+@media(max-width:550px){
+ .display-tools{gap:5px;font-size:12px;padding:5px 2px}
+ .display-tools svg{display:none}
+ .display-tools button{padding:9px 6px}
+}
+</style>
+<div class="display-tools" hidden>
+ <div role="group" aria-label="Projection">
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"><path d="M12 2 22 7V17L12 22 2 17V7ZM2 7 12 12 22 7M12 12V22"/></svg>
+  <button data-projection="perspective">Perspective</button>
+  <button data-projection="orthographic">Orthographic</button>
+ </div>
+ <div role="group" aria-label="Lighting">
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 1V4M12 20V23M1 12H4M20 12H23M4 4 6 6M18 18 20 20M4 20 6 18M18 6 20 4"/></svg>
+  <button data-lighting="studio" title="Directional light and soft shadows">Studio</button>
+  <button data-lighting="flat" title="Original lighting without shadows">Flat</button>
+ </div>
+</div>
+<script>
+function createDisplay(T,renderer,scene,ortho,redraw){
+ const tools=document.querySelector('.display-tools');
+ const perspective=new T.PerspectiveCamera();
+ const original=scene.children.filter(o=>o.isLight);
+ const fill=new T.AmbientLight(0xe9f3ff,.70);
+ const key=new T.DirectionalLight(0xfff7eb,3.05);
+ const rim=new T.DirectionalLight(0xe0efff,.95);
+ const studio=[fill,key,rim];
+ scene.add(...studio,key.target,rim.target);
+ key.castShadow=true;
+ const shadow=key.shadow;
+ const resolution=Math.min(renderer.capabilities.maxTextureSize,window.matchMedia('(pointer:coarse)').matches?1024:2048);
+ shadow.mapSize.set(resolution,resolution);
+ shadow.bias=-.85/resolution;
+ renderer.shadowMap.type=T.PCFSoftShadowMap;
+ let camera=ortho;
+ const settings={projection:'perspective',lighting:'studio'};
+ // A flush tab can share both the plane and colour of its neighbour.
+ const edges=new Map();
+ const seam=new T.LineBasicMaterial({color:0x492c1b,transparent:true,opacity:.38,depthWrite:false});
+ function outline(mesh){
+   const g=mesh.geometry;
+   if(!edges.has(g)){
+     const lines=new T.EdgesGeometry(g,38);
+     // Ignore isolated sub-millimetre facets left by CAD triangulation.
+     const p=lines.attributes.position,keep=[];
+     const a=new T.Vector3(),b=new T.Vector3();
+     for(let i=0;i<p.count;i+=2){
+       if(a.fromBufferAttribute(p,i).distanceToSquared(b.fromBufferAttribute(p,i+1))>=.64)keep.push(i,i+1)
+     }
+     lines.setIndex(keep);
+     edges.set(g,lines)
+   }
+   const lines=new T.LineSegments(edges.get(g),seam);
+   lines.userData.joint=true;
+   mesh.material.shadowSide=T.BackSide;
+   mesh.add(lines)
+ }
+ function apply(){
+   const lit=settings.lighting==='studio';
+   camera=settings.projection==='perspective'?perspective:ortho;
+   renderer.shadowMap.enabled=lit;
+   for(const lamp of original)lamp.visible=!lit;
+   for(const lamp of studio)lamp.visible=lit;
+   for(const button of tools.querySelectorAll('button')){
+     const [kind,value]=Object.entries(button.dataset)[0];
+     button.setAttribute('aria-pressed',String(settings[kind]===value))
+   }
+ }
+ for(const kind of Object.keys(settings)){
+   const buttons=tools.querySelectorAll('[data-'+kind+']');
+   const name='cnc-designs.'+kind;
+   for(const button of buttons){
+     const choice=button.dataset[kind];
+     try{if(localStorage.getItem(name)===choice)settings[kind]=choice}catch{}
+     button.onclick=()=>{
+       settings[kind]=choice;
+       try{localStorage.setItem(name,choice)}catch{}
+       apply();redraw()
+     }
+   }
+ }
+ apply();
+ tools.hidden=false;
+ // Keep the technical camera as the reference for target, orientation and zoom.
+ function render(target,extent){
+   const span=ortho.right-ortho.left, height=ortho.top-ortho.bottom;
+   if(camera===perspective){
+     const distance=extent*1.52;
+     camera.position.copy(ortho.position).sub(target).setLength(distance).add(target);
+     camera.quaternion.copy(ortho.quaternion);
+     camera.aspect=span/height;
+     camera.near=distance/500;
+     camera.far=distance*5;
+     // Leave space for the corners nearest the viewer.
+     camera.fov=T.MathUtils.radToDeg(2*Math.atan(height*1.10/(2*distance)));
+     // The nearer edge of a tilted board grows toward the bottom of the frame.
+     // Compensate for that shift, fading the correction for zoomed-in details.
+     const tilt=camera.position.clone().sub(target).normalize().dot(ortho.up);
+     const shift=.055*2*tilt*Math.sqrt(Math.max(0,1-tilt*tilt))*Math.min(1,span/extent,extent/height);
+     camera.setViewOffset(span,height,0,height*shift,span,height)
+   }
+   if(renderer.shadowMap.enabled){
+     // The key stays above the viewer's right shoulder, even on underside views.
+     key.position.set(.90,.82,1.15).normalize().multiplyScalar(2*extent).applyQuaternion(camera.quaternion).add(target);
+     rim.position.set(-1,.38,-.18).multiplyScalar(extent).applyQuaternion(camera.quaternion).add(target);
+     key.target.position.copy(target);
+     rim.target.position.copy(target);
+     const r=extent*.78;
+     Object.assign(shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:extent,far:extent*3});
+     shadow.camera.updateProjectionMatrix();
+     shadow.normalBias=extent*1.45/resolution;
+   }
+   scene.traverse(node=>{
+     if(node.isMesh){
+       node.castShadow=node.receiveShadow=renderer.shadowMap.enabled;
+       if(node.children.some(child=>child.userData.joint)){
+         node.material.polygonOffset=renderer.shadowMap.enabled;
+         node.material.polygonOffsetFactor=0;
+         node.material.polygonOffsetUnits=4
+       }
+     }
+     if(node.userData.joint)node.visible=renderer.shadowMap.enabled
+   });
+   renderer.render(scene,camera)
+ }
+ return {render,outline,get camera(){return camera}}
+}
+</script>
+
+<div id="stage"><img id="fallback" hidden src="Overview.png" alt="Project render"></div>
 <footer><span id="guide">Drag to rotate · Scroll to zoom · Arrow keys to turn</span>
 <button id="reset">Reset</button></footer>
 </article><aside>
@@ -98,6 +237,7 @@ scene.add(new T.AmbientLight(0xfffaf4,1.14));
 for(const [x,y,z,n] of [[-4,-3,6,1.82],[3,2,1,1.18],[1,-1,-3,.56]]){
  const light=new T.DirectionalLight(0xffffff,n);light.position.set(x,y,z);scene.add(light)
 }
+const display=renderer&&createDisplay(T,renderer,scene,camera,draw);
 for(const [key,[verts,faces]] of Object.entries(data.meshes)){
  const g=new T.BufferGeometry();
  g.setAttribute('position',new T.Float32BufferAttribute(verts.flat(),3));g.setIndex(faces.flat());
@@ -120,7 +260,7 @@ function draw(){
  if(renderer.domElement.clientWidth!==w||renderer.domElement.clientHeight!==h)renderer.setSize(w,h);
  let span=Math.max(fit[0],fit[1]*w/h)/zoom;
  camera.left=-span/2;camera.right=span/2;camera.top=span*h/w/2;camera.bottom=-camera.top;
- look();camera.updateProjectionMatrix();renderer.render(scene,camera)
+ look();camera.updateProjectionMatrix();display.render(centre,Math.max(fit[0],fit[1]))
 }
 function frame(){
  if(!items.length)return;
@@ -181,6 +321,7 @@ function choose(next){
  items=data.models[mode].map(([key,color,mat,shift,role,index])=>{
    const flat=!key.startsWith('sphere')&&!key.startsWith('ring');
    const mesh=new T.Mesh(geos[key],mats[color+flat]);
+   if(display&&(role==="wood"||role==="frame"))display.outline(mesh);
    mesh.applyMatrix4(new T.Matrix4().set(...mat.flat()));scene.add(mesh);
    return {mesh,key,origin:mesh.position.clone(),shift:new T.Vector3(...shift),role,index,sign:Math.sign(index<5?mesh.position.y:mesh.position.x)}
  });
@@ -188,8 +329,8 @@ function choose(next){
  $('split').hidden=!items.some(a=>a.shift.length()>0&&a.role==='wood');
  $('amount').value=0;$('show').checked=true;$('pos').value=0;$('distance').textContent='Staggered';
  $('splitlabel').textContent=mode==='fit'?'Separate puzzle pieces':'Separate layers';
+ angle('oblique');
  if(mode==='frame'){$('cord').value='0';selectPair()}
- angle('oblique')
 }
 $('mode').onchange=e=>choose(e.target.value);
 $('cord').onchange=selectPair;$('height').oninput=e=>pull(+e.target.value);$('level').onclick=()=>pull(0);
@@ -205,18 +346,28 @@ function turn(dx,dy,scale=1){
 host.onpointerdown=e=>{
  host.setPointerCapture(e.pointerId);
  down={x:e.clientX,y:e.clientY};
- if(mode!=='frame'||Math.abs(Math.cos(pitch))<.1)return;
+ if(!display||mode!=='frame'||Math.abs(Math.cos(pitch))<.1)return;
  const r=host.getBoundingClientRect();
- ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),camera);
+ ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),display.camera);
  const hit=ray.intersectObjects(items.map(a=>a.mesh),false)[0];
  const a=hit&&items.find(v=>v.mesh===hit.object);
  if(!a||a.role!=='handle')return;
  $('cord').value=String(a.index);selectPair();
- down.a=a;down.start=Number($('height').value);
+ // Drag in a vertical plane through the handle, using the active projection.
+ const normal=display.camera.getWorldDirection(new T.Vector3()).setZ(0).normalize();
+ down.plane=new T.Plane().setFromNormalAndCoplanarPoint(normal,a.mesh.position);
+ down.ndc=a.mesh.position.clone().project(display.camera);
+ down.a=a;
 };
 host.onpointermove=e=>{
  if(!down)return;
- if(down.a){pull(down.start-(e.clientY-down.y)*(camera.top-camera.bottom)/host.clientHeight/Math.cos(pitch)*down.a.sign);return}
+ if(down.a){
+   const y=down.ndc.y-2*(e.clientY-down.y)/host.clientHeight;
+   ray.setFromCamera(new T.Vector2(down.ndc.x,y),display.camera);
+   const p=ray.ray.intersectPlane(down.plane,new T.Vector3());
+   if(p)pull((p.z-424)*down.a.sign);
+   return
+ }
  turn((down.x-e.clientX)*.009,(e.clientY-down.y)*.009);down.x=e.clientX;down.y=e.clientY
 };
 host.onlostpointercapture=()=>down=null;

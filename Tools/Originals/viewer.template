@@ -28,7 +28,9 @@ select{display:block;width:100%;padding:8px 10px;font:inherit;color:inherit;back
 <body><main><article>
 <header><div><a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/" aria-label="CNC Designs home"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Home</a> &nbsp; <small> Originals</small><h1>__TITLE__</h1>__CREDIT__</div>
 <nav><button id="persp">Oblique</button><button id="top">Top</button><button id="side">Side</button></nav>
-</header><div id="stage"><img id="fallback" hidden src="Overview.png" alt="Project render"></div>
+</header>
+__DISPLAY__
+<div id="stage"><img id="fallback" hidden src="Overview.png" alt="Project render"></div>
 <footer><span id="guide">Drag to rotate · Scroll to zoom · Arrow keys to turn</span>
 <button id="reset">Reset</button></footer>
 </article><aside>
@@ -70,6 +72,7 @@ scene.add(new T.AmbientLight(0xfffaf4,1.14));
 for(const [x,y,z,n] of [[-4,-3,6,1.82],[3,2,1,1.18],[1,-1,-3,.56]]){
  const light=new T.DirectionalLight(0xffffff,n);light.position.set(x,y,z);scene.add(light)
 }
+const display=renderer&&createDisplay(T,renderer,scene,camera,draw);
 for(const [key,[verts,faces]] of Object.entries(data.meshes)){
  const g=new T.BufferGeometry();
  g.setAttribute('position',new T.Float32BufferAttribute(verts.flat(),3));g.setIndex(faces.flat());
@@ -92,7 +95,7 @@ function draw(){
  if(renderer.domElement.clientWidth!==w||renderer.domElement.clientHeight!==h)renderer.setSize(w,h);
  let span=Math.max(fit[0],fit[1]*w/h)/zoom;
  camera.left=-span/2;camera.right=span/2;camera.top=span*h/w/2;camera.bottom=-camera.top;
- look();camera.updateProjectionMatrix();renderer.render(scene,camera)
+ look();camera.updateProjectionMatrix();display.render(centre,Math.max(fit[0],fit[1]))
 }
 function frame(){
  if(!items.length)return;
@@ -153,6 +156,7 @@ function choose(next){
  items=data.models[mode].map(([key,color,mat,shift,role,index])=>{
    const flat=!key.startsWith('sphere')&&!key.startsWith('ring');
    const mesh=new T.Mesh(geos[key],mats[color+flat]);
+   if(display&&(role==="wood"||role==="frame"))display.outline(mesh);
    mesh.applyMatrix4(new T.Matrix4().set(...mat.flat()));scene.add(mesh);
    return {mesh,key,origin:mesh.position.clone(),shift:new T.Vector3(...shift),role,index,sign:Math.sign(index<5?mesh.position.y:mesh.position.x)}
  });
@@ -160,8 +164,8 @@ function choose(next){
  $('split').hidden=!items.some(a=>a.shift.length()>0&&a.role==='wood');
  $('amount').value=0;$('show').checked=true;$('pos').value=0;$('distance').textContent='Staggered';
  $('splitlabel').textContent=mode==='fit'?'Separate puzzle pieces':'Separate layers';
+ angle('oblique');
  if(mode==='frame'){$('cord').value='0';selectPair()}
- angle('oblique')
 }
 $('mode').onchange=e=>choose(e.target.value);
 $('cord').onchange=selectPair;$('height').oninput=e=>pull(+e.target.value);$('level').onclick=()=>pull(0);
@@ -177,18 +181,28 @@ function turn(dx,dy,scale=1){
 host.onpointerdown=e=>{
  host.setPointerCapture(e.pointerId);
  down={x:e.clientX,y:e.clientY};
- if(mode!=='frame'||Math.abs(Math.cos(pitch))<.1)return;
+ if(!display||mode!=='frame'||Math.abs(Math.cos(pitch))<.1)return;
  const r=host.getBoundingClientRect();
- ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),camera);
+ ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),display.camera);
  const hit=ray.intersectObjects(items.map(a=>a.mesh),false)[0];
  const a=hit&&items.find(v=>v.mesh===hit.object);
  if(!a||a.role!=='handle')return;
  $('cord').value=String(a.index);selectPair();
- down.a=a;down.start=Number($('height').value);
+ // Drag in a vertical plane through the handle, using the active projection.
+ const normal=display.camera.getWorldDirection(new T.Vector3()).setZ(0).normalize();
+ down.plane=new T.Plane().setFromNormalAndCoplanarPoint(normal,a.mesh.position);
+ down.ndc=a.mesh.position.clone().project(display.camera);
+ down.a=a;
 };
 host.onpointermove=e=>{
  if(!down)return;
- if(down.a){pull(down.start-(e.clientY-down.y)*(camera.top-camera.bottom)/host.clientHeight/Math.cos(pitch)*down.a.sign);return}
+ if(down.a){
+   const y=down.ndc.y-2*(e.clientY-down.y)/host.clientHeight;
+   ray.setFromCamera(new T.Vector2(down.ndc.x,y),display.camera);
+   const p=ray.ray.intersectPlane(down.plane,new T.Vector3());
+   if(p)pull((p.z-424)*down.a.sign);
+   return
+ }
  turn((down.x-e.clientX)*.009,(e.clientY-down.y)*.009);down.x=e.clientX;down.y=e.clientY
 };
 host.onlostpointercapture=()=>down=null;

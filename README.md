@@ -15,7 +15,9 @@ Marc Bielert’s CNC projects, drawings and workshop notes. Each folder in [Proj
 
 [![Five-lane Domino Board with a removable frame](Projects/Domino-Board/Domino.png)](Projects/Domino-Board/README.md)
 
-Open the HTML viewer locally in a browser. Keep the whole project folder together so the viewer, drawings, source files and instructions travel together.
+Open the HTML viewer locally in a browser. **Perspective** gives a natural sense of depth. **Orthographic** keeps parallel edges parallel for comparing parts. **Studio** casts shadows between pieces. **Flat** restores the original lighting and uses less graphics processing. The browser remembers both choices when local storage is available.
+
+Keep the whole project folder together so the viewer, drawings, source files and instructions travel together.
 
 ## Original drawings
 

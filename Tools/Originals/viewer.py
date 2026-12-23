@@ -11,6 +11,7 @@ notes={
  'Domino-Board/Originals':'These early drawings predate the current removable board. The deck, plates and rail are separate studies.'
 }
 template=(src/'viewer.template').read_text(encoding='utf-8')
+template=template.replace('__DISPLAY__',(src.parent/'Rendering/display.html').read_text(encoding='utf-8'))
 for dest,info in notes.items():
     folder=repo/'Projects'/dest
     data=(folder/'view.json').read_text()

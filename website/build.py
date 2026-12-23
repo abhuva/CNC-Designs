@@ -114,6 +114,8 @@ def generate():
 
 
 def bundle():
+    controls = ROOT / "Tools/Rendering/display.html"
+    snippet = read(controls).encode()
     for family in sorted({i["family"] for i in catalog}):
         target = DOCS / "files" / family
         target.mkdir(parents=True, exist_ok=True)
@@ -133,11 +135,15 @@ def bundle():
                         home = Path(os.path.relpath(DOCS, out.parent)).as_posix() + "/"
                         link = b'class="viewer-home" href="https://abhuva.github.io/CNC-Designs/"'
                         viewer = path.read_bytes()
+                        if snippet not in viewer.replace(b"\r\n", b"\n"):
+                            raise ValueError(f"Rebuild {relative} with the current display controls")
                         if viewer.count(link) != 1:
                             raise ValueError(f"{relative} needs a single link to the home page")
                         out.write_bytes(viewer.replace(link, f'class="viewer-home" href="{home}"'.encode()))
                     else:
                         shutil.copyfile(path, out)
+            if PROJECTS / family / "source/viewer.py" in tracked:
+                bundle.write(controls, family + "/source/display.html")
             for name in ("LICENSE", "CREDITS.md"):
                 bundle.write(ROOT / name, family + "/" + name)
     shutil.copytree(WEB / "assets", DOCS / "studio", dirs_exist_ok=True)

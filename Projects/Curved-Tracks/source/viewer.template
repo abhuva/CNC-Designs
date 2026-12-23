@@ -25,6 +25,8 @@ a{color:#185648}hr{border:none;border-top:1px solid #cfdad3;margin:24px 0}
 <body><main><article>
 <header><div><a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/" aria-label="CNC Designs home"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Home</a> &nbsp; <small> R01</small><h1>Curved Tracks</h1></div>
 <nav aria-label="View"><button data-mode="lane">Lane</button><button data-mode="side">Side</button><button data-mode="pair">Joined</button><button data-mode="parts">Parts</button><button data-mode="apart">Magnet</button></nav></header>
+__DISPLAY__
+
 <div id="stage"><img id="fallback" hidden alt="Render of the track"></div>
 <footer><span id="guide">Drag to rotate · Wheel to zoom · Arrow keys to turn</span><button id="reset">Reset view</button></footer>
 </article><aside>
@@ -63,6 +65,7 @@ if(renderer){
   const light=new T.DirectionalLight(0xffffff,n);light.position.set(x,y,z);scene.add(light)
  }
 }
+const display=renderer&&createDisplay(T,renderer,scene,camera,draw);
 const geo={},materials={};
 for(const [key,[verts,faces]] of Object.entries(data.meshes)){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts.flat(),3));
@@ -78,7 +81,7 @@ function draw(){
  if(renderer.domElement.clientWidth!==w||renderer.domElement.clientHeight!==h)renderer.setSize(w,h);
  camera.left=-span/2;camera.right=span/2;camera.top=span*h/w/2;camera.bottom=-camera.top;
  camera.position.set(Math.cos(pitch)*Math.sin(yaw),-Math.cos(pitch)*Math.cos(yaw),Math.sin(pitch)).multiplyScalar(2600).add(target);
- camera.lookAt(target);camera.updateProjectionMatrix();renderer.render(scene,camera)
+ camera.lookAt(target);camera.updateProjectionMatrix();display.render(target,v[4])
 }
 function position(){
  $('play').disabled=Math.abs(ballX)<1 && !pass;
@@ -143,6 +146,7 @@ function choose(name){
  for(const [n,key,mat,matrix] of data[model]){
    if(exploded&&key==='Ball')continue;
    const mesh=new T.Mesh(geo[key],materials[mat]);mesh.applyMatrix4(new T.Matrix4().set(...matrix.flat()));
+   if(mat==="Birch"||mat==="Carrier")display.outline(mesh);
    scene.add(mesh);objects.push({key,mesh,origin:mesh.position.clone()})
  }
  $('split').value=100;position()
