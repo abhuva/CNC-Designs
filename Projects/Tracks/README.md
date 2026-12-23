@@ -16,7 +16,7 @@ Each 118 × 960 mm lane has two 12 mm layers. The 120 mm pitch leaves 2 mm betwe
 
 The 8 mm alignment dowels used while gluing a lane must come back out. The same holes accept the projecting dowels on the connectors. Each connector consists of two matching plates glued together with the dowels fixed in them. The viewer places the connectors underneath, giving 48 mm overall height. The 16 mm projection shown is illustrative.
 
-The lane holes sit 20 mm from each end. The connector holes sit 15 mm from the straight edge, so the straight edge sits 5 mm in from the end of the lane in this view. The viewer registers the parts by their holes, compensating for the offset between the two sheet layouts.
+Fit both plates of each connector with the **rounded corners facing the end of the lanes** and the straight edge facing the centre of the board. The 20 mm corner radii follow the outer lane corners. The dowel centres sit 20 mm from the outer end and 15 mm from the straight inner edge. The original connector extends 1 mm beyond the outermost lane on each side.
 
 For a single lane resting on a table, check the clearance under an 80 mm ball. The nominal free position extends 1.54 mm below the lower sheet. The [Compact Juggleboard](../Juggleboard/README.md) uses a second Bottom sheet to raise its rails.
 

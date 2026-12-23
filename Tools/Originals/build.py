@@ -113,7 +113,7 @@ def tracks(root):
     long=[next(p for p in pp if len(p.interiors)==10) for pp in sheets]
     short=next(p for p in polygons(dx/'Juggleboard_Modular.dxf') if p.bounds[1]>970 and len(p.interiors)==6)
     for n,key,title in [(3,'trio','Three lanes'),(5,'five','Five lanes'),(1,'single','Single lane')]:
-        model.mode(key,title,'Connectors sit underneath. The 120 mm pitch leaves 2 mm between adjacent lanes.' if n>1 else 'A single 118 × 960 mm lane with two 12 mm layers. Connector holes remain open.')
+        model.mode(key,title,'The rounded connector corners face outwards under the lane ends. The 120 mm pitch leaves 2 mm between adjacent lanes.' if n>1 else 'A single 118 × 960 mm lane with two 12 mm layers. Connector holes remain open.')
         base=24 if n>1 else 0
         for i in range(n):
             y=(i-(n-1)/2)*120
@@ -126,10 +126,16 @@ def tracks(root):
         if n>1:
             for side in (-1,1):
                 for j in (0,1):
-                    # Align with the lane bores, 20 mm from each end.
+                    # Both drawings put the R20 corners on the negative X edge
+                    # after orienting the bars. Mirror only the right-hand pair.
                     poly=rotate(centre(short),-90,origin=(0,0)) if n==3 else centre(long[j])
-                    if side<0:poly=scale(poly,-1,1,origin=(0,0))
-                    x=side*457.5
+                    if side>0:poly=scale(poly,-1,1,origin=(0,0))
+                    x=side*462.5
+                    # The outside edge is flush with the lane ends and loses
+                    # 20 mm at each corner. The full-width straight edge faces in.
+                    for end,span in ((480,120*n-40),(445,120*n)):
+                        ys=[v for u,v in poly.exterior.coords if math.isclose(x+u,side*end)]
+                        assert ys and math.isclose(max(ys)-min(ys),span)
                     holes=sorted((round(h.centroid.x+x,3),round(h.centroid.y,3)) for h in poly.interiors)
                     assert holes==[(side*460,(i-(n-1)/2)*120+d) for i in range(n) for d in (-32.5,32.5)]
                     model.add(f'link{n}_{j}_{side}',lambda:slab(poly),'Teal',matrix((x,0,j*12)),(0,0,-28*(1-j)))
