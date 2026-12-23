@@ -1,0 +1,74 @@
+﻿<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Domino board • Plain disc fit</title>
+<style>
+*{box-sizing:border-box}body{max-width:1160px;margin:0 auto;padding:3vh 4vw;background:#f6f7f3;color:#193e42;font:16px/1.45 "Segoe UI",sans-serif}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+a{color:#006e69}small{color:#48666c}h1{font-size:clamp(23px,3vw,34px);line-height:1.15;letter-spacing:-.7px;margin:8px 0 16px}
+main{display:grid;grid-template-columns:1.3fr 1fr;gap:3vw;align-items:center;padding:15px 0;border-block:1px solid #c8d6d4}
+svg{display:block;width:100%;margin:auto}button,select{font:inherit;color:inherit;padding:6px 12px;border:1px solid #aebebc;border-radius:6px;background:white;cursor:pointer}
+input{accent-color:#007671}input[type=range]{width:100%;margin:12px 0;cursor:grab}button.chosen{color:white;background:#09605f;border-color:#09605f}
+label,output{font-weight:600}output{color:#006e69;font-variant-numeric:tabular-nums}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px;margin:15px 0 0}dd{font-weight:600}p{margin:12px 0}footer{margin-top:14px;max-width:950px}
+.controls{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:13px 0}
+#risk{min-height:3em;font-weight:600} @media(max-width:770px){main{grid-template-columns:1fr}svg{max-height:44vh}button{padding:7px;font-size:14px}}
+</style>
+<header><small>DOMINO BOARD &nbsp; / &nbsp; R03 &nbsp; / &nbsp; ONE SIDE OF A CARD</small><a href="Review.html">3D assembly</a></header>
+<h1>How much of the disc stays in the rail?</h1>
+<div class="row"><button id="review">R03 · Set back 2.5 mm</button><button id="ten">10 mm · Flush at shoulder</button><button id="twelve">12 mm · Flush at shoulder</button></div>
+<main><div>
+<svg viewBox="0 0 510 400" role="img" aria-label="Section along the hinge axis showing disc engagement with the right rail and the clearance to the next card">
+<defs><pattern id="dash" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#e1c093"/><path d="M0 0V7" stroke="#c6a678" stroke-width="1"/></pattern></defs>
+<g font-size="15" font-weight="600" fill="#294f50">
+<text x="20" y="24" fill="#244950">INSIDE LANE</text><text x="490" y="24" text-anchor="end" fill="#244950">OUTSIDE</text></g>
+<rect id="top" x="202" width="132" y="44" height="46" fill="url(#dash)"/>
+<rect id="bottom" x="202" width="132" y="310" height="32" fill="url(#dash)"/>
+<text id="rail" y="73" x="268" font-size="15" text-anchor="middle" fill="#65412d">Rail</text>
+<path d="M202 40V346" stroke="#825f39" stroke-dasharray="4 4"/>
+<path id="outer" stroke="#825f39" stroke-dasharray="4 4"/>
+<rect id="hub" y="95.5" height="209" fill="#a96333"/>
+<rect id="ear" y="156" height="88" fill="#0c716e"/>
+<rect id="body" x="20" y="45" height="199" fill="#0c716e"/>
+<text x="38" y="79" fill="white" font-size="17">Card</text>
+<text id="disc" y="130" font-size="15" text-anchor="middle" fill="white">Disc</text>
+<text id="tongue" y="204" font-size="15" fill="white" text-anchor="middle">Ear</text>
+<rect id="next" x="20" y="252" height="51" fill="#384f80" opacity=".8"/>
+<text x="34" y="282" font-size="14" fill="white">Next card limit</text>
+<rect id="warning" y="252" height="51" fill="#d94232"/>
+<rect id="bar" y="350" height="8" fill="#006e69"/>
+<text id="amount" y="383" text-anchor="middle" font-weight="600" font-size="16" fill="#006e69"></text>
+</svg>
+<small>The blue area marks how far a neighbour can reach sideways. It is a clearance check for overlapping cards, not the exact position of the next card.</small></div>
+<div>
+<div class="controls">
+<label for="th">Disc and rail thickness</label><select id="th"><option>10</option><option selected>12</option></select>
+<label for="free">Play on each side</label><select id="free"><option selected>1</option><option>1.5</option><option>2</option></select>
+<label for="set">Shoulder to disc</label><select id="set"><option>0</option><option>1</option><option>2</option><option selected>2.5</option><option>3</option><option>4.5</option></select>
+</div>
+<div class="row"><label for="shift">Card shift</label><output id="mm"></output></div>
+<input id="shift" type="range" min="-100" max="100" step="1" value="100">
+<div class="row"><button id="away">Away</button><button id="centre">Centre</button><button id="toward">Towards rail</button></div>
+<dl><dt>Overlap on this side</dt><dd id="eng"></dd><dt>Minimum on either side</dt><dd id="min"></dd><dt>Worst clearance to next card</dt><dd id="freegap"></dd></dl>
+<p id="risk"></p></div></main>
+<footer><strong>Fixed in the R03 drawing</strong> &nbsp; Ø19 mm disc in a Ø20 mm hole. This gives 0.5 mm radial clearance when centred. The disc rotates with the ear. Offset half-holes can still pinch the disc.<p>Other settings compare width and positioning only. Each assumes the ear ends flush with the outer face of the disc. Overlap measures the width inside the rail. Actual pressure and contact area depend on the fit and load.</p></footer>
+<script>
+const $=id=>document.getElementById(id),set=(id,k,v)=>$(id).setAttribute(k,v),mm=x=>x.toFixed(2)+' mm';
+function update(){
+ const t=+$('th').value,f=+$('free').value,g=+$('set').value,d=+$('shift').value*f/100;
+ const a=202+11*(d-f),b=a+g*11,c=b+11*t,e=202+11*t;
+ const width=(id,x,w)=>{set(id,'x',x);set(id,'width',Math.max(0,w))};
+ const ol=t-Math.abs(g-f+d),mn=t-Math.max(g,Math.abs(g-2*f)),worst=g-2*f;
+ width('body',20,a-20);width('ear',a,c-a);width('hub',b,11*t);width('top',202,11*t);width('bottom',202,11*t);
+ set('disc','x',(b+c)/2);set('tongue','x',(b+c)/2);set('rail','x',(202+e)/2);set('outer','d','M'+e+' 40V346');
+ width('next',20,182);width('warning',b,202-b);
+ width('bar',Math.max(202,b),ol*11);set('amount','x',Math.max(202,b)+ol*5.5);$('amount').textContent=mm(ol);
+ $('mm').textContent=mm(d);$('eng').textContent=mm(ol);$('min').textContent=mm(mn)+' · '+Math.round(100*mn/t)+'%';$('freegap').textContent=mm(worst);
+ $('risk').textContent=worst>0?'The disc clears the neighbouring card at both limits.':worst===0?'The disc can just touch the neighbouring card.':'The disc can extend into the next card’s path. Try moving the card away from this rail.';
+ $('risk').style.color=worst>0?'#006e69':'#ac3b25';
+ for(const [id,T,F,G,S] of [['review',12,1,2.5,100],['ten',10,2,0,-100],['twelve',12,2,0,-100]]){
+   $(id).classList.toggle('chosen',t===T&&f===F&&g===G);
+   $(id).onclick=()=>{$('th').value=T;$('free').value=F;$('set').value=G;$('shift').value=S;update()}
+ }
+}
+for(const [id,n] of [['away',-100],['centre',0],['toward',100]])$(id).onclick=()=>{$('shift').value=n;update()};
+for(const id of ['th','free','set','shift'])$(id).oninput=update;update()
+</script></html>

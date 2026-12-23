@@ -1,0 +1,96 @@
+﻿<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Domino board • R03</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px "Segoe UI",Arial,sans-serif;color:#142f39;background:#f7f8f6;display:flex;flex-direction:column;height:100dvh}header,footer{padding:18px 4vw}header,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #d5dfdf}h1{font-size:23px;margin:0;letter-spacing:-.7px}small{display:block;color:#42636b;font-size:13px;margin-top:4px}button{background:white;border:1px solid #b5c5c6;color:inherit;border-radius:8px;font:inherit;cursor:pointer;padding:9px 16px}button.on,#go{background:#09605f;border-color:#09605f;color:white}button:hover{border-color:#09605f}button:disabled,input:disabled{opacity:.42;cursor:default}
+main{flex:1;position:relative;min-height:180px;background:radial-gradient(#fff,#e3ebe9);overflow:hidden}canvas{touch-action:none;width:100%;height:100%;display:block;cursor:grab}aside{pointer-events:none;position:absolute;bottom:15px;left:4vw;font-size:13px;color:#39585b}
+footer{border-top:1px solid #d5dfdf}.row{margin-bottom:10px}input{flex:1;min-width:100px;accent-color:#09605f}#go{width:95px}#note{line-height:1.55}label{display:flex;align-items:center;gap:4px}#read{min-width:54px;font-variant-numeric:tabular-nums} @media(max-width:680px){header,footer{padding:12px}button{padding:7px 10px}aside{bottom:4px}body{font-size:14px}nav{gap:4px}}
+</style>
+<header><div><h1>Domino board</h1><small>R03 &nbsp; / &nbsp; Geometry review &nbsp; · &nbsp; Dimensions in mm</small></div>
+<nav><button id="board" class="on">Five lanes</button><button id="trial">One lane</button><button id="detail">Pivot</button><a href="Hinge.html" style="color:#09605f;padding:6px">Check the fit</a><button id="reset">Reset view</button></nav></header>
+<main><canvas id="view"></canvas><aside>Drag to orbit &nbsp; · &nbsp; Scroll to zoom</aside></main>
+<footer><div class="row"><button id="go">Play</button><input id="pos" type="range" min="0" max="1000" value="500" aria-label="Wave position"><span id="read"></span><button id="cut">Hide near rail</button></div><div id="note"></div><small id="status">The slider follows contact geometry. Speed is illustrative. Friction and push force remain untested.</small></footer>
+<script>/* __LICENSE__ */
+__THREE__
+</script>
+<script>
+const data=__DATA__, $=x=>document.getElementById(x),T=THREE;
+const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,10000);
+cam.up.set(0,0,1);
+const canvas=$('view'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+scene.add(new T.HemisphereLight(0xfffaf0,0xe2edff,1.8));
+for(const [x,y,z,p] of [[-1,-1,2,2.1],[1,.5,1,1.2]]){let lamp=new T.DirectionalLight(0xfff9ed,p);lamp.position.set(x,y,z);scene.add(lamp)}
+const mats={Hub:0xac652b,Birch:0xe6bf8c,Edge:0xb98451,Teal:0x159c98,Amber:0xf7a427,Lake:0x336dac};
+for(let k in mats)mats[k]=new T.MeshStandardMaterial({color:mats[k],roughness:.65,side:T.DoubleSide});
+const shapes={};
+for(const [key,[v,f]] of Object.entries(data.meshes)){
+ const g=new T.BufferGeometry(),ends=[],sides=[];
+ for(let tri of f){
+  const z=tri.map(i=>v[i][2]);
+  (Math.max(...z)-Math.min(...z)>.01?sides:ends).push(...tri)
+ }
+ g.setAttribute('position',new T.Float32BufferAttribute(v.flat(),3));g.setIndex(ends.concat(sides));g.addGroup(0,ends.length,0);g.addGroup(ends.length,sides.length,1);
+ const geom=g.toNonIndexed();geom.computeVertexNormals();
+ shapes[key]=[geom,new T.EdgesGeometry(g,23)]
+}
+const lineMat=new T.LineBasicMaterial({color:0x412a19,transparent:true,opacity:.27});
+let group,mode,cut=false,yaw,pitch,scale,focus,width,items=[],running=false,dir=1,now=0;
+function redraw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,span=Math.max(width,width*(mode==='detail'?1.14:mode==='trial'?.48:.76)*w/h)/scale;
+ renderer.setSize(w,h,false);cam.left=-span/2;cam.right=span/2;cam.top=span*h/w/2;cam.bottom=-cam.top;cam.updateProjectionMatrix();
+ cam.position.set(Math.sin(yaw)*Math.cos(pitch),-Math.cos(yaw)*Math.cos(pitch),Math.sin(pitch)).multiplyScalar(2600).add(focus);cam.lookAt(focus);renderer.render(scene,cam)
+}
+function reset(){
+ [yaw,pitch,scale]=mode==='detail'?[-1,.32,1]:mode==='trial'?[-.38,.37,1]:[-.64,.63,1];
+ focus=mode==='detail'?new T.Vector3(14,57,112):new T.Vector3(480,0,84);width=mode==='detail'?262:mode==='trial'?1080:1290;redraw()
+}
+function pause(){running=false;$('go').textContent='Play'}
+function load(m){
+ pause();mode=m;cut=false;items=[];if(group)scene.remove(group);group=new T.Group();scene.add(group);
+ for(let k of ['trial','board','detail'])$(k).classList.toggle('on',m===k);
+ for(let k of ['pos','go'])$(k).disabled=m==='detail';
+ $('cut').textContent=m==='detail'?'Hide cap':'Hide near rail';$('pos').value=m==='board'?500:1000;dir=m==='trial'?-1:1;
+
+ for(const [name,key,color,matrix] of data[m]){
+  let node=new T.Mesh(shapes[key][0],[mats[color],mats.Edge]);
+  node.matrixAutoUpdate=false;node.matrix.set(...matrix.flat());group.add(node);
+  node.add(new T.LineSegments(shapes[key][1],lineMat));
+  let move=null;
+  if(m!=='detail'&&key==='Card'){let t=Math.atan2(matrix[0][1],matrix[2][1]);move=[Math.round((matrix[0][3]+3*Math.cos(t)-66)/92),t,Math.round(matrix[1][3]/114)]}
+  if(m!=='detail'&&key==='Disc'){
+   const t=Math.atan2(-matrix[2][0],matrix[0][0]);
+   move=[Math.round((matrix[0][3]-66)/92),t,Math.round((matrix[1][3]-data.width/2)/114)]
+  }
+  const near=m==='detail'?key==='UpperCut':(key==='Rail'||key==='Cap')&&matrix[1][3]<(m==='board'?-228:0);
+  items.push({node,move,near,base:node.matrix.clone()})
+ }
+ $('note').textContent=({board:'600 × 960   ·   Five independent lanes. The slider drives the blue centre lane.',trial:'132 × 960   ·   Ten cards at 92 mm spacing. Hide the near rail for a side view.',detail:'Exploded pivot   ·   One plain Ø'+data.od+' disc fits each 6 × '+data.ear+' ear and turns in a Ø'+data.bore+' split hole.'})[m];
+ reset();update()
+}
+function update(){
+ const u=Number($('pos').value)/1000,q=u*9,r=Math.hypot(150,3),phi=Math.atan2(3,150),c=Math.asin(46/r)-phi,e=Math.atan2(29,55)-Math.asin(3/Math.hypot(29,55)),i=Math.min(9,Math.floor(q+.5)),a=i?i-.5:0,b=i===9?9:i+.5;
+ const near=t=>t+Math.asin((92*Math.cos(t)-3)/r)-phi;
+ let angles=[(i?-c:-e)*(b-q)/(b-a)+(i===9?e:c)*(q-a)/(b-a)];
+ for(let j=0;j<i;j++)angles.unshift(near(angles[0]));
+ while(angles.length<10)angles.push(-near(-angles[angles.length-1]));
+ for(const {node,move,near,base} of items){
+  node.visible=!(near&&cut);
+  if(!move||move[2]!==0)continue;
+  const [k,t]=move,x=66+k*92;
+  node.matrix.makeTranslation(x,0,52).multiply(new T.Matrix4().makeRotationY(angles[k]-t)).multiply(new T.Matrix4().makeTranslation(-x,0,-52)).multiply(base);node.matrixWorldNeedsUpdate=true
+ }
+ $('read').textContent=mode==='detail'?'':Math.round(100*u)+'%';redraw()
+}
+for(let id of ['board','trial','detail'])$(id).onclick=()=>load(id);
+$('reset').onclick=reset;$('cut').onclick=()=>{cut=!cut;$('cut').textContent=(cut?'Show':'Hide')+(mode==='detail'?' cap':' near rail');update()};
+$('pos').oninput=()=>{pause();update()};
+function tick(t){if(!running)return;let v=Number($('pos').value)+dir*(t-now)/4;now=t;if(v<=0||v>=1000){dir*=-1;pause()}$('pos').value=v;update();if(running)requestAnimationFrame(tick)}
+$('go').onclick=()=>{if(running)return pause();if(+$('pos').value===1000)dir=-1;if(+$('pos').value===0)dir=1;running=true;$('go').textContent='Pause';now=performance.now();requestAnimationFrame(tick)};
+let drag=null;
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.009;pitch=Math.max(-1.54,Math.min(1.54,pitch+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];redraw()};
+canvas.onlostpointercapture=()=>drag=null;canvas.onwheel=e=>{e.preventDefault();scale=Math.min(6,Math.max(.5,scale*Math.exp(-e.deltaY*.001)));redraw()};
+window.onresize=redraw;load('board')
+</script></html>
