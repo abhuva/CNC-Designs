@@ -17,14 +17,14 @@ def solid(k):
         if k.startswith(('Front','Back')):
             for sign in ([1,-1] if k.startswith('Back') else [1]):
                 for h in (36,190,364,538,692):
-                    body=body.cut(cylinder(4.1,29,sign*449,h,9,(sign,0,0)))
+                    body=body.cut(cylinder(4.1,EDGE_LENGTH-15,sign*(495-EDGE_LENGTH-2),h,9,(sign,0,0)))
         if k=='EndBase':
             for y in (-350,-212,212,350):
                 body=body.cut(cylinder(4.1,27,y,-1,9,(0,1,0)))
     elif k.endswith('Cap'):
         body=cylinder(12,8,z=-4).cut(cylinder(7 if k=='AxleCap' else 8,10,z=-5))
     else:
-        d,h={'Axle':(14,234),'Lock':(16,66),'Edge':(8,44),'Foot':(8,60),'Keeper':(5,36)}[k]
+        d,h={'Axle':(14,234),'Lock':(16,66),'Edge':(8,EDGE_LENGTH),'Foot':(8,60),'Keeper':(5,36)}[k]
         body=cylinder(d/2,h,z=-h/2)
         if k=='Axle':body=body.cut(cylinder(2.5,20,-10,0,-103,(1,0,0)))
         # Handed mounting at the two ends of the splice is handled below.

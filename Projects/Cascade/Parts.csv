@@ -2,11 +2,11 @@ Component,Count,Stock,Width or OD mm,Height or length mm,Thickness mm
 Plinth,2,Plywood,990.0,860.0,18
 Foot,8,Hardwood,8.0,60.0,
 BackBase,1,Plywood,954.0,763.0,18
-FrontBase,2,Plywood,227.0,763.0,18
+FrontBase,2,Plywood,53.0,763.0,18
 EndBase,2,Plywood,808.0,728.0,18
-Edge,40,Hardwood,8.0,44.0,
+Edge,40,Hardwood,8.0,36.0,
 BackTop,1,Plywood,954.0,728.0,18
-FrontTop,2,Plywood,227.0,728.0,18
+FrontTop,2,Plywood,53.0,728.0,18
 EndTop,2,Plywood,204.0,728.0,18
 Splice,2,Plywood,184.0,316.0,18
 Lock,16,Hardwood,16.0,66.0,

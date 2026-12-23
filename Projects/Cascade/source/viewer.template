@@ -27,7 +27,7 @@ output{margin-left:auto;color:#066254;font-variant-numeric:tabular-nums}input{ac
 #stage{height:51svh;min-height:325px}footer{padding:5px 13px;font-size:12px}aside{padding:16px 21px}header .display-tools{width:100%}header button,header a{padding:7px 10px}}
 </style></head>
 <body><header><a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/">⌂ Home</a>
-<h1>Cascade</h1><small>R01</small>
+<h1>Cascade</h1><small>R02</small>
 <nav aria-label="Inspect"><button data-mode="tower">Tower</button><button data-mode="transfer">Transfer</button><button data-mode="ramp">Ramp</button></nav>
 __DISPLAY__
 </header>
@@ -40,7 +40,7 @@ __DISPLAY__
 <p id="size"></p><hr>
 <label>Adjust ramp<select id="which"></select></label>
 <div class="row" style="margin-top:12px"><label>High row<select id="row"></select></label>
-<label>Slope<select id="angle"><option value="0">Level</option><option value="1">2.67°</option><option value="2">5.33°</option></select></label></div>
+<label>Slope<select id="angle"><option value="0">Level</option><option value="1">1.82°</option><option value="2">3.64°</option></select></label></div>
 <label class="tick"><input id="all" type="checkbox" checked>Apply slope to every ramp</label>
 <div id="pins"></div>
 <p id="note">Count holes from the base. Leave at least seven rows between high pins.</p>
@@ -89,13 +89,14 @@ function draw(){
  camera.position.set(Math.cos(pitch)*Math.sin(yaw),-Math.cos(pitch)*Math.cos(yaw),Math.sin(pitch)).multiplyScalar(4000).add(target);
  camera.lookAt(target);camera.updateProjectionMatrix();display.render(target,Math.max(...extent))
 }
+const pin=data.pin,span=2*pin;
 const sign=i=>i%2?-1:1, height=i=>50+28*rows[i], tall=()=>+$('levels').value===2;
 const move=(x,y,z)=>new T.Matrix4().makeTranslation(x,y,z);
 function pose(i){
- const p=move(-300*sign(i),0,height(i));
+ const p=move(-pin*sign(i),0,height(i));
  p.multiply(new T.Matrix4().makeRotationZ(i%2?Math.PI:0));
- p.multiply(new T.Matrix4().makeRotationY(Math.atan2(28*steps[i],600)));
- return p.multiply(move(300,0,36))
+ p.multiply(new T.Matrix4().makeRotationY(Math.atan2(data.grid*steps[i],span)));
+ return p.multiply(move(pin,0,36))
 }
 function centre(i,x){
  const mat=pose(i),m=mat.elements,z=Math.sqrt(700);
@@ -145,14 +146,14 @@ function rebuild(refit=false){
  options('which',0,transfer?last-1:last,i,j=>'Ramp '+(j+1)+' · '+(j===last?'Catch':sign(j)>0?'Right drop':'Left drop'));
  options('row',i===last?3:rows[i+1]+7,i===0?(tall()?47:21):rows[i-1]-7,rows[i],j=>'Row '+(j+1));
  $('angle').value=steps[i];
- $('size').textContent=(tall()?1492:764)+' mm high · 990 × 860 mm base';
+ $('size').textContent=(tall()?1492:764)+' mm high · '+data.opening+' mm open front';
  $('heading').textContent=transfer?'Two-ramp transfer':single?'Ramp construction':n+(n===1?' ramp':' ramps');
  $('wood').hidden=mode!=='tower';$('separate').hidden=!single;
  $('note').textContent=single?'The round bore is the pivot. The short slot takes up the change in pin spacing.':
  transfer?'The outlet stop sits 16 mm further in than the receiving stop. Both ends have side fences.':
  'Count rows from the bottom. Space high pins at least seven rows apart. Move lower ramps down first.';
  const left=rows[i]+1-(sign(i)<0?steps[i]:0),right=rows[i]+1-(sign(i)>0?steps[i]:0);
- $('pins').innerHTML='<div>Left pin <span>Row '+left+'</span></div><div>Right pin <span>Row '+right+'</span></div><div>Fall over 600 mm <span>'+steps[i]*28+' mm</span></div>';
+ $('pins').innerHTML='<div>Left pin <span>Row '+left+'</span></div><div>Right pin <span>Row '+right+'</span></div><div>Fall over '+span+' mm <span>'+steps[i]*28+' mm</span></div>';
  for(const obj of solids)scene.remove(obj);solids.length=0;
  if(!single&&!transfer&&!$('hide').checked){
    group('base',new T.Matrix4());if(tall())group('upper',new T.Matrix4())
@@ -162,8 +163,8 @@ function rebuild(refit=false){
  for(let j=start;j<=end;j++){
    const p=pose(j);
    group(j===last?'catch':'drop',p,split);group('fittings',p,split);
-   group('pin',move(-sign(j)*300,-split*185,height(j)-97*split));
-   group('pin',move(sign(j)*300,-split*185,height(j)-28*steps[j]-97*split));
+   group('pin',move(-sign(j)*pin,-split*185,height(j)-97*split));
+   group('pin',move(sign(j)*pin,-split*185,height(j)-28*steps[j]-97*split));
    const a=centre(j,-sign(j)*(j===0?180:367)),b=centre(j,sign(j)*367);
    route.push({a,b,j,time:[2,1.7,1.22][steps[j]]});
    if(j<end)route.push({a:b,b:centre(j+1,sign(j)*367),j,time:.40,drop:true})
@@ -174,7 +175,7 @@ function rebuild(refit=false){
  $('play').disabled=level||!!split;$('path').disabled=$('restart').disabled=!!split;
  $('motion').textContent=split?'Reassemble the ramp to trace the path.':level?'A level ramp needs a push. Use Position to trace the path manually.':'Follow the intended route through the visible ramps.';
  if(refit){
-   zoom=1;yaw=single?-.54:transfer?.3:.38;pitch=single?.8:transfer?.54:.32;
+   zoom=1;yaw=single?-.54:transfer?.3:.18;pitch=single?.8:transfer?.54:.32;
    extent=single?[1220,680]:tall()?[1550,1840]:[1470,1170];
  }
  if(transfer)extent=[1150,Math.max(860,height(start)-height(end)+580)];

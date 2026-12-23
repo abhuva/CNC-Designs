@@ -1,4 +1,4 @@
-"""Cascade R01. All dimensions in mm. Run from a complete project folder."""
+"""Cascade R02. All dimensions in mm. Run from a complete project folder."""
 from pathlib import Path
 from collections import Counter
 import math, json
@@ -12,6 +12,14 @@ ROOT=Path(__file__).resolve().parents[1]
 DXF=ROOT/'DXF'
 DXF.mkdir(exist_ok=True)
 GRID=28
+PIN=440            # through-rod axes relative to frame centre
+SPAN=2*PIN
+OPEN=424           # inner face of the right-hand post
+KEY=450            # tongue centres, aligned with the narrow posts
+KEY_WIDTH=36
+HEEL=62            # inboard length of each bearing, 18 mm outboard
+TIP=18
+EDGE_LENGTH=36
 HEIGHT=728
 BASE=36
 ROWS=list(range(47,4,-7))
@@ -49,10 +57,10 @@ def mesh(key,m):
     masses[key]=(m.volume,m.center_mass)
 
 # Lower panels carry a tongue at each column. The back is an open shear web.
-grid=[(300,14+i*GRID,14.4) for i in range(26)]
-window=rr(400,364,98,626,27)
-tongue=sh.box(265,-35,335,0)
-front=sh.box(250,0,477,HEIGHT)
+grid=[(PIN,14+i*GRID,14.4) for i in range(26)]
+window=rr(347,364,120,626,27)
+tongue=sh.box(KEY-KEY_WIDTH/2,-35,KEY+KEY_WIDTH/2,0)
+front=sh.box(OPEN,0,477,HEIGHT)
 rear=sh.box(-477,0,477,HEIGHT)
 # The two windows leave a continuous diagonal and transverse rails.
 webs=[poly([(-246,48),(185,48),(-246,600)],22),
@@ -62,7 +70,7 @@ edge=[(y,z,8.2) for y in (-93,93) for z in (36,190,364,538,692)]
 joint=[(y,z,16.4) for y in (-54,54) for z in (52,126)]
 for low in (True,False):
     suffix='Base' if low else 'Top'
-    profile('Front'+suffix,front.union(tongue) if low else front,[window],grid)
+    profile('Front'+suffix,front.union(tongue) if low else front,holes=grid)
     back=rear.union(tongue).union(mirror(tongue)) if low else rear
     profile('Back'+suffix,back,[window,mirror(window),*webs],grid+[(-x,y,d) for x,y,d in grid])
     wall=sh.box(-102,0,102,HEIGHT)
@@ -73,24 +81,26 @@ for low in (True,False):
 profile('Splice',rr(0,0,184,316,24),holes=joint+[(y,-z,d) for y,z,d in joint])
 anchors=[(s*486,y,8.2) for s in (-1,1) for y in (-350,-212,212,350)]
 # The four keyways are square at the corners. Chisel after routing.
-profile('Plinth',rr(0,0,990,860,20),[sh.box(x-35.3,y-9.2,x+35.3,y+9.2)
-         for x in (-300,300) for y in (-93,93)],anchors)
+profile('Plinth',rr(0,0,990,860,20),[sh.box(x-KEY_WIDTH/2-.3,y-9.2,x+KEY_WIDTH/2+.3,y+9.2)
+         for x in (-KEY,KEY) for y in (-93,93)],anchors)
 
 # Broad end lands with a 116 mm waist. Opening on the downstream end only.
 outline=[(-460,-80),(-242,-80),(-155,-58),(155,-58),(242,-80),(460,-80),
          (460,80),(242,80),(155,58),(-155,58),(-242,80),(-460,80)]
 deck=poly(outline,14)
 slot=sh.LineString([(-390,0),(390,0)]).buffer(30,quad_segs=16)
-drop=slot.union(rr(384,0,120,104,30))
+# Keep the original mouth at X324 and stop face at X408. Close the
+# unused tail behind the stop so the opening ends before the posts.
+drop=sh.LineString([(-390,0),(366,0)]).buffer(30,quad_segs=16).union(rr(372,0,96,104,30))
 profile('Through',deck,[drop])
 profile('Catch',deck,[slot])
 profile('Stop',sh.box(-80,0,80,74))
 profile('Fence',sh.Polygon([(0,0),(104,0),(104,56),(26,56),(0,30)]))
-profile('Pivot',sh.box(-40,-24,40,18),holes=[(0,0,14.4)])
-profile('Slide',sh.box(-40,-24,40,18),[sh.LineString([(0,0),(3.2,0)]).buffer(7.2,quad_segs=12)])
+profile('Pivot',sh.box(-TIP,-24,HEEL,18),holes=[(0,0,14.4)])
+profile('Slide',sh.box(-HEEL,-24,TIP,18),[sh.LineString([(0,0),(3.2,0)]).buffer(7.2,quad_segs=12)])
 
 # Turned parts. Local Z is the pin axis. The cap is a glued-on hardwood collar.
-for label,r,length in [('Axle',7,234),('Lock',8,66),('Keeper',2.5,36),('Edge',4,44),('Foot',4,60)]:
+for label,r,length in [('Axle',7,234),('Lock',8,66),('Keeper',2.5,36),('Edge',4,EDGE_LENGTH),('Foot',4,60)]:
     mesh(label,tr.creation.cylinder(r,length,sections=24))
 for label,r in [('AxleCap',7),('LockCap',8)]:
     mesh(label,tr.creation.annulus(r,12,8,sections=32))
@@ -114,7 +124,7 @@ for low in (True,False):
     for sign in (-1,1):
         add(g,'Front'+suffix,'Teal',T(0,-84 if sign>0 else -102,z,rx=90,rz=0 if sign>0 else 180))
         add(g,'End'+suffix,'Birch',T(477 if sign>0 else -495,0,z,rx=90,rz=90))
-        for y,h,_ in edge:add(g,'Edge','Hub',T(sign*473,y,z+h,ry=90))
+        for y,h,_ in edge:add(g,'Edge','Hub',T(sign*(495-EDGE_LENGTH/2),y,z+h,ry=90))
 for s in (-1,1):
     add('upper','Splice','Teal',T(495 if s>0 else -513,0,764,rx=90,rz=90))
     for y,h,_ in joint:
@@ -137,11 +147,11 @@ for s in (-1,1):
         for side in (-1,1):
             add(group,'Fence','Teal',T(s*(end-104),side*65+s*9,0,rx=90,rz=0 if s>0 else 180))
     for side in (-1,1):
-        add('fittings','Pivot' if s<0 else 'Slide','Lake',T(s*300,side*63+9,-36,rx=90))
+        add('fittings','Pivot' if s<0 else 'Slide','Lake',T(s*PIN,side*63+9,-36,rx=90))
 
 def ramp_pose(row,step,sign):
-    angle=math.degrees(math.atan2(GRID*step,600))
-    return T(-300*sign,0,50+GRID*row,ry=angle,rz=0 if sign>0 else 180)@T(300,0,36)
+    angle=math.degrees(math.atan2(GRID*step,SPAN))
+    return T(-PIN*sign,0,50+GRID*row,ry=angle,rz=0 if sign>0 else 180)@T(PIN,0,36)
 
 def assemble(rows=ROWS,step=1,tall=True):
     items=[]
@@ -155,13 +165,13 @@ def assemble(rows=ROWS,step=1,tall=True):
         pose=ramp_pose(row,step,sign)
         group('drop' if i<len(rows)-1 else 'catch',pose)
         group('fittings',pose)
-        group('pin',T(-sign*300,0,50+GRID*row))
-        group('pin',T(sign*300,0,50+GRID*(row-step)))
+        group('pin',T(-sign*PIN,0,50+GRID*row))
+        group('pin',T(sign*PIN,0,50+GRID*(row-step)))
     return items
 
 items=assemble()
 counts.update(k for _,k,c,m in items)
 demo=items+[['Stageball','Ball','Vermilion',(ramp_pose(47,1,1)@T(-180,0,math.sqrt(700))).tolist()]]
-data={'groups':groups,'meshes':meshes,'tower':demo,'views':{'tower':[[.76,-1.92,.70],1220,1400,1.12,'Cascade']}}
+data={'pin':PIN,'opening':2*OPEN,'grid':GRID,'groups':groups,'meshes':meshes,'tower':demo,'views':{'tower':[[.42,-1.92,.70],1220,1400,1.12,'Cascade']}}
 if __name__=='__main__':
     (ROOT/'assembly.json').write_text(json.dumps(data,separators=(',',':')),encoding='utf-8')

@@ -8,6 +8,9 @@ def check():
         solids=[]
         for k,c,m in groups[kind]+groups['fittings']:
             solids.append(tr.Trimesh(*meshes[k]).apply_transform(ramp_pose(row,step,sign)@m))
+        for x,r in [(-sign*PIN,row),(sign*PIN,row-step)]:
+            for k,c,m in groups['pin']:
+                solids.append(tr.Trimesh(*meshes[k]).apply_transform(T(x,0,50+GRID*r)@m))
         return tr.util.concatenate(solids)
     def centre(row,step,sign,x):
         M=ramp_pose(row,step,sign)
@@ -15,11 +18,28 @@ def check():
         u=(x-M[0,3]-M[0,2]*z)/M[0,0]
         return (M@[u,0,z,1])[:3]
     assert len(ROWS)==7 and HEIGHT==GRID*26
+    # The envelope includes every angle from level to steep. The downstream
+    # edge sweeps an arc about the high pin, 36 mm below the running face.
+    max_x=parts['Through'][1][0].bounds[2]
+    reach=math.hypot(PIN+max_x,36)-PIN
+    assert 2*OPEN==848 and reach<OPEN<PIN-12
+    assert PIN+7.2<495-EDGE_LENGTH-2  # edge bores miss the rod column
+    for name in ('FrontBase','FrontTop','BackBase','BackTop'):
+        shape,_,holes=parts[name]
+        assert all(abs(x)==PIN and d==14.4 for x,y,d in holes)
+        if name.startswith('Front'):
+            assert shape.bounds[0]==OPEN
+    for name,s in [('Slide',1),('Pivot',-1)]:
+        a,_,b,_=parts[name][0].bounds
+        for y in (-63,63):
+            block=sh.box(s*PIN+a,y-STOCK/2,s*PIN+b,y+STOCK/2)
+            assert deck.difference(drop).contains(block)
+    print('Clear opening',OPEN*2,'mm, drop-to-post margin at least',round(OPEN-reach,2),'mm')
     for step in (0,1,2):
         M=ramp_pose(47,step,1)
-        for x,z in [(-300,1366),(300,1366-step*28)]:
+        for x,z in [(-PIN,1366),(PIN,1366-step*GRID)]:
             p=np.linalg.inv(M)@[x,0,z,1]
-            assert abs(p[2]+36)<1e-6 and 299.99<=abs(p[0])<=303.2
+            assert abs(p[2]+36)<1e-6 and PIN-.001<=abs(p[0])<=PIN+3.2
         upper=ramp(47,step,1,'drop')
         assert upper.bounds[1,2]<1492 and upper.bounds[1,0]<469 and upper.bounds[0,0]>-469
         for other in (0,1,2):

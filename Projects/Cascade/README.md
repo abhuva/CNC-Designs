@@ -1,12 +1,18 @@
 # Cascade
 
-**R01 · Freestanding ramp study · Ø80 mm stageball · Workshop tests pending**
+**R02 · Open-front ramp study · Ø80 mm stageball · Workshop tests pending**
 
 ![Seven alternating wooden ramps with a red stageball, side wings and braced back](Cascade.png)
 
 [Open the 3D viewer](Review.html) · [Assembly drawing](DXF/00_Assembly.dxf) · [STEP model](Cascade.step) · [Transfer test](DXF/08_Test_Ends.dxf) · [Parts list](Parts.csv)
 
 Release one ball at the high end. At the other end the running slot opens into a drop. The ball lands on a ramp facing the other way. The final ramp has a closed end so the ball stays within reach.
+
+## Open front
+
+The clear span between the front posts is now **848 mm**, up from 500 mm in R01. Both 53 mm wide posts sit beyond the drop openings. Each removable Ø14 mm rod passes from a front post through both bearing blocks and into the back. The two rod axes moved 140 mm outwards at each end. The footprint, 920 mm deck, grid pitch, stops and centreline of the drop are unchanged.
+
+The wider support spacing makes both rolling settings gentler. Test the longer span for deflection, the narrower posts for movement and the gentle setting for reliable starts. Use the R02 bearing blocks, decks, post holes and base mortises together. R01 parts have a different mounting pattern.
 
 ## Try the layout
 
@@ -18,15 +24,15 @@ Select a ramp, set its high row and choose a slope. Uncheck **Apply slope to eve
 
 ## Three settings on one grid
 
-The two pin axes are 600 mm apart horizontally. Row 1 is 50 mm above the floor. The 28 mm pitch continues through the joint between modules. There are 26 rows per module. Use rows 4–22 for the short frame or 4–48 for the tall frame as the starting end of a ramp.
+The two pin axes are 880 mm apart horizontally. Row 1 is 50 mm above the floor. The 28 mm pitch continues through the joint between modules. There are 26 rows per module. Use rows 4–22 for the short frame or 4–48 for the tall frame as the starting end of a ramp.
 
-| Setting | Downstream pin | Fall over 600 mm | Angle |
+| Setting | Downstream pin | Fall over 880 mm | Angle |
 | --- | --- | --- | --- |
 | Level | Same row | 0 mm | 0° |
-| Gentle | One row down | 28 mm | 2.67° |
-| Steep | Two rows down | 56 mm | 5.33° |
+| Gentle | One row down | 28 mm | 1.82° |
+| Steep | Two rows down | 56 mm | 3.64° |
 
-The round bore locates the high end. A 14.4 mm wide slot with 3.2 mm of centre travel at the low end accommodates the 2.61 mm change in distance between pins at maximum slope. The two bearing blocks at each end sit under the deck to keep the Ø14 mm hardwood axle below the ball.
+The round bore locates the high end. A 14.4 mm wide slot with 3.2 mm of centre travel at the low end accommodates the 1.78 mm change in distance between pins at maximum slope. The two bearing blocks at each end sit under the deck to keep the Ø14 mm hardwood axle below the ball.
 
 Start with these row numbers, counted from the bottom. The modules meet between rows 26 and 27.
 
@@ -42,9 +48,9 @@ Start with these row numbers, counted from the bottom. The modules meet between 
 
 ## Test the handoff first
 
-Each deck is 920 mm long, 160 mm across the ends and 116 mm across the waist. The two running edges are 60 mm apart. A rigid Ø80 mm sphere rests 26.46 mm above those edges at its centre and projects 13.54 mm below them. The 120 × 104 mm opening has rounded corners. The outlet stop sits 16 mm further in than the receiving stop. This leaves space for the ball to pass the top corner of the tilted receiving stop.
+Each deck is 920 mm long, 160 mm across the ends and 116 mm across the waist. The two running edges are 60 mm apart. A rigid Ø80 mm sphere rests 26.46 mm above those edges at its centre and projects 13.54 mm below them. The 96 × 104 mm opening has rounded corners. It starts at X +324 as before and ends at X +420. The last 24 mm of the old opening behind the stop is now solid wood. Even as the ramp pivots, its opening stays at least 3.2 mm inside the front post in projection. The outlet stop sits 16 mm further in than the receiving stop. This leaves space for the ball to pass the top corner of the tilted receiving stop.
 
-Use [the two short ends](DXF/08_Test_Ends.dxf) before cutting a frame. The test sheet includes the two ends, fences, stops, a pin gauge and both bearing profiles. Clamp the ends independently in a rigid jig, keeping their original end edges aligned as in **Transfer**. At the gentle setting, the target difference in ball centre heights at the transfer is about 162 mm. The corresponding drop at the steep setting is about 127 mm. The high pins of adjacent full ramps are 196 mm apart vertically in both cases.
+Use [the two short ends](DXF/08_Test_Ends.dxf) before cutting a frame. The test sheet includes the two ends, fences, stops, a pin gauge and both bearing profiles. Clamp the ends independently in a rigid jig, keeping their original end edges aligned as in **Transfer**. At the gentle setting, the target difference in ball centre heights at the transfer is about 173 mm. The corresponding drop at the steep setting is about 149 mm. The high pins of adjacent full ramps are 196 mm apart vertically in both cases.
 
 1. Check the actual stageball diameter and compliance. Try the pin fit on finished stock. Check the round and slotted blocks for binding or excessive play.
 2. Roll the ball slowly through the mouth. Inspect the lower stop, both side fences and the underside of the upper plate. Test the actual finish and edge treatment.
@@ -59,13 +65,13 @@ The 990 × 860 mm plinth consists of two bonded sheets. The end panels flare to 
 | --- | --- |
 | Assumed density for all wood | 650 kg/m³ |
 | Laminated base alone | 19.8 kg |
-| Short frame, three ramps | About 37 kg |
-| Tall frame, seven gentle ramps, no ball | About 54.7 kg |
-| Calculated centre of mass above floor | 469 mm |
-| Smaller front or rear lever arm | 425 mm |
-| Static restoring moment about that edge | About 228 N·m |
+| Short frame, three ramps | About 35.3 kg |
+| Tall frame, seven gentle ramps, no ball | About 51.1 kg |
+| Calculated centre of mass above floor | 449 mm |
+| Smaller front or rear lever arm | 420 mm |
+| Static restoring moment about that edge | About 211 N·m |
 
-For a horizontal force at 1.492 m, the ideal rigid-body balance is 228 N·m / 1.492 m ≈ 153 N. With only the top two ramps fitted it falls to about 130 N. These figures describe the onset of tipping on a flat, fully bearing base with no sliding. They are **not allowable push forces**. See [Engineering Statics on sliding and tipping](https://engineeringstatics.org/Chapter_09-slipping-vs--tipping.html).
+For a horizontal force at 1.492 m, the ideal rigid-body balance is 211 N·m / 1.492 m ≈ 141 N. With only the top two ramps fitted it falls to about 118 N. These figures describe the onset of tipping on a flat, fully bearing base with no sliding. They are **not allowable push forces**. See [Engineering Statics on sliding and tipping](https://engineeringstatics.org/Chapter_09-slipping-vs--tipping.html).
 
 The estimates use mesh volumes and nominal stock. The simplified meshes omit some small mating bores. Actual mass, contact area, joint stiffness and floor friction matter. A moving impact, someone pulling on a ramp or a lifted edge can change the result. Before use, weigh the assembly and validate sliding, tipping in both directions, deflection, pin retention, seam movement and repeated transfers in a controlled workshop setup with a restraint to arrest a fall. Check projecting pins, loose keepers, finger traps and the wide base edges before supervised play. Start with one module.
 
@@ -87,16 +93,16 @@ Use [00 Assembly](DXF/00_Assembly.dxf) for reference only. The other DXFs are 1:
 
 ## Assembly notes
 
-1. **Base.** Square the four through-mortise corners by hand or relieve them in CAM. Dry-fit the 70 × 35 mm tongues in the 70.6 × 18.4 mm openings. Align both sheets and bond them flat. The ends of the tongues sit 1 mm above the floor.
-2. **Frame.** Each module has a full back, two front posts and two end walls. Keep 168 mm clear front to back between the inner faces. Register the Ø8.2 holes on the end walls with the edges of the front and back sheets. Drill the mating holes on the 9 mm centreline with a jig, 28 mm deep. Use Ø8 × 44 mm glued dowels and bond the joints square. The lower module seats into the plinth. Transfer the eight base holes to the flared bottom edges, drill 26 mm deep and use Ø8 × 60 mm dowels from below. Keep everything flush underneath.
+1. **Base.** Square the four through-mortise corners by hand or relieve them in CAM. Dry-fit the 36 × 35 mm tongues in the 36.6 × 18.4 mm openings. Align both sheets and bond them flat. The ends of the tongues sit 1 mm above the floor.
+2. **Frame.** Each module has a full back, two front posts and two end walls. Keep 168 mm clear front to back between the inner faces. Register the Ø8.2 holes on the end walls with the edges of the front and back sheets. Drill the mating holes on the 9 mm centreline with a jig, 20 mm deep. Keep these holes clear of the rod bores. Use Ø8 × 36 mm glued dowels and bond the joints square. The lower module seats into the plinth. Transfer the eight base holes to the flared bottom edges, drill 26 mm deep and use Ø8 × 60 mm dowels from below. Keep everything flush underneath.
 3. **Stack.** Join empty modules first. Centre the two 184 × 316 mm plates over the outside seams. Use eight Ø16 × 66 pins per end, with collars inside. Use a Ø24 × 8 collar bored to fit and glued flush with the head of each pin. Cross-drill the opposite end 12 mm from the tip for a Ø5 × 36 hardwood keeper. The keeper runs horizontally across the pin. Check the keeper fit on scrap. Retention and joint play need physical verification.
-4. **Ramps.** Work in local deck coordinates. X runs from −460 at the start to +460 at the outlet. Y is zero on the centreline. Bond the bearing blocks underneath at X ±300 and Y ±63, with axes 36 mm below the running face. Both slots extend towards the outlet. Stop faces sit at X −424 and +408 on a through ramp, or −424 and +424 on the catch. Glue each pair of 104 mm fences against the inside of its stop at Y ±65, with the low ends pointing towards the middle. Use a square jig. The outlet stop bridges the hole, with its ends supported on the two lands. Verify this joint under impact.
+4. **Ramps.** Work in local deck coordinates. X runs from −460 at the start to +460 at the outlet. Y is zero on the centreline. Set the rod axes at X ±440 and 36 mm below the running face. Centre the blocks at Y ±63. Each block extends 62 mm towards the middle and 18 mm towards the nearest tip, leaving 2 mm at the end of the deck. Check the fit with the rods before bonding. The round bores face the start and the two slots extend towards the outlet. Stop faces sit at X −424 and +408 on a through ramp, or −424 and +424 on the catch. Glue each pair of 104 mm fences against the inside of its stop at Y ±65, with the low ends pointing towards the middle. Use a square jig. The outlet stop bridges the hole, with its ends supported on the two lands. Verify this joint under impact.
 5. **Load from above.** Install the catch first, then the remaining ramps from the bottom up, reversing each one. Support each ramp while inserting two Ø14 × 234 axles from the front. Glue Ø24 × 8 collars at the front ends. Cross-drill each axle 14 mm from the rear tip and insert its Ø5 × 36 keeper from the side. Check engagement through both posts and both bearing blocks. Have help supporting the assembly and ramps during installation. Allow overhead clearance.
 6. **Adjust.** Remove the ball, support the deck, release the rear keeper and withdraw the low axle. Pivot to the chosen row, replace the axle and secure it. To change both rows support the entire deck. To remove ramps, unload from the top. Remove the ramps before separating the modules.
 
 ## Checks and source
 
-The reference assembly uses seven gentle ramps. The CAD checks reopen 229 STEP solids, compare their bounds to the viewer, audit the DXFs and check the slot travel. A sampled Ø80 mm sphere clears the two-ramp geometry on the specified centreline through all nine adjacent slope combinations at seven grid intervals. The vertical test path is 367 mm from the middle. The ball can follow a different path in actual play. The viewer represents a proposed route, not a dynamics simulation.
+The reference assembly uses seven gentle ramps. The check covers the sweep of the opening past the posts, the bearing footprints and the separation between the edge bores and the rod holes. The CAD checks reopen 229 STEP solids, compare their bounds to the viewer, audit the DXFs and check the slot travel. A sampled Ø80 mm sphere clears the two-ramp geometry on the specified centreline through all nine adjacent slope combinations at seven grid intervals. The vertical test path is 367 mm from the middle. The ball can follow a different path in actual play. The viewer represents a proposed route, not a dynamics simulation.
 
 Rebuild from the project directory with Python 3.13 and the packages in [source/requirements.txt](source/requirements.txt). The commands regenerate the review files in place.
 

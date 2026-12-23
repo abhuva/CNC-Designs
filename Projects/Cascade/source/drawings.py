@@ -72,7 +72,7 @@ for name,key,offset in [('Outlet','Through',1),('Landing','Catch',-1)]:
 parts['PinGauge']=(sh.box(0,0,72,168),[],[(36,y,14.4) for y in range(14,168,28)])
 doc,m=document()
 for k,x,y in [('Outlet',-170,90),('Landing',762,90),('PinGauge',598,10),
-              ('Pivot',728,38),('Slide',728,94),('Stop',90,188),('Stop',264,188)]:
+              ('Pivot',728,38),('Slide',772,94),('Stop',90,188),('Stop',264,188)]:
     draw(m,k,x,y)
 for i in range(4):draw(m,'Fence',364+116*i,188)
 write(doc,'08_Test_Ends')
@@ -82,24 +82,24 @@ def linework(points,layer='Stock',close=True):
     m.add_lwpolyline(points,close=close,dxfattribs={'layer':layer})
 def box(x,y,w,h):
     linework([(x,y),(x+w,y),(x+w,y+h),(x,y+h)])
-label(m,-495,1590,'CASCADE    /    R01    +    REFERENCE ONLY    /    mm',26)
-label(m,-495,1530,'FRONT     7 lanes   /   28 fall per 600    /    rows counted from 1',15)
+label(m,-495,1590,'CASCADE    /    R02    +    REFERENCE ONLY    /    mm',26)
+label(m,-495,1530,f'FRONT     {OPEN*2} clear   /   28 fall per {SPAN}    /    rows counted from 1',15)
 box(-495,0,990,36)
 for z in [36,764]:
-    box(-477,z,227,728)
-    box(250,z,227,728)
-    for x in [-300,300]:
+    box(-477,z,477-OPEN,728)
+    box(OPEN,z,477-OPEN,728)
+    for x in [-PIN,PIN]:
         for i in range(26):
             m.add_circle((x,z+14+i*28),7.2,dxfattribs={'layer':'Drill'})
 for i,r in enumerate(ROWS):
     sign=(-1)**i
     M=ramp_pose(r,1,sign)
     stop=424 if i==6 else 408
-    for a,b,c,d in [(-460,-18,460,0),(-442,0,-424,74),(stop,0,stop+18,74),(-340,-60,-260,-18),(260,-60,340,-18)]:
+    for a,b,c,d in [(-460,-18,460,0),(-442,0,-424,74),(stop,0,stop+18,74),(-PIN-TIP,-60,-PIN+HEEL,-18),(PIN-HEEL,-60,PIN+TIP,-18)]:
         linework([(q[0],q[2]) for q in [M@[x,0,h,1] for x,h in [(a,b),(c,b),(c,d),(a,d)]]],'Outside')
     for s,row in [(-sign,r),(sign,r-1)]:
-        m.add_circle((s*300,50+28*row),7,dxfattribs={'layer':'Pins'})
-        label(m,s*335-6,45+28*row,str(row+1))
+        m.add_circle((s*PIN,50+28*row),7,dxfattribs={'layer':'Pins'})
+        label(m,s*(PIN-40)-6,45+28*row,str(row+1))
     label(m,510,50+28*r,'CATCH' if i==6 else ('RIGHT' if sign==1 else 'LEFT'))
 label(m,720,1530,'END     2 x 728    /    860 stance',15)
 box(720,0,860,36)
@@ -110,11 +110,11 @@ for key,x in [('Through',0),('Catch',1110)]:
     draw(m,key,x,-190)
     label(m,x-460,-70,key.upper()+'    /    920 x 160     /     60 between edges',14)
     for s in (-1,1):
-        for y in (-63,63):box(x+300*s-40,-190+y-9,80,18)
+        for y in (-63,63):box(x+(PIN-HEEL if s>0 else -PIN-TIP),-190+y-9,HEEL+TIP,18)
         stop=408 if key=='Through' else 424
         box(x+(stop if s>0 else -442),-270,18,160)
         for y in (-65,65):box(x+(stop-104 if s>0 else -424),-190+y-9,104,18)
-label(m,-480,-350,'18 ply   /   36 laminated base   /   14 pins at 600 centres   /   0, 28 or 56 mm fall',18)
+label(m,-480,-350,f'18 ply   /   36 laminated base   /   14 pins at {SPAN} centres   /   0, 28 or 56 mm fall',18)
 doc.set_modelspace_vport(2150,center=(545,613))
 doc.saveas(DXF/'00_Assembly.dxf')
 assert not ezdxf.readfile(DXF/'00_Assembly.dxf').audit().errors

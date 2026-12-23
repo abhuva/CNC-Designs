@@ -111,7 +111,7 @@ if __name__=='__main__':
     data=json.loads((out/'assembly.json').read_text())
     model(data,'tower')
     target=Vector((0,0,717))
-    cam.location=target+Vector((.76,-1.92,.70)).normalized()*2920
+    cam.location=target+Vector((.42,-1.92,.70)).normalized()*2920
     point(cam,target)
     cam.data.lens=48
     scene.render.resolution_x=1140
