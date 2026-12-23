@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flip-Flop · Alternating ball box</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153a38;background:#fcfbf6;font:15px/1.5 system-ui,sans-serif}
+header,footer,.row,nav,label{display:flex;align-items:center;gap:8px}header{padding:10px 20px;gap:18px;border-bottom:1px solid #d5dfd9;flex-wrap:wrap}
+h1,h2{font:normal 30px/1.1 Georgia,serif;margin:0;letter-spacing:-.03em}h2{font-size:27px;margin:4px 0 10px}
+small,.eyebrow{font-weight:700;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#466960}
+a,button,select{font:600 14px/1.4 system-ui,sans-serif;color:inherit;padding:8px 13px;border:1px solid #b9d1c9;border-radius:20px;cursor:pointer;background:#ffffffc9;text-decoration:none}
+button:hover,a:hover{background:#e5efeb}button[aria-pressed=true],#play{background:#125d52;color:white;border-color:#125d52}
+button:disabled,#play:disabled{opacity:.52;cursor:default}select{width:100%;border-radius:8px;padding:8px 9px;font-weight:500;min-width:0}
+header .display-tools{margin-left:auto;padding:0;gap:10px}body{display:flex;flex-direction:column;height:100dvh}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 326px}
+article{min-height:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 42% 34%,#fffdf9,#dce5e1)}
+#stage{flex:1;position:relative;min-height:0}canvas{position:absolute;inset:0;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+#fallback{max-width:100%;max-height:100%;position:absolute;inset:0;margin:auto}
+aside{padding:18px 22px;overflow:auto}footer{justify-content:space-between;padding:8px 20px;color:#46645f;font-size:13px}
+.row>*{flex:1}label{flex-wrap:wrap;font-weight:550;font-size:14px;gap:4px}label+label{margin-top:12px}.row label{margin:0;min-width:0}
+p{font-size:14px;color:#48635e;margin:10px 0}hr{border:none;border-top:1px solid #d6dfd8;margin:13px 0}
+output{margin-left:auto;color:#066254;font-variant-numeric:tabular-nums}input{accent-color:#105e55}input[type=range]{width:100%}
+#play{min-width:123px}#path{margin:9px 0 15px}
+#state{background:#e5efeb;padding:10px 12px;border-radius:10px;display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin:12px 0}
+#direction{color:#98500a}#direction.left{color:#075992}
+aside .warn{background:#fff0d9;color:#724112;border-radius:10px;padding:12px;font-size:13px}
+aside .warn strong{display:block}
+[hidden]{display:none!important}
+@media(max-width:1100px){header{gap:9px;padding:8px 12px}header small{display:none}header .display-tools{margin:auto}}
+@media(max-width:830px){body{height:auto}main{display:block}header{justify-content:center;gap:6px 12px}h1{font-size:24px}nav{gap:5px}
+#stage{height:51svh;min-height:325px}footer{padding:5px 13px;font-size:12px}aside{padding:16px 21px}header .display-tools{width:100%}header button,header a{padding:7px 10px}}
+</style></head>
+<body><header><a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/">⌂ Home</a>
+<h1>Flip-Flop</h1><small>R01</small>
+<nav aria-label="Inspect"><button data-mode="wood">Wood</button><button data-mode="clear">Clear</button><button data-mode="cut">Cutaway</button><button data-mode="parts">Parts</button></nav>
+__DISPLAY__
+</header>
+<main><article><div id="stage"><img id="fallback" hidden src="Flip-Flop.png" alt="Wooden ball box with two front cups"></div>
+<footer><span id="guide">Drag to rotate · Scroll to zoom · Shift + drag to pan</span><button id="reset">Reset view</button></footer></article>
+<aside>
+<small>One Ø80 mm stageball</small><h2>Left and right</h2>
+<section id="motion">
+<div id="state" aria-live="polite"><span id="phase">Ready</span><span id="direction"></span></div>
+<div class="row"><button id="play">Drop ball</button><button id="restart">Rewind</button></div>
+<label style="margin-top:16px">Ball path <output id="tilt"></output><input id="path" type="range" min="0" value="0"></label>
+<p>Reuse the ball for the next turn. Drag the slider in Cutaway to inspect the switch. Motion follows a planned path.</p>
+</section>
+<hr>
+<small id="heading"></small><p id="note"></p>
+<hr><small>Reach from front edge</small>
+<p>Inlet centre · 187 mm back, 264 mm high<br>Cup centres · 61 mm back, 260 mm apart<br>Base · 390 × 344 mm</p>
+<button id="access" aria-pressed="false">Inspect access paths</button>
+<p class="warn"><strong>Adult bench prototype only</strong>A long angled probe can reach the rocker. Keep away from children. Test key retention and switching on the bench.</p>
+</aside></main>
+<script>/* __LICENSE__ */
+__LIB__
+</script>
+<script>
+const data=__DATA__, T=THREE, $=id=>document.getElementById(id);
+const scene=new T.Scene(),host=$('stage'),camera=new T.OrthographicCamera(-1,1,1,-1,.1,12000);
+camera.up.set(0,0,1);
+let renderer,mode='wood',yaw,pitch,zoom,target,extent,down,timer=0,sign=1,ball;
+const solids=[],geo={},materials={},groups=data.groups;
+try{renderer=new T.WebGLRenderer({antialias:true,alpha:true})}
+catch(e){$('fallback').hidden=false;$('guide').textContent='Static preview · Enable WebGL for rotation'}
+if(renderer){
+ renderer.setPixelRatio(Math.min(2,devicePixelRatio));host.appendChild(renderer.domElement);
+ renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label','3D assembly. Turn with arrow keys. Use plus and minus to zoom.');
+ scene.add(new T.AmbientLight(0xfffaf4,1.1));
+ for(const [x,y,z,n] of [[-4,-3,6,1.88],[3,2,1,1.05],[1,-1,-3,.5]]){
+  const light=new T.DirectionalLight(0xffffff,n);light.position.set(x,y,z);scene.add(light)
+ }
+}
+const display=renderer&&createDisplay(T,renderer,scene,camera,draw);
+for(const [key,[verts,faces]] of Object.entries(data.meshes)){
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts.flat(),3));
+ g.setIndex(faces.flat());g.computeVertexNormals();geo[key]=g
+}
+for(const [k,color] of Object.entries(data.colors)){
+ materials[k]=new T.MeshPhongMaterial({color,shininess:k==='Vermilion'?58:15,flatShading:k!=='Vermilion',specular:k==='Vermilion'?0x999999:0x111111})
+}
+function draw(){
+ if(!renderer||!target)return;
+ const w=host.clientWidth,h=host.clientHeight;
+ if(!w||!h)return;
+ if(renderer.domElement.clientWidth!==w||renderer.domElement.clientHeight!==h)renderer.setSize(w,h);
+ const span=Math.max(extent[0],extent[1]*w/h)/zoom;
+ camera.left=-span/2;camera.right=span/2;camera.top=span*h/w/2;camera.bottom=-camera.top;
+ camera.position.set(Math.cos(pitch)*Math.sin(yaw),-Math.cos(pitch)*Math.cos(yaw),Math.sin(pitch)).multiplyScalar(4000).add(target);
+ camera.lookAt(target);camera.updateProjectionMatrix();display.render(target,Math.max(...extent))
+}
+
+const rotor=new T.Group();
+rotor.position.z=data.pivot;scene.add(rotor);
+const clear=new T.MeshPhongMaterial({color:0x84e8ef,transparent:true,opacity:.20,depthWrite:false,shininess:85});
+data.case.forEach(([name,k,c,pose],i)=>{
+ const o=new T.Mesh(geo[k],materials[c]);
+ o.name=name;o.castShadow=o.receiveShadow=true;
+ const m=new T.Matrix4().set(...pose.flat());
+ if(groups[i]==='rotor')m.premultiply(new T.Matrix4().makeTranslation(0,0,-data.pivot));
+ m.decompose(o.position,o.quaternion,o.scale);
+ o.userData={k,c,origin:o.position.clone()};
+ (groups[i]==='rotor'?rotor:scene).add(o);solids.push(o);
+ if(k==='Ball')ball=o
+});
+// Rounded Ø10 study rods. Endpoints are checked in checks.py.
+const probes=new T.Group();
+scene.add(probes);
+const red=new T.MeshPhongMaterial({color:0xe63428,emissive:0x7d0707});
+const ghost=new T.MeshPhongMaterial({color:0xa3bcba,transparent:true,opacity:.14,depthWrite:false});
+for(const [start,end] of data.probes){
+ const a=new T.Vector3(...start), b=new T.Vector3(...end);
+ a.lerp(b,-.23);
+ const rod=new T.Mesh(new T.CylinderGeometry(5,5,a.distanceTo(b),32),red);
+ rod.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.clone().sub(a).normalize());
+ rod.position.lerpVectors(a,b,.5);probes.add(rod);
+ for(const p of [a,b]){
+  const cap=new T.Mesh(new T.SphereGeometry(5,24,16),red);
+  cap.position.copy(p);probes.add(cap)
+ }
+}
+const last=data.route.length-1, path=$('path');
+path.max=last;
+const notes={
+ access:['Two open paths','The red Ø10 mm rods reach the rocker at +22°. About 165 mm from the top and 185 mm from the right mouth along these particular lines. These are geometric examples, not child reach limits.'],
+ wood:['Wooden front','The teal frame holds a sliding insert. The feed ramp sits under the opening and guides the ball away from the player.'],
+ clear:['Clear front','Only the insert changes. The wooden frame and the separate inner bearing plate stay in place.'],
+ cut:['Seven-layer rocker','Casing and bearing carrier hidden. The ball passes the nose, loads one cradle and leaves the opposite arm high for the next turn.'],
+ parts:['Removable modules','Rotate to see both rear keys. Turn each bar horizontal and withdraw the key. Lift off the lid and slide the front up. The teal bezel stays glued in place. It’s shown separated to reveal the insert.']
+};
+function frame(){
+ zoom=1;yaw=mode==='cut'?-.21:.36;pitch=mode==='cut'?.19:.49;
+ target=new T.Vector3(0,-95,150);extent=[580,525];
+ if(mode==='access'){pitch=.46;yaw=-.70;extent=[600,560]}
+ if(mode==='parts'){target.set(0,-30,243);extent=[790,785];yaw=.78;pitch=.37}
+ draw()
+}
+function inspect(which){
+ mode=which;
+ const parts=mode==='parts', cut=mode==='cut';
+ const access=mode==='access';
+ probes.visible=access;
+ $('access').setAttribute('aria-pressed',access);
+ $('access').textContent=access?'Back to cutaway':'Inspect access paths';
+ if(parts||access)stop();
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+ $('motion').hidden=parts||access;
+ [$('heading').textContent,$('note').textContent]=notes[mode];
+ solids.forEach((o,i)=>{
+  const {k,c,origin}=o.userData;
+  o.position.copy(origin);
+  o.visible=!(cut&&(['Infill','Bezel','Hood','Lid','LidCleat','Receiver','Side','FeedCheek'].includes(k)||['key','carrier'].includes(groups[i])));
+  o.material=mode==='clear'&&k==='Infill'?clear:materials[c];
+  if(access){
+   if(k==='Ball')o.visible=false;
+   if(['Lid','FeedCheek','Infill','Bezel','Side','Hood','Guard','Spacer','Receiver','LidCleat'].includes(k))o.material=ghost
+  }
+  o.castShadow=!o.material.transparent;
+  if(parts){
+   if(groups[i]==='lid')o.position.z+=210;
+   if(groups[i]==='key')o.position.y+=213;
+   if(groups[i]==='panel'){o.position.y-=126;o.position.z+=105}
+   if(k==='Bezel')o.position.y-=183;
+   if(k==='Ball')o.visible=false
+  }
+ });
+ position();frame()
+}
+function position(){
+ const i=+path.value,[x,y,z,angle]=data.route[i],a=angle*sign;
+ rotor.rotation.y=T.MathUtils.degToRad(data.angle-(probes.visible?data.angle:a));
+ ball.position.set(x*sign,y,z);
+ $('tilt').textContent='Rocker '+(a>0?'+':'')+a.toFixed(1)+'°';
+ $('phase').textContent=!i?'Ready':i===last?'Caught':i<96?'Feed':i<184?'Rocker':'Return';
+ $('direction').textContent=sign>0?'Right cup →':'← Left cup';
+ $('direction').classList.toggle('left',sign<0);
+ $('play').textContent=timer?'Pause':i===last?'Drop again':i?'Resume':'Drop ball';
+ draw()
+}
+function stop(){cancelAnimationFrame(timer);timer=0}
+$('play').onclick=()=>{
+ if(timer){stop();position();return}
+ if(+path.value===last){sign*=-1;path.value=0}
+ const start=performance.now(),from=+path.value;
+ function tick(now){
+  path.value=Math.min(last,from+Math.max(0,Math.floor((now-start)/9)));
+  timer=+path.value===last?0:requestAnimationFrame(tick);
+  position()
+ }
+ tick(start)
+};
+path.oninput=()=>{stop();position()};
+$('restart').onclick=()=>{stop();path.value=0;position()};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>inspect(b.dataset.mode));
+$('access').onclick=()=>inspect(mode==='access'?'cut':'access');
+$('reset').onclick=frame;
+function turn(dx,dy,scale=1){
+ yaw+=dx;pitch=Math.max(-1.55,Math.min(1.55,pitch+dy));zoom=Math.min(8,Math.max(.5,zoom*scale));draw()
+}
+host.onpointerdown=e=>{host.setPointerCapture(e.pointerId);down={x:e.clientX,y:e.clientY,pan:e.shiftKey}};
+host.onpointermove=e=>{
+ if(!down)return;
+ const dx=down.x-e.clientX,dy=e.clientY-down.y;
+ if(down.pan)target.add(new T.Vector3(dx,dy,0).multiplyScalar((camera.right-camera.left)/host.clientWidth).applyQuaternion(camera.quaternion));
+ else turn(dx*.009,dy*.009);
+ down.x=e.clientX;down.y=e.clientY;if(down.pan)draw()
+};
+host.onlostpointercapture=()=>down=null;
+host.onwheel=e=>{if(renderer){e.preventDefault();turn(0,0,Math.exp(-e.deltaY*.001))}};
+host.onkeydown=e=>{const cmd={ArrowRight:[.13,0],ArrowLeft:[-.13,0],ArrowUp:[0,.13],ArrowDown:[0,-.13],'+':[0,0,1.15],'-':[0,0,.87]}[e.key];if(cmd){e.preventDefault();turn(...cmd)}};
+inspect(mode);new ResizeObserver(draw).observe(host)
+</script></body></html>

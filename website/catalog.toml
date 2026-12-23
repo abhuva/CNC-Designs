@@ -38,6 +38,16 @@ summary = "Set the ramps on a wooden frame and follow a stageball as it drops fr
 status = "Concept · stability testing pending"
 
 [[project]]
+slug = "flip-flop"
+title = "Flip-Flop"
+folder = "Flip-Flop"
+image = "Flip-Flop.png"
+revision = "R01"
+size = "Ø80 ball · 264 mm high"
+summary = "Drop one ball through the top. A wooden rocker sends successive drops to alternating front cups."
+status = "Adult bench prototype · child safety unverified"
+
+[[project]]
 slug = "marble-plate-three"
 title = "Marble Plate · Three tracks"
 folder = "Marble-Plate/Three-Track"

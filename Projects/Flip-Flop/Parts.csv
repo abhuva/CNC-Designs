@@ -1,0 +1,26 @@
+Part,Qty,Stock,Width or diameter mm,Length mm,Thickness mm,Sheet,Notes
+Base,1,Plywood,390.0,344.0,12,01,
+Side,2,Plywood,188.6,251.5,12,01,Square or relieve Base slots to suit tabs
+Back,1,Plywood,374.0,240.0,12,01,
+StopCover,1,Plywood,80.0,74.0,12,01,
+Bezel,1,Plywood,374.0,240.0,12,01,
+Infill,1,Plywood,348.0,239.0,12,01,Replace with sheet 03 for clear version
+Hood,2,Plywood,90.0,90.0,12,01,
+Partition,2,Plywood,90.0,130.0,12,02,
+Guard,1,Plywood,144.0,129.0,12,01,
+Spacer,2,Plywood,78.0,128.0,12,02,
+Axle,1,Hardwood round,10,109,,Turned,Fix to Guard only
+Rocker,6,Plywood,136.0,72.0,12,02,
+RockerRear,1,Plywood,136.0,72.0,12,02,Pin projects 11 towards back
+StopPin,1,Hardwood round,8,23,,Turned,
+Lid,1,Plywood,390.0,222.0,12,01,
+FeedCheek,2,Plywood,176.0,108.0,12,02,
+Feed,1,Plywood,88.0,88.685,12,02,
+Return,2,Plywood,77.0,211.267,12,02,
+Runner,4,Plywood,160.0,22.788,12,02,
+Cup,6,Plywood,120.0,110.0,12,02,
+LidCleat,2,Plywood,74.0,60.0,12,02,
+Receiver,2,Plywood,78.0,60.0,12,02,
+Head,2,Hardwood round,54,12,,Turned,Glue to shaft shoulder
+KeyShaft,2,Hardwood round,16,181,,Turned,Through mortise 10 x 12 at 40 from tip
+Crossbar,2,Plywood,10.0,38.0,12,02,
