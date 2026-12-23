@@ -48,6 +48,16 @@ summary = "Drop one ball through the top. A wooden rocker sends successive drops
 status = "Adult bench prototype · child safety unverified"
 
 [[project]]
+slug = "finger-cascade"
+title = "Finger Cascade"
+folder = "Finger-Cascade"
+image = "Finger-Cascade.png"
+revision = "R01"
+size = "350 × 280 mm · Ø16 balls"
+summary = "Alternate two piano keys to send three steel balls through a shared crossing. A mistimed pair can meet in the middle."
+status = "Prototype · launch and catch trials pending"
+
+[[project]]
 slug = "marble-plate-three"
 title = "Marble Plate · Three tracks"
 folder = "Marble-Plate/Three-Track"

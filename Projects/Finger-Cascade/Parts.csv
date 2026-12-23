@@ -1,0 +1,19 @@
+Part,Qty,Stock,Width or diameter mm,Length mm,Thickness mm,Drawing,Notes
+Deck,1,Birch ply,350.0,280.0,12,01,
+Crown,1,Birch ply,342.0,223.5,18,02,
+RightGuide,1,Birch ply,110.692,165.466,18,02,
+LeftGuide,1,Birch ply,110.692,165.468,18,02,
+Apron,1,Birch ply,254.0,92.817,18,02,
+Shield,1,Polycarbonate,342.0,223.5,3,04,
+Skid,2,Birch ply,260.0,26.622,12,01,
+Bolt,11,Purchased,4,40,,,"M4 x 40 through screw, head shown separately"
+Cap,11,Purchased,9,3,,,Included with bolt. Do not count twice
+Nut,11,Purchased,8,4,,,M4 locknut. Envelope only. Check actual stack.
+Cheek,4,Birch ply,23.0,45.0,8,03,
+Hammer,2,Birch ply,47.76,40.0,8,03,Close hardwood grain from tip to pivot
+Touch,2,Birch ply,38.0,22.0,8,03,
+Limit,2,Purchased,4,26,,,Fix in hammer only
+Axle,2,Purchased,6,27,,,"Retain in cheeks, free in hammer"
+Pilot,2,Wood,5,7,,,Bottom spring locator
+Spring,2,Purchased,9.2,30,,,"Light compression spring, OD 9.2 nominal, installed height 30, match by force"
+Ball,3,Purchased,16,,,,"Polished steel, matched set"

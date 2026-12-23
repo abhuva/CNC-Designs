@@ -14,6 +14,7 @@ Marc Bielert’s CNC projects, drawings and workshop notes. Each folder in [Proj
 | [Curved Tracks](Projects/Curved-Tracks/README.md) | R01 · Ø80 stageball | Prototype · roll and magnet tests pending | [3D viewer](Projects/Curved-Tracks/Review.html) · [DXF](Projects/Curved-Tracks/DXF/) · [STEP](Projects/Curved-Tracks/Curved-Tracks.step) |
 | [Cascade](Projects/Cascade/README.md) | R02 · Open-front ramps | Concept · stability and transfer tests pending | [3D viewer](Projects/Cascade/Review.html) · [DXF](Projects/Cascade/DXF/) · [STEP](Projects/Cascade/Cascade.step) |
 | [Flip-Flop](Projects/Flip-Flop/README.md) | R01 · Alternating ball box | Adult bench prototype · child safety unverified | [3D viewer](Projects/Flip-Flop/Review.html) · [DXF](Projects/Flip-Flop/DXF/) · [STEP](Projects/Flip-Flop/Flip-Flop.step) |
+| [Finger Cascade](Projects/Finger-Cascade/README.md) | R01 · Tabletop rhythm trainer | Prototype · launch and catch trials pending | [3D viewer](Projects/Finger-Cascade/Review.html) · [DXF](Projects/Finger-Cascade/DXF/) · [STEP](Projects/Finger-Cascade/Finger-Cascade.step) |
 
 [![Five-lane Domino Board with a removable frame](Projects/Domino-Board/Domino.png)](Projects/Domino-Board/README.md)
 
