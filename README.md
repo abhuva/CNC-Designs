@@ -2,6 +2,8 @@
 
 Marc Bielert’s CNC projects, drawings and workshop notes. Each folder in [Projects](Projects/) contains a complete design that can be copied or shared on its own.
 
+[Browse the website](https://abhuva.github.io/CNC-Designs/) · [Licence and credits](CREDITS.md)
+
 ## Project catalogue
 
 | Project | Revision | Status | Open |
@@ -29,3 +31,7 @@ To share the current working files, copy the project folder. To package the last
 ```powershell
 git archive --format=zip --prefix=Domino-Board/ --output=../Domino-Board.zip HEAD:Projects/Domino-Board
 ```
+
+## Licence
+
+Original work © Marc Bielert (abhuva). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) applies to the original project files. See [credits](CREDITS.md) for attribution and third-party licences.
