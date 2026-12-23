@@ -1,4 +1,15 @@
-# Marble Plate · R02
+# Marble Plate
+
+Both sizes take Ø10 marbles in 12 mm grooves on 20 mm centres. Each plate has a flat bottom and a finished height of 25 mm.
+
+![Three-track plate on the left and five-track plate on the right, shown at the same scale](Comparison.png)
+
+| Version | Diameter | Finger span | Centre to rim rise | Minimum thickness | Open |
+|---|---:|---:|---:|---:|---|
+| [Three tracks · R01](Three-Track/README.md) | 200 mm | 40 mm | 7.5 mm | 13.5 mm | [3D](Three-Track/Review.html) · [Hand check](Three-Track/Hand-Check.html) · [STEP](Three-Track/Marble-Plate-3.step) · [DXF](Three-Track/DXF/) |
+| [Five tracks · R02](#five-tracks--r02) | 280 mm | 80 mm | 15 mm | 6 mm | [3D](Review.html) · [Hand check](Hand-Check.html) · [STEP](Marble-Plate.step) · [DXF](DXF/) |
+
+## Five tracks · R02
 
 23 December 2026 · Wooden prototype · All dimensions in mm · Workshop test pending
 
@@ -54,7 +65,7 @@ The relief is accessible from above. The finished envelope fits the [nominal TTC
 
 The STEP solids were reimported. At the nominal resting positions, all five spheres touch both versions of the track profile with zero overlap within CAD tolerance. Both meshes are watertight and their volumes match STEP within 0.02%. The three millimetre DXFs passed the file audit. The R02 section matches the R01 hand test across all five grooves. Physical stiffness, comfort, tolerances after finishing and retention in motion remain open.
 
-The source is in [source](source/). Work in a copy of the project, as rebuilding replaces the exports. With Python 3.13 and the packages in [requirements.txt](source/requirements.txt), run these commands from the project directory.
+The source is in [source](source/). Work in a copy of the project, as rebuilding replaces the exports. With Python 3.13 and the packages in [requirements.txt](source/requirements.txt), run these commands from the project directory for the five-track model.
 
 ```powershell
 python source/build.py
@@ -65,4 +76,16 @@ python source/drawing.py
 python source/render.py all
 ```
 
-[geometry.py](source/geometry.py) defines the radial profile. The CAD build exports the sampled section to [shape.json](shape.json) for the viewer and Blender renders. The annotated dimensions, camera presets and print layout are specific to R02. Check those when revising the geometry. The renderer uses procedural maple as a visual reference. The offline viewer includes [Three.js and its MIT licence](source/package/LICENSE).
+For the smaller version, pass `--three` to each command. The exports go in [Three-Track](Three-Track/). Keep both versions together so verification can compare their profiles.
+
+```powershell
+python source/build.py --three
+python source/verify.py --three
+python source/viewer.py --three
+python source/fit.py --three
+python source/drawing.py --three
+python source/render.py all --three
+python source/render.py Comparison
+```
+
+[geometry.py](source/geometry.py) defines the radial profile. The CAD build exports the sampled section to [shape.json](shape.json) for the viewer and Blender renders. The annotated dimensions, camera presets and print layout are specific to the two sizes above. Check those when revising the geometry. The renderer uses procedural maple as a visual reference. The offline viewer includes [Three.js and its MIT licence](source/package/LICENSE).

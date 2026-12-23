@@ -1,19 +1,27 @@
-"""Marble Plate R02. Radius and elevation in mm, measured from the bottom centre."""
+"""Marble Plate. Pass --three for the smaller plate. Radius and elevation in mm, measured from the bottom centre."""
 from math import sin,cos,pi,sqrt,hypot,atan2,atan,tan,ceil,acos,radians
 import json
+import sys
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]
-R,H=140.,25.
+PROJECT=Path(__file__).resolve().parents[1]
+THREE='--three' in sys.argv
+COUNT=3 if THREE else 5
+ROOT=PROJECT/'Three-Track' if THREE else PROJECT
+NAME='Marble-Plate-3' if THREE else 'Marble-Plate'
+REV='R01' if THREE else 'R02'
+H=25.
 BALL=5.
 BED=6.
 INNER=4.
 WIDTH=12.
 PITCH=20.
-RADII=[40+i*PITCH for i in range(5)]
-RISES=[2.,2.5,3.,3.5,4.]
+RADII=[40+i*PITCH for i in range(COUNT)]
+R=RADII[-1]+20.
+SPAN=RADII[-1]-RADII[0]
+RISES=[2.,2.5,3.,3.5,4.][:COUNT]
 LEVEL=H-sum(RISES)
 ROUND=3.
-TEST_MIN,TEST_MAX,TEST_ANGLE=22.,134.,44.
+TEST_MIN,TEST_MAX,TEST_ANGLE=22.,R-6.,44.
 # Pick the tangent lip radius so the horizontal opening at the lower lip is exactly 12.
 OUTER_X=sqrt(2*BED*INNER-INNER**2)
 INNER_X=WIDTH-OUTER_X
@@ -81,7 +89,8 @@ TEST=section(True)
 def parameters():
     return dict(radius=R,height=H,ball=BALL,bed=BED,inner=INNER,width=WIDTH,lip=LIP,
         tracks=TRACKS,profile=FULL.sampled(),test=TEST.sampled(),angle=TEST_ANGLE,
-        colours=['#137f82','#e58b1b','#2d60ba','#ce4738','#298051'])
+        colours=['#137f82','#e58b1b','#2d60ba','#ce4738','#298051'][:COUNT])
 if __name__=='__main__':
+    ROOT.mkdir(exist_ok=True)
     (ROOT/'shape.json').write_text(json.dumps(parameters()))
     print(TRACKS)

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Marble Plate · R02</title>
+<title>Marble Plate · __NUMBER__ tracks · __REV__</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#163734;background:#fbfaf6;font:15px/1.5 system-ui,sans-serif}
 main{display:grid;grid-template-columns:1fr 345px;min-height:100dvh}
@@ -20,31 +20,32 @@ a{color:#185648}hr{border:none;border-top:1px solid #cfdad3;margin:24px 0}
 @media(max-width:900px){main{grid-template-columns:1fr}#stage{height:52vh;flex:none}aside{padding:26px}header,footer{padding:18px}button{padding:6px 11px}}
 </style></head>
 <body><main><article>
-<header><div><small>CNC Designs &nbsp; / &nbsp; R02</small><h1>Marble Plate</h1></div>
+<header><div><small>CNC Designs &nbsp; / &nbsp; __REV__</small><h1>Marble Plate</h1></div>
 <nav aria-label="View"><button data-mode="plate" aria-pressed="true">Plate</button><button data-mode="top">Top</button><button data-mode="section">Section</button><button data-mode="test">Hand test</button></nav></header>
 <div id="stage"><img id="fallback" hidden alt="Plate render"></div>
 <footer><span id="guide">Drag to rotate · Scroll to zoom · Arrow keys to turn</span><button id="reset">Reset view</button></footer>
 </article><aside>
 <small>Prototype &nbsp; / &nbsp; Millimetres</small>
-<h2 id="title">Five tracks</h2><p id="note" aria-live="polite"></p>
+<h2 id="title">__NUMBER__ tracks</h2><p id="note" aria-live="polite"></p>
 <div id="controls"><label><input id="show" type="checkbox" checked> Show Ø10 marbles</label>
 <div id="placement"><label><input type="checkbox" id="line"> Align for one hand</label>
 <label for="angle">Position <output id="deg">0°</output></label><input type="range" min="0" max="360" value="0" id="angle"></div></div>
 <hr><small>From centre to rim</small>
 <table aria-label="Dimensions by track in millimetres"><thead><tr><th>Ring</th><th>Radius</th><th>Inner wall</th><th>Outer wall</th></tr></thead><tbody></tbody></table>
 <p>Wall height is measured from the track floor. Each opening is 12 mm wide at the inner lip.</p>
-<p><strong>20 mm</strong> pitch &nbsp; · &nbsp; <strong>80 mm</strong> finger span</p>
+<p><strong>20 mm</strong> pitch &nbsp; · &nbsp; <strong>__SPAN__ mm</strong> finger span</p>
 </aside></main>
 <script>/* __LICENSE__ */
 __LIB__
 </script>
 <script>
 const data=__DATA__, T=THREE, $=id=>document.getElementById(id);
+const compact=data.tracks.length===3;
 const modes={
- plate:['Five tracks','Ø280 × 25 mm. The centre sits 15 mm below the rim. Each step adds height to the outside of its track.',0.49,0.78,322,248,0,12],
- top:['Radial spacing','The track centres run from 40 to 120 mm. Align the marbles to see the reach across one hand.',0,Math.PI/2-.0001,310,310,0,12],
- section:['Outer wall height','The deepest groove leaves 6 mm of wood. The marbles rise 4 to 2 mm above the outer walls.',0,.085,163,60,69,17],
- test:['Hand test','A 44° slice keeps all five tracks. The sample has the same 25 mm height and groove depths as the full plate.',-.53,.69,154,119,78,12]
+ plate:['__NUMBER__ tracks','Ø__DIAMETER__ × 25 mm. The centre sits __DISH__ mm below the rim. Each step adds height to the outside of its track.',0.49,0.78,compact?235:322,compact?193:248,0,12],
+ top:['Radial spacing','The track centres run from 40 to __OUTER__ mm. Align the marbles to see the reach across one hand.',0,Math.PI/2-.0001,compact?223:310,compact?223:310,0,12],
+ section:['Outer wall height','The deepest groove leaves __FLOOR__ mm of wood. The marbles rise 4 to __ABOVE__ mm above the outer walls.',0,.085,compact?117:163,compact?54:60,compact?49:69,17],
+ test:['Hand test','A 44° slice keeps all the tracks. The sample has the same 25 mm height and groove depths as the full plate.',-.53,.69,compact?111:154,compact?87:119,compact?58:78,12]
 };
 let mode='plate',renderer,object,zoom,yaw,pitch,down;
 const host=$('stage'),scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,2200);
@@ -86,7 +87,7 @@ function position(){
  $('placement').hidden=!free||!$('show').checked;
  $('deg').textContent=$('angle').value+'°';
  balls.forEach((b,i)=>{
-  let t=data.tracks[i],a=free?(+$('angle').value+($('line').checked?0:[204,254,322,13,62][i]))*Math.PI/180:0;
+  let t=data.tracks[i],a=free?(+$('angle').value+($('line').checked?0:(compact?[205,305,55]:[204,254,322,13,62])[i]))*Math.PI/180:0;
   b.position.set(t.radius*Math.cos(a),t.ballZ,t.radius*Math.sin(a));b.visible=$('show').checked
  });draw()
 }

@@ -22,19 +22,29 @@ def compare(name, height):
     print(name,'STEP and STL',mesh.extents.round(3),round(part.Volume(),2),'mm3')
     return part
 
-plate=compare('Marble-Plate',H)
+plate=compare(NAME,H)
 sample=compare('Hand-Test',H)
-assert H == 25 and R == 140
-assert [t['floor'] for t in TRACKS] == [6.,8.,10.5,13.5,17.]
+assert H == 25 and R == (100 if THREE else 140)
+floors=[13.5,15.5,18.] if THREE else [6.,8.,10.5,13.5,17.]
+assert [t['floor'] for t in TRACKS] == floors
+assert RADII == [40,60,80,100,120][:COUNT]
+if THREE:
+    # Each retained groove keeps its cross-section and moves 7.5 mm up.
+    five=json.loads((PROJECT/'shape.json').read_text())
+    for i,small in enumerate(TRACKS):
+        for key,value in small.items():
+            offset=7.5 if key in ['floor','inner','outer','ballZ'] else 0
+            assert np.isclose(value,five['tracks'][i][key]+offset)
+
 # The same profile spans both pieces, from the first lip to the last.
 def grooves(profile):
     return [v for v in profile.vertices() if TEST_MIN < v[0] < TEST_MAX]
 assert grooves(FULL) == grooves(TEST)
 for profile in (FULL,TEST):
-    assert min(z for r,z in profile.sampled()[:-3]) == 6.
-print('Both profiles match. Minimum floor thickness 6 mm.')
+    assert min(z for r,z in profile.sampled()[:-3]) == floors[0]
+print(f'Both profiles match. Minimum floor thickness {floors[0]:g} mm.')
 assert abs(plate.BoundingBox().xlen-2*R)<1.e-5
-parts=sorted(loadstep('Assembly',6).Solids(),key=lambda x:x.Center().x)
+parts=sorted(loadstep('Assembly',COUNT+1).Solids(),key=lambda x:x.Center().x)
 assert abs(parts[0].Volume()-plate.Volume())<.01
 for t,ball in zip(TRACKS,parts[1:]):
     r=t['radius']
@@ -59,8 +69,8 @@ for f in sorted((ROOT/'DXF').glob('*.dxf')):
     elif f.name.startswith('02'):
         assert sorted(c.dxf.radius for c in m)==RADII+[R]
     else:
-        assert len(m.query('CIRCLE[layer=="BALL_REF"]'))==10
+        assert len(m.query('CIRCLE[layer=="BALL_REF"]'))==2*COUNT
     print('DXF audit OK',f.name)
 assert len(list((ROOT/'DXF').glob('*.dxf')))==3
 assert json.loads((ROOT/'shape.json').read_text())==json.loads(json.dumps(parameters()))
-print('Verified R02')
+print('Verified',NAME,REV)

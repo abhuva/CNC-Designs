@@ -3,7 +3,7 @@ import bpy as b, sys, json, math
 from mathutils import Vector
 from math import sin,cos,pi
 from pathlib import Path
-out=Path(__file__).resolve().parents[1]
+from geometry import ROOT as out, PROJECT, THREE
 data=json.loads((out/'shape.json').read_text())
 b.ops.wm.read_factory_settings(use_empty=True)
 sc=b.context.scene
@@ -67,7 +67,7 @@ def marble(i):
     pal=ramp(m,n.outputs[0],[(.25,tuple(x*.32 for x in rgb)),(.48,rgb),(.565,tuple(min(1,x*1.35) for x in rgb)),(.58,(.86,.8,.58)),(.60,rgb),(.76,tuple(x*.48 for x in rgb))])
     link(pal,p.inputs[0])
     return m
-balls=[marble(i) for i in range(5)]
+balls=[marble(i) for i in range(len(data["tracks"]))]
 def obj(name,d):
     o=b.data.objects.new(name,d);sc.collection.objects.link(o);return o
 def aim(o,target):
@@ -83,7 +83,7 @@ cam.data.type='ORTHO';cam.data.clip_end=5000
 b.ops.mesh.primitive_plane_add(size=3500,location=(0,0,-.02))
 floor=b.context.object
 floor.data.materials.append(ground)
-def draw(kind,quick=False):
+def populate(data,kind):
     section=kind=='Section'
     test=kind=='Hand-Test'
     params=data['test'] if test else data['profile']
@@ -109,23 +109,37 @@ def draw(kind,quick=False):
             f.use_smooth=True
     objects=[o]
     for i,t in enumerate(data['tracks']):
-        a=0 if test or section else math.radians([156,106,38,-13,-62][i])
+        a=0 if test or section else math.radians(([155,55,-55] if len(data["tracks"])==3 else [156,106,38,-13,-62])[i])
         x,y=t['radius']*cos(a),t['radius']*sin(a)
         z=t['ballZ']
         b.ops.mesh.primitive_uv_sphere_add(radius=data["ball"],segments=56,ring_count=32,location=(x,y,z))
         ball=b.context.object;objects.append(ball);ball.data.materials.append(balls[i])
         ball.rotation_euler=(i*.52,i*.9,i*1.1)
         for f in ball.data.polygons:f.use_smooth=True
-    target=Vector((78,0,12) if test else (0,0,12))
+    return objects
+
+def draw(kind,quick=False):
+    section=kind=='Section'
+    test=kind=='Hand-Test'
+    objects=populate(data,kind)
+    target=Vector(((58 if THREE else 78),0,12) if test else (0,0,12))
     if section:
         # Keep the right half of the section in frame.
-        target=Vector((69,0,17))
+        target=Vector((data["radius"]/2-1,0,17))
         cam.location=target+Vector((0,-720,60))
-        width=157;size=(1664,496)
+        width=117 if THREE else 157;size=(1404,552) if THREE else (1664,496)
     elif test:
-        cam.location=target+Vector((-330,-570,480));width=163;size=(1320,1000)
+        cam.location=target+Vector((-330,-570,480));width=116 if THREE else 163;size=(1320,1000)
     else:
-        cam.location=target+Vector((-280,-550,525));width=323;size=(1696,1280)
+        cam.location=target+Vector((-280,-550,525));width=234 if THREE else 323;size=(1696,1280)
+    if kind=='Comparison':
+        assert not THREE, 'Run Comparison from the five-track configuration'
+        other=populate(json.loads((PROJECT/'Three-Track'/'shape.json').read_text()),kind)
+        for obj in objects: obj.location.x+=110
+        for obj in other: obj.location.x-=150
+        objects+=other
+        cam.location=target+Vector((0,-640,560))
+        width=542;size=(1820,838)
     aim(cam,target);cam.data.ortho_scale=width
     sc.render.resolution_x=size[0]//(2 if quick else 1);sc.render.resolution_y=size[1]//(2 if quick else 1)
     sc.cycles.samples=3 if quick else 9
@@ -134,3 +148,4 @@ def draw(kind,quick=False):
     for x in objects:b.data.objects.remove(x,do_unlink=True)
 for k in ['Marble-Plate','Section','Hand-Test']:
     if k in sys.argv or 'all' in sys.argv:draw(k,'proof' in sys.argv)
+if 'Comparison' in sys.argv:draw('Comparison','proof' in sys.argv)

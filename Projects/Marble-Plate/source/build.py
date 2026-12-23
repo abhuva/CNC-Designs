@@ -5,7 +5,7 @@ import ezdxf, numpy as np, trimesh
 from ezdxf import bbox
 from mapbox_earcut import triangulate_float64
 DX=ROOT/'DXF'
-DX.mkdir(exist_ok=True)
+DX.mkdir(parents=True,exist_ok=True)
 def solid(path,angle):
     es=[]
     for (r,z),(s,h),b in path.segments():
@@ -77,42 +77,42 @@ def drawings():
         m.add_text(s,dxfattribs={'height':h,'layer':'NOTES'}).set_placement((x,y))
     def line(p,q,layer='CENTRE'):
         m.add_line(p,q,dxfattribs={'layer':layer})
-    note(-140,172,'MARBLE PLATE    /    R02',8)
-    note(-140,158,'1:1    mm     /     REVIEW ONLY      /      Z0 at underside',3.6)
+    note(-R,R+32,f'MARBLE PLATE    /    {COUNT} TRACKS    /    {REV}',8)
+    note(-R,R+18,'1:1    mm     /     REVIEW ONLY      /      Z0 at underside',3.6)
     for rad in [R,R-ROUND]: m.add_circle((0,0),rad,dxfattribs={'layer':'RIM'})
     for t in TRACKS:
         for l in ['left','right','radius']:
             m.add_circle((0,0),t[l],dxfattribs={'layer':'TRACK_AXIS' if l=='radius' else 'LIP_REF'})
         m.add_circle((t['radius'],0),BALL,dxfattribs={'layer':'BALL_REF'})
-    line((-147,0),(147,0));line((0,-147),(0,147))
-    note(165,122,'01    Radial layout',5)
-    for i,txt in enumerate([f'Outside diameter {2*R:g}   /   Height {H:g}','5 tracks   /   20 pitch   /   80 span','Ball diameter 10   /   Bed radius 6',
+    line((-R-7,0),(R+7,0));line((0,-R-7),(0,R+7))
+    note(R+25,122,'01    Radial layout',5)
+    for i,txt in enumerate([f'Outside diameter {2*R:g}   /   Height {H:g}',f'{COUNT} tracks   /   {PITCH:g} pitch   /   {SPAN:g} span','Ball diameter 10   /   Bed radius 6',
                      'Opening 12 at inner lip height',f'Centre land Z{LEVEL:g}   /   Rim Z{H:g}','Top corner R3   /   lip R1.029']):
-        note(165,110-9*i,txt)
-    note(165,35,'02    Track elevations',5)
+        note(R+25,110-9*i,txt)
+    note(R+25,35,'02    Track elevations',5)
     for j,title in enumerate(['Ring','Radius','Floor Z','Inner Z','Outer Z','Wall']):
-        note(165+j*24,23,title)
+        note(R+25+j*24,23,title)
     for i,t in enumerate(TRACKS):
         for j,v in enumerate([i+1,t['radius'],t['floor'],t['inner'],t['outer'],t['depth']]):
-            note(165+j*24,11-10*i,f'{v:g}')
-    note(165,-47,'Wall measured from bed to outer crest.')
-    note(165,-77,'03    Revolution',5)
-    note(165,-89,'Use 01_Revolve_RZ.dxf for the solid.')
-    note(165,-99,'Revolve 360 degrees about X=0 in this view.')
-    note(165,-109,'Keep the flat base at Z=0.')
-    note(-140,-164,'04    Diametral section with 10 mm balls',5)
+            note(R+25+j*24,11-10*i,f'{v:g}')
+    note(R+25,-47,'Wall measured from bed to outer crest.')
+    note(R+25,-77,'03    Revolution',5)
+    note(R+25,-89,'Use 01_Revolve_RZ.dxf for the solid.')
+    note(R+25,-99,'Revolve 360 degrees about X=0 in this view.')
+    note(R+25,-109,'Keep the flat base at Z=0.')
+    note(-R,-R-24,'04    Diametral section with 10 mm balls',5)
     for side in (-1,1):
-        outline(m,FULL,0,-216,side)
+        outline(m,FULL,0,-R-76,side)
     for t in TRACKS:
-        m.add_circle((t['radius'],t['ballZ']-216),BALL,dxfattribs={'layer':'BALL_REF'})
-    note(165,-191,f'Max. face removal {H-LEVEL+INNER:g} from Z{H:g}')
-    note(165,-201,f'Minimum remaining thickness {LEVEL-INNER:g}')
-    note(165,-211,'Ball projection above inner lip 6')
+        m.add_circle((t['radius'],t['ballZ']-R-76),BALL,dxfattribs={'layer':'BALL_REF'})
+    note(R+25,-R-51,f'Max. face removal {H-LEVEL+INNER:g} from Z{H:g}')
+    note(R+25,-R-61,f'Minimum remaining thickness {LEVEL-INNER:g}')
+    note(R+25,-R-71,'Ball projection above inner lip 6')
     write(d,'00_Review.dxf')
 if __name__=='__main__':
-    body=model(FULL,360,'Marble-Plate')
+    body=model(FULL,360,NAME)
     sample=model(TEST,TEST_ANGLE,'Hand-Test')
-    assy=cq.Assembly(name='Marble-Plate-R02')
+    assy=cq.Assembly(name=f'{NAME}-{REV}')
     assy.add(body,name='Plate',color=cq.Color(.85,.62,.35))
     for i,(t,col) in enumerate(zip(TRACKS,parameters()['colours'])):
         rgb=[int(col[a:a+2],16)/255 for a in (1,3,5)]
