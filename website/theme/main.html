@@ -32,13 +32,20 @@
   </div>
 </section>
 <section id="projects">
-  {% for archive in [false, true] %}
-  <div class="line"><h2>{% if archive %}Original drawings{% else %}Projects{% endif %}</h2>{% if archive %}<span class="label">DXF &nbsp; / &nbsp; 3D</span>{% else %}<span class="label">DXF &nbsp; / &nbsp; STEP &nbsp; / &nbsp; 3D</span>{% endif %}</div>
-  <div class="grid{% if archive %} originals{% endif %}">
-  {% for p in page.meta.projects if p.archive == archive %}
+  <div class="line">
+    <h2>Projects</h2>
+    <p class="status-key">Released designs have a working physical build. Drafts are still in development.</p>
+  </div>
+  <div class="grid">
+  {% for p in page.meta.projects | sort(attribute='released', reverse=true) %}
+    {% set status = 'Released' if p.released else 'Draft' %}
     <article class="card">
-      <a class="cardlink" href="{{ p.files }}/Review.html" aria-label="View {{ p.title | e }} in 3D">
-        <div class="cover"><img src="studio/previews/{{ p.slug }}.webp" alt="{{ p.title | e }} model"><span class="viewer-label">3D<span> viewer</span></span></div>
+      <a class="cardlink" href="{{ p.files }}/Review.html" aria-label="View {{ p.title | e }} in 3D · {{ status }}">
+        <div class="cover">
+          <img src="studio/previews/{{ p.slug }}.webp" alt="{{ p.title | e }} model">
+          <span class="viewer-label">3D<span> viewer</span></span>
+          <span class="release-label {{ status | lower }}">{{ status }}</span>
+        </div>
         <h3>{{ p.title | e }} <span aria-hidden="true">↗</span></h3>
       </a>
       <p>{{ p.summary | e }}</p>
@@ -48,7 +55,6 @@
     </article>
   {% endfor %}
   </div>
-  {% endfor %}
   <p class="origin">The original ideas for Juggleboard, Tracks, Newton and Domino Board came from Craig Quat (<a href="https://www.quatprops.net/">Quatprops</a>).</p>
 </section>
 {% elif page and page.meta and page.meta.kind == 'project' %}

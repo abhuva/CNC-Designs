@@ -9,6 +9,10 @@ Push to `main` to rebuild [the catalogue](https://abhuva.github.io/CNC-Designs/)
 3. Render the new home page card as described below. Stage the new files with Git before previewing. The builder reads the Git file list to package each project with its source and credits. Both Marble Plate versions travel in the same archive.
 4. Preview the page and viewer. Commit the changes and push to `main`.
 
+## Release badges
+
+Each card starts as **Draft**. Add `released = true` to the project's [catalogue entry](catalog.toml) once a working physical build exists. Released projects appear first in the same grid. The `archive` flag controls preservation of original drawings and is independent of release status.
+
 ## Perspective previews
 
 The home page uses [WebP renders](assets/previews/) named after each top-level project slug. The dimensioned illustration and the images on individual project pages have separate sources. Pages serves the committed previews, so the website build needs no Blender installation.

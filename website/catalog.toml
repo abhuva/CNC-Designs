@@ -70,6 +70,7 @@ label = "Three-track version"
 
 [[project]]
 slug = "juggleboard"
+released = true
 title = "Juggleboard"
 folder = "Juggleboard"
 image = "Overview.png"
@@ -81,6 +82,7 @@ archive = true
 
 [[project]]
 slug = "tracks"
+released = true
 title = "Tracks"
 folder = "Tracks"
 image = "Overview.png"
@@ -91,6 +93,7 @@ archive = true
 
 [[project]]
 slug = "newton"
+released = true
 title = "Newton"
 folder = "Newton"
 image = "Overview.png"
@@ -102,6 +105,7 @@ status = "Reconstructed assembly"
 
 [[project]]
 slug = "puzzle"
+released = true
 title = "Puzzle"
 folder = "Puzzle"
 image = "Overview.png"

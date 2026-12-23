@@ -82,7 +82,7 @@ def fit_camera(camera, objects, direction, aspect):
 def render(item):
     objects, direction = studio(item)
     scene = bpy.context.scene
-    width, height = (900, 750) if item.get("archive") else (912, 600)
+    width, height = 912, 600
     fit_camera(scene.camera, objects, direction, width / height)
     scene.render.resolution_x = width
     scene.render.resolution_y = height

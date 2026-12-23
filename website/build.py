@@ -72,6 +72,7 @@ def generate():
         item["family"] = folder.split("/")[0]
         item["files"] = "files/" + folder
         item.setdefault("archive", False)
+        item.setdefault("released", False)
         item.setdefault("status", "Original drawings" if item["archive"] else "Workshop test pending")
         if item["archive"]:
             root = PROJECTS / folder
