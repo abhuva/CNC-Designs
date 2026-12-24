@@ -58,6 +58,16 @@ summary = "Alternate two piano keys to send three steel balls through a shared c
 status = "Prototype · launch and catch trials pending"
 
 [[project]]
+slug = "hexa"
+title = "Hexa"
+folder = "Hexa"
+image = "Hexa.png"
+revision = "R01"
+size = "450 mm Trail · 60 mm Patterns"
+summary = "Build a barefoot course with textured wooden tiles, or turn miniature tiles to make repeating geometric patterns."
+status = "Workshop study · fit, grip and stability untested"
+
+[[project]]
 slug = "marble-plate-three"
 title = "Marble Plate · Three tracks"
 folder = "Marble-Plate/Three-Track"

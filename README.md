@@ -15,6 +15,7 @@ Marc Bielert’s CNC projects, drawings and workshop notes. Each folder in [Proj
 | [Tower](Projects/Tower/README.md) | R02 · Open-front ramps | Concept · stability and transfer tests pending | [3D viewer](Projects/Tower/Review.html) · [DXF](Projects/Tower/DXF/) · [STEP](Projects/Tower/Tower.step) |
 | [Flip-Flop](Projects/Flip-Flop/README.md) | R01 · Alternating ball box | Adult bench prototype · child safety unverified | [3D viewer](Projects/Flip-Flop/Review.html) · [DXF](Projects/Flip-Flop/DXF/) · [STEP](Projects/Flip-Flop/Flip-Flop.step) |
 | [Finger Cascade](Projects/Finger-Cascade/README.md) | R01 · Tabletop rhythm trainer | Prototype · launch and catch trials pending | [3D viewer](Projects/Finger-Cascade/Review.html) · [DXF](Projects/Finger-Cascade/DXF/) · [STEP](Projects/Finger-Cascade/Finger-Cascade.step) |
+| [Hexa](Projects/Hexa/README.md) | R01 · Trail and Patterns | Draft · workshop tests pending | [3D viewer](Projects/Hexa/Review.html) · [DXF](Projects/Hexa/DXF/) · [Trail reliefs](Projects/Hexa/Trail/) · [Pattern reliefs](Projects/Hexa/Patterns/) |
 
 [![Five-lane Domino Board with a removable frame](Projects/Domino-Board/Domino.png)](Projects/Domino-Board/README.md)
 

@@ -1,0 +1,8 @@
+cadquery==2.8.0
+ezdxf==1.4.5
+numpy==2.5.5
+shapely==2.2.0
+mapbox-earcut==2.1.0
+trimesh==5.2.6
+scipy==1.18.1
+bpy==5.3.1

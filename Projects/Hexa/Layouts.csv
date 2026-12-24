@@ -1,0 +1,253 @@
+Assembly,Axial q,Axial r,Part,Turn CCW degrees,Centre X mm,Centre Y mm
+Crossing,0,0,Straight,0,0.0,0.0
+Crossing,-1,0,EntryA,0,-389.711,0.0
+Crossing,1,0,EntryB,0,389.711,0.0
+Crossing,-1,1,Rock,0,-194.856,337.5
+Crossing,0,1,Hill,0,194.856,337.5
+Crossing,1,-1,Waves,0,194.856,-337.5
+Crossing,0,-1,Pebbles,0,-194.856,-337.5
+Crossing,0,1,Tab-IO,0,194.856,337.5
+Crossing,0,1,Socket-OO,60,194.856,337.5
+Crossing,0,1,Tab-OI,120,194.856,337.5
+Crossing,-1,1,Socket-IO,60,-194.856,337.5
+Crossing,-1,1,Tab-OO,120,-194.856,337.5
+Crossing,-1,1,Socket-OI,180,-194.856,337.5
+Crossing,1,-1,Tab-OI,0,194.856,-337.5
+Crossing,1,-1,Tab-IO,240,194.856,-337.5
+Crossing,1,-1,Socket-OO,300,194.856,-337.5
+Crossing,-1,0,Tab-IO,120,-389.711,0.0
+Crossing,-1,0,Socket-OO,180,-389.711,0.0
+Crossing,-1,0,Tab-OI,240,-389.711,0.0
+Crossing,1,0,Tab-OO,0,389.711,0.0
+Crossing,1,0,Socket-OI,60,389.711,0.0
+Crossing,1,0,Socket-IO,300,389.711,0.0
+Crossing,0,-1,Socket-IO,180,-194.856,-337.5
+Crossing,0,-1,Tab-OO,240,-194.856,-337.5
+Crossing,0,-1,Socket-OI,300,-194.856,-337.5
+Circuit,0,0,Ridges,0,0.0,0.0
+Circuit,1,0,Turn60A,120,389.711,0.0
+Circuit,0,1,Turn60B,120,194.856,337.5
+Circuit,-1,1,Turn60A,240,-194.856,337.5
+Circuit,-1,0,Turn60B,240,-389.711,0.0
+Circuit,0,-1,Turn60A,0,-194.856,-337.5
+Circuit,1,-1,Turn60B,0,194.856,-337.5
+Circuit,0,1,Tab-IO,0,194.856,337.5
+Circuit,0,1,Socket-OO,60,194.856,337.5
+Circuit,0,1,Tab-OI,120,194.856,337.5
+Circuit,-1,1,Socket-IO,60,-194.856,337.5
+Circuit,-1,1,Tab-OO,120,-194.856,337.5
+Circuit,-1,1,Socket-OI,180,-194.856,337.5
+Circuit,1,-1,Tab-OI,0,194.856,-337.5
+Circuit,1,-1,Tab-IO,240,194.856,-337.5
+Circuit,1,-1,Socket-OO,300,194.856,-337.5
+Circuit,-1,0,Tab-IO,120,-389.711,0.0
+Circuit,-1,0,Socket-OO,180,-389.711,0.0
+Circuit,-1,0,Tab-OI,240,-389.711,0.0
+Circuit,1,0,Tab-OO,0,389.711,0.0
+Circuit,1,0,Socket-OI,60,389.711,0.0
+Circuit,1,0,Socket-IO,300,389.711,0.0
+Circuit,0,-1,Socket-IO,180,-194.856,-337.5
+Circuit,0,-1,Tab-OO,240,-194.856,-337.5
+Circuit,0,-1,Socket-OI,300,-194.856,-337.5
+Climb,-2,0,EntryA,0,-779.423,0.0
+Climb,-1,0,RiseA,0,-389.711,0.0
+Climb,0,0,High,0,0.0,0.0
+Climb,1,0,RiseB,0,389.711,0.0
+Climb,2,0,EntryB,0,779.423,0.0
+Climb,0,0,Socket-IO,60,0.0,0.0
+Climb,0,0,Tab-OI,120,0.0,0.0
+Climb,0,0,Tab-IO,240,0.0,0.0
+Climb,0,0,Socket-OI,300,0.0,0.0
+Climb,2,0,Tab-OO,0,779.423,0.0
+Climb,2,0,Socket-OO,60,779.423,0.0
+Climb,2,0,Tab-OI,120,779.423,0.0
+Climb,2,0,Tab-IO,240,779.423,0.0
+Climb,2,0,Socket-OO,300,779.423,0.0
+Climb,-2,0,Socket-IO,60,-779.423,0.0
+Climb,-2,0,Tab-OO,120,-779.423,0.0
+Climb,-2,0,Socket-OO,180,-779.423,0.0
+Climb,-2,0,Tab-OO,240,-779.423,0.0
+Climb,-2,0,Socket-OI,300,-779.423,0.0
+Climb,-1,0,Socket-IO,60,-389.711,0.0
+Climb,-1,0,Tab-OI,120,-389.711,0.0
+Climb,-1,0,Tab-IO,240,-389.711,0.0
+Climb,-1,0,Socket-OI,300,-389.711,0.0
+Climb,1,0,Socket-IO,60,389.711,0.0
+Climb,1,0,Tab-OI,120,389.711,0.0
+Climb,1,0,Tab-IO,240,389.711,0.0
+Climb,1,0,Socket-OI,300,389.711,0.0
+Fork,0,0,ForkA,0,0.0,0.0
+Fork,1,0,EntryB,0,389.711,0.0
+Fork,-1,1,EntryB,120,-194.856,337.5
+Fork,0,-1,EntryB,240,-194.856,-337.5
+Fork,1,0,Tab-OO,0,389.711,0.0
+Fork,1,0,Socket-OO,60,389.711,0.0
+Fork,1,0,Tab-OI,120,389.711,0.0
+Fork,1,0,Tab-IO,240,389.711,0.0
+Fork,1,0,Socket-OO,300,389.711,0.0
+Fork,-1,1,Tab-IO,0,-194.856,337.5
+Fork,-1,1,Socket-OO,60,-194.856,337.5
+Fork,-1,1,Tab-OO,120,-194.856,337.5
+Fork,-1,1,Socket-OO,180,-194.856,337.5
+Fork,-1,1,Tab-OI,240,-194.856,337.5
+Fork,0,-1,Tab-OI,0,-194.856,-337.5
+Fork,0,-1,Tab-IO,120,-194.856,-337.5
+Fork,0,-1,Socket-OO,180,-194.856,-337.5
+Fork,0,-1,Tab-OO,240,-194.856,-337.5
+Fork,0,-1,Socket-OO,300,-194.856,-337.5
+Fork,0,0,Socket-II,60,0.0,0.0
+Fork,0,0,Socket-II,180,0.0,0.0
+Fork,0,0,Socket-II,300,0.0,0.0
+Fork reversed,0,0,ForkB,0,0.0,0.0
+Fork reversed,0,1,EntryA,240,194.856,337.5
+Fork reversed,-1,0,EntryA,0,-389.711,0.0
+Fork reversed,1,-1,EntryA,120,194.856,-337.5
+Fork reversed,0,1,Tab-OO,0,194.856,337.5
+Fork reversed,0,1,Socket-OO,60,194.856,337.5
+Fork reversed,0,1,Tab-OO,120,194.856,337.5
+Fork reversed,0,1,Socket-OI,180,194.856,337.5
+Fork reversed,0,1,Socket-IO,300,194.856,337.5
+Fork reversed,-1,0,Socket-IO,60,-389.711,0.0
+Fork reversed,-1,0,Tab-OO,120,-389.711,0.0
+Fork reversed,-1,0,Socket-OO,180,-389.711,0.0
+Fork reversed,-1,0,Tab-OO,240,-389.711,0.0
+Fork reversed,-1,0,Socket-OI,300,-389.711,0.0
+Fork reversed,1,-1,Tab-OO,0,194.856,-337.5
+Fork reversed,1,-1,Socket-OI,60,194.856,-337.5
+Fork reversed,1,-1,Socket-IO,180,194.856,-337.5
+Fork reversed,1,-1,Tab-OO,240,194.856,-337.5
+Fork reversed,1,-1,Socket-OO,300,194.856,-337.5
+Fork reversed,0,0,Tab-II,0,0.0,0.0
+Fork reversed,0,0,Tab-II,120,0.0,0.0
+Fork reversed,0,0,Tab-II,240,0.0,0.0
+Hairpin,0,0,Turn120A,0,0.0,0.0
+Hairpin,1,0,EntryB,0,389.711,0.0
+Hairpin,0,1,EntryA,240,194.856,337.5
+Hairpin,1,0,Tab-OO,0,389.711,0.0
+Hairpin,1,0,Socket-OI,60,389.711,0.0
+Hairpin,1,0,Tab-IO,240,389.711,0.0
+Hairpin,1,0,Socket-OO,300,389.711,0.0
+Hairpin,0,1,Tab-IO,0,194.856,337.5
+Hairpin,0,1,Socket-OO,60,194.856,337.5
+Hairpin,0,1,Tab-OO,120,194.856,337.5
+Hairpin,0,1,Socket-OI,180,194.856,337.5
+Hairpin,0,0,Tab-IO,120,0.0,0.0
+Hairpin,0,0,Socket-OO,180,0.0,0.0
+Hairpin,0,0,Tab-OO,240,0.0,0.0
+Hairpin,0,0,Socket-OI,300,0.0,0.0
+Hairpin reversed,0,0,Turn120B,0,0.0,0.0
+Hairpin reversed,0,1,EntryA,240,194.856,337.5
+Hairpin reversed,-1,1,EntryB,120,-194.856,337.5
+Hairpin reversed,0,1,Tab-OO,0,194.856,337.5
+Hairpin reversed,0,1,Socket-OO,60,194.856,337.5
+Hairpin reversed,0,1,Tab-OI,120,194.856,337.5
+Hairpin reversed,0,1,Socket-IO,300,194.856,337.5
+Hairpin reversed,-1,1,Socket-IO,60,-194.856,337.5
+Hairpin reversed,-1,1,Tab-OO,120,-194.856,337.5
+Hairpin reversed,-1,1,Socket-OO,180,-194.856,337.5
+Hairpin reversed,-1,1,Tab-OI,240,-194.856,337.5
+Hairpin reversed,0,0,Tab-OI,0,0.0,0.0
+Hairpin reversed,0,0,Socket-IO,180,0.0,0.0
+Hairpin reversed,0,0,Tab-OO,240,0.0,0.0
+Hairpin reversed,0,0,Socket-OO,300,0.0,0.0
+Textures,0,0,Plain,0,0.0,0.0
+Textures,1,0,Pebbles,0,389.711,0.0
+Textures,0,1,Rock,0,194.856,337.5
+Textures,-1,1,Ridges,0,-194.856,337.5
+Textures,-1,0,Hill,0,-389.711,0.0
+Textures,0,-1,Waves,0,-194.856,-337.5
+Textures,1,-1,Pebbles,0,194.856,-337.5
+Textures,0,1,Tab-IO,0,194.856,337.5
+Textures,0,1,Socket-OO,60,194.856,337.5
+Textures,0,1,Tab-OI,120,194.856,337.5
+Textures,-1,1,Socket-IO,60,-194.856,337.5
+Textures,-1,1,Tab-OO,120,-194.856,337.5
+Textures,-1,1,Socket-OI,180,-194.856,337.5
+Textures,1,-1,Tab-OI,0,194.856,-337.5
+Textures,1,-1,Tab-IO,240,194.856,-337.5
+Textures,1,-1,Socket-OO,300,194.856,-337.5
+Textures,-1,0,Tab-IO,120,-389.711,0.0
+Textures,-1,0,Socket-OO,180,-389.711,0.0
+Textures,-1,0,Tab-OI,240,-389.711,0.0
+Textures,1,0,Tab-OO,0,389.711,0.0
+Textures,1,0,Socket-OI,60,389.711,0.0
+Textures,1,0,Socket-IO,300,389.711,0.0
+Textures,0,-1,Socket-IO,180,-194.856,-337.5
+Textures,0,-1,Tab-OO,240,-194.856,-337.5
+Textures,0,-1,Socket-OI,300,-194.856,-337.5
+Rosettes,-2,0,Loop,0,-103.923,0.0
+Rosettes,-2,1,Loop,0,-77.942,45.0
+Rosettes,-2,2,Loop,0,-51.962,90.0
+Rosettes,-1,-1,Loop,0,-77.942,-45.0
+Rosettes,-1,0,Loop,0,-51.962,0.0
+Rosettes,-1,1,Loop,0,-25.981,45.0
+Rosettes,-1,2,Loop,0,0.0,90.0
+Rosettes,0,-2,Loop,0,-51.962,-90.0
+Rosettes,0,-1,Loop,0,-25.981,-45.0
+Rosettes,0,0,Loop,0,0.0,0.0
+Rosettes,0,1,Loop,0,25.981,45.0
+Rosettes,0,2,Loop,0,51.962,90.0
+Rosettes,1,-2,Loop,0,-0.0,-90.0
+Rosettes,1,-1,Loop,0,25.981,-45.0
+Rosettes,1,0,Loop,0,51.962,0.0
+Rosettes,1,1,Loop,0,77.942,45.0
+Rosettes,2,-2,Loop,0,51.962,-90.0
+Rosettes,2,-1,Loop,0,77.942,-45.0
+Rosettes,2,0,Loop,0,103.923,0.0
+Weave,-2,0,Ribbon,120,-103.923,0.0
+Weave,-2,1,Ribbon,0,-77.942,45.0
+Weave,-2,2,Ribbon,240,-51.962,90.0
+Weave,-1,-1,Ribbon,0,-77.942,-45.0
+Weave,-1,0,Ribbon,240,-51.962,0.0
+Weave,-1,1,Ribbon,120,-25.981,45.0
+Weave,-1,2,Ribbon,0,0.0,90.0
+Weave,0,-2,Ribbon,240,-51.962,-90.0
+Weave,0,-1,Ribbon,120,-25.981,-45.0
+Weave,0,0,Ribbon,0,0.0,0.0
+Weave,0,1,Ribbon,240,25.981,45.0
+Weave,0,2,Ribbon,120,51.962,90.0
+Weave,1,-2,Ribbon,0,-0.0,-90.0
+Weave,1,-1,Ribbon,240,25.981,-45.0
+Weave,1,0,Ribbon,120,51.962,0.0
+Weave,1,1,Ribbon,0,77.942,45.0
+Weave,2,-2,Ribbon,120,51.962,-90.0
+Weave,2,-1,Ribbon,0,77.942,-45.0
+Weave,2,0,Ribbon,240,103.923,0.0
+Mosaic,-2,0,Star,120,-103.923,0.0
+Mosaic,-2,1,Bloom,240,-77.942,45.0
+Mosaic,-2,2,Prism,0,-51.962,90.0
+Mosaic,-1,-1,Bloom,120,-77.942,-45.0
+Mosaic,-1,0,Prism,240,-51.962,0.0
+Mosaic,-1,1,Ribbon,0,-25.981,45.0
+Mosaic,-1,2,Loop,120,0.0,90.0
+Mosaic,0,-2,Prism,120,-51.962,-90.0
+Mosaic,0,-1,Ribbon,240,-25.981,-45.0
+Mosaic,0,0,Loop,0,0.0,0.0
+Mosaic,0,1,Star,120,25.981,45.0
+Mosaic,0,2,Bloom,240,51.962,90.0
+Mosaic,1,-2,Loop,240,-0.0,-90.0
+Mosaic,1,-1,Star,0,25.981,-45.0
+Mosaic,1,0,Bloom,120,51.962,0.0
+Mosaic,1,1,Prism,240,77.942,45.0
+Mosaic,2,-2,Bloom,0,51.962,-90.0
+Mosaic,2,-1,Prism,120,77.942,-45.0
+Mosaic,2,0,Ribbon,240,103.923,0.0
+Facets,-2,0,Prism,0,-103.923,0.0
+Facets,-2,1,Prism,0,-77.942,45.0
+Facets,-2,2,Prism,0,-51.962,90.0
+Facets,-1,-1,Prism,0,-77.942,-45.0
+Facets,-1,0,Prism,0,-51.962,0.0
+Facets,-1,1,Prism,0,-25.981,45.0
+Facets,-1,2,Prism,0,0.0,90.0
+Facets,0,-2,Prism,0,-51.962,-90.0
+Facets,0,-1,Prism,0,-25.981,-45.0
+Facets,0,0,Prism,0,0.0,0.0
+Facets,0,1,Prism,0,25.981,45.0
+Facets,0,2,Prism,0,51.962,90.0
+Facets,1,-2,Prism,0,-0.0,-90.0
+Facets,1,-1,Prism,0,25.981,-45.0
+Facets,1,0,Prism,0,51.962,0.0
+Facets,1,1,Prism,0,77.942,45.0
+Facets,2,-2,Prism,0,51.962,-90.0
+Facets,2,-1,Prism,0,77.942,-45.0
+Facets,2,0,Prism,0,103.923,0.0

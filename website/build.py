@@ -62,6 +62,8 @@ def project_notes(folder):
             target = f"{REPO}/{kind}/main/Projects/{name}"
         else:
             target = "../files/" + name
+            if url.fragment:
+                target += "#" + url.fragment
         return "](" + target + ")"
     return re.sub(r"\]\(([^)]+)\)", link, text).strip()
 
