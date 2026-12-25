@@ -133,15 +133,18 @@ def bundle():
                 ):
                     out = DOCS / "files" / relative
                     out.parent.mkdir(parents=True, exist_ok=True)
-                    if path.name == "Review.html":
+                    if path.name in ("Review.html", "Notes.html"):
                         # Downloads retain the public URL. Hosted viewers also work on local previews.
                         home = Path(os.path.relpath(DOCS, out.parent)).as_posix() + "/"
                         link = b'class="viewer-home" href="https://abhuva.github.io/CNC-Designs/"'
                         viewer = path.read_bytes()
-                        if snippet not in viewer.replace(b"\r\n", b"\n"):
+                        if path.name == "Review.html" and snippet not in viewer.replace(b"\r\n", b"\n"):
                             raise ValueError(f"Rebuild {relative} with the current display controls")
                         if viewer.count(link) != 1:
                             raise ValueError(f"{relative} needs a single link to the home page")
+                        if path.name == "Notes.html":
+                            route = routes[relative.parent.as_posix()]
+                            viewer = viewer.replace(b'href="README.md"', f'href="{home}{route}/"'.encode())
                         out.write_bytes(viewer.replace(link, f'class="viewer-home" href="{home}"'.encode()))
                     else:
                         shutil.copyfile(path, out)
@@ -184,7 +187,8 @@ class Links(HTMLParser):
 
 def verify():
     pages = {}
-    for page in [SITE / "index.html", *SITE.glob("*/index.html")]:
+    notes = list((SITE / "files").rglob("Notes.html"))
+    for page in [SITE / "index.html", *SITE.glob("*/index.html"), *notes, *(p.with_name("Review.html") for p in notes)]:
         parser = Links()
         parser.feed(read(page))
         pages[page.resolve()] = parser

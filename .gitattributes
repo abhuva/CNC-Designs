@@ -6,3 +6,11 @@ Projects/Puzzle/DXF/** -text
 Projects/Domino-Board/Originals/DXF/** -text
 "Projects/Juggleboard/Read Me.txt" -text
 "Projects/Tracks/Read Me.txt" -text
+
+# Contour exports are generated from the reviewable scripts and templates in source/.
+Projects/Contour/*.step -diff linguist-generated=true
+Projects/Contour/DXF/**/*.dxf -diff linguist-generated=true
+Projects/Contour/source/*.json -diff linguist-generated=true
+Projects/Contour/source/package/three.min.js -diff linguist-vendored=true
+Projects/Contour/Review.html -diff linguist-generated=true
+Projects/Contour/Notes.html linguist-generated=true

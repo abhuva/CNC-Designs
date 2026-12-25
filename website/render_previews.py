@@ -26,6 +26,8 @@ def studio(item):
         renderer = runpy.run_path(str(source / "render.py"))
     finally:
         sys.path.pop(0)
+    if item["slug"] == "contour":
+        return renderer["pair"](), (.61, -2, 1.08)
     if item["slug"] == "marble-plate":
         return renderer["populate"](renderer["data"], "Marble-Plate"), (-.44, -1, .84)
 

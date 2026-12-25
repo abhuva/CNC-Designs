@@ -2,7 +2,7 @@
 
 ## Interactive display
 
-All nine viewers embed [display.html](display.html). Projection and lighting switch independently without resetting the model, camera angle or assembly controls. The defaults are Perspective and Studio. Preferences are saved in browser storage when available. Choose Flat to turn off shadow rendering.
+Project viewers embed [display.html](display.html). Projection and lighting switch independently without resetting the model, camera angle or assembly controls. The defaults are Perspective and Studio. Preferences are saved in browser storage when available. Choose Flat to turn off shadow rendering.
 
 The viewer template supplies the original orthographic camera for framing, the model centre and a reference width in millimetres. The shared controls use these to set the perspective view and shadow bounds. Picking must use `display.camera`, which is the camera currently rendering the model.
 

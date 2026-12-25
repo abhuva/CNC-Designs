@@ -1,0 +1,23 @@
+<div id="workspace">
+<div id="view"><canvas id="canvas" aria-label="Drag a grip or pad, or use the hand travel sliders in the controls."></canvas>
+<nav aria-label="Enclosure"><button id="closed">Closed</button><button id="open">Inside</button><button id="explode">Exploded</button></nav>
+<div id="tip">Drag a grip · Orbit the background · Scroll to zoom</div><div id="stamp">R04 · Draft · Unbuilt</div></div>
+<aside aria-label="Model controls">
+__DISPLAY__
+<div class="toolbar">
+<label><span class="tiny">Modules</span><select id="setup" aria-label="Module layout">
+<option value="sizes">Compare sizes</option><option value="compact">Compact only</option><option value="large">Large only</option><option value="smallPair">Two compact</option><option value="largePair">Two large</option></select></label>
+<label><span class="tiny">Direction</span><select id="orientation" aria-label="Direction of play"><option value="across">Side to side</option><option value="reach">Forward &amp; back</option><option value="mixed">Mixed directions</option></select></label>
+<button id="opposite">Opposite slopes</button><button id="ratio">3 : 2 waves</button></div>
+<div id="lanes"></div>
+<p id="explain">To see both hands move sideways along different paths, choose Two compact → Side to side → 3 : 2 waves.</p>
+<a href="Notes.html#files">Drawings &amp; STEP →</a>
+</aside>
+</div>
+<script>/* __LICENSE__ */
+__THREE__
+</script>
+<script>
+const data=__DATA__;
+__SCRIPT__
+</script>

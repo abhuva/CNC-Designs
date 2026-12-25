@@ -68,6 +68,16 @@ summary = "Build a barefoot course with textured wooden tiles, or turn miniature
 status = "Workshop study · fit, grip and stability untested"
 
 [[project]]
+slug = "contour"
+title = "Contour"
+folder = "Contour"
+image = "Contour-R04.png"
+revision = "R04"
+size = "188 or 488 mm travel"
+summary = "Slide your hand sideways and feel it rise and fall. Give each hand a different path to follow."
+status = "Unbuilt · movement and stability tests pending"
+
+[[project]]
 slug = "marble-plate-three"
 title = "Marble Plate · Three tracks"
 folder = "Marble-Plate/Three-Track"
