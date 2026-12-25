@@ -1,6 +1,6 @@
 # Publishing CNC Designs
 
-Merging a pull request into `main` rebuilds [the catalogue](https://abhuva.github.io/CNC-Designs/) and deploys it with [GitHub Actions](https://github.com/abhuva/CNC-Designs/actions/workflows/pages.yml). The workflow can also be started manually. Pages uses the GitHub Actions source.
+Pull requests targeting `main` run the full site build and link checks without uploading or deploying a Pages artifact. Merging a pull request into `main` rebuilds [the catalogue](https://abhuva.github.io/CNC-Designs/) and deploys it with [GitHub Actions](https://github.com/abhuva/CNC-Designs/actions/workflows/pages.yml). The workflow can also be started manually. Pages uses the GitHub Actions source.
 
 ## Add a design
 

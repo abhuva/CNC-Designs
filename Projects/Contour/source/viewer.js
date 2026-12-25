@@ -408,7 +408,7 @@ function aim() {
   const bounds = new T.Box3().setFromPoints(points);
   bounds.getCenter(target);
   extent = bounds.getSize(new T.Vector3()).length();
-  // Fit the complete stroke with either projection, including the near edge.
+  // Fit the complete stroke in perspective, including the near edge.
   const distance = 1.52 * extent;
   for (let p of points) {
     let vec = p.sub(target);

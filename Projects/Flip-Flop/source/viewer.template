@@ -162,7 +162,7 @@ $('reset').onclick=frame;
 function turn(dx,dy,scale=1){
  yaw+=dx;pitch=Math.max(-1.55,Math.min(1.55,pitch+dy));zoom=Math.min(8,Math.max(.5,zoom*scale));draw()
 }
-host.onpointerdown=e=>{host.setPointerCapture(e.pointerId);down={x:e.clientX,y:e.clientY,pan:e.shiftKey}};
+host.onpointerdown=e=>{if(!display)return;host.setPointerCapture(e.pointerId);down={x:e.clientX,y:e.clientY,pan:e.shiftKey}};
 host.onpointermove=e=>{
  if(!down)return;
  const dx=down.x-e.clientX,dy=e.clientY-down.y;

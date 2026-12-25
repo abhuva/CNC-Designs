@@ -114,6 +114,8 @@ function createLighting(T, renderer, scene, redraw) {
   // Controls overlay a draggable stage. Keep pointer capture and keyboard input local.
   for (const event of ['pointerdown','pointermove','pointerup','wheel','keydown'])
     panel.addEventListener(event, e => e.stopPropagation());
+  // Three.js restores its resources first. These viewers draw only on demand.
+  renderer.domElement.addEventListener('webglcontextrestored', () => redraw());
   const storageKey = 'cnc-designs.lighting';
   const fill = new T.AmbientLight(0xe9f3ff);
   const key = new T.SpotLight(0xfff7eb, 3.05, 0, Math.PI/6, .18, 0);

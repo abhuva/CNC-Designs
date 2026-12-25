@@ -145,6 +145,8 @@ function createLighting(T, renderer, scene, redraw) {
   // Controls overlay a draggable stage. Keep pointer capture and keyboard input local.
   for (const event of ['pointerdown','pointermove','pointerup','wheel','keydown'])
     panel.addEventListener(event, e => e.stopPropagation());
+  // Three.js restores its resources first. These viewers draw only on demand.
+  renderer.domElement.addEventListener('webglcontextrestored', () => redraw());
   const storageKey = 'cnc-designs.lighting';
   const fill = new T.AmbientLight(0xe9f3ff);
   const key = new T.SpotLight(0xfff7eb, 3.05, 0, Math.PI/6, .18, 0);
@@ -696,7 +698,7 @@ function aim() {
   const bounds = new T.Box3().setFromPoints(points);
   bounds.getCenter(target);
   extent = bounds.getSize(new T.Vector3()).length();
-  // Fit the complete stroke with either projection, including the near edge.
+  // Fit the complete stroke in perspective, including the near edge.
   const distance = 1.52 * extent;
   for (let p of points) {
     let vec = p.sub(target);

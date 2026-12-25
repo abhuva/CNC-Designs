@@ -6,6 +6,8 @@ Each catalogue entry has two offline pages. [The shared builder](viewer_pages.py
 
 Use one Three.js perspective camera. The [lighting controls](lighting.html) sit inside the top-right of the stage. Studio enables shadows and Flat turns them off. The viewer remembers this choice when local storage is available. The [display helper](display.html) frames the model from its target, reference extent and visible width. Use the same camera for picking and `display.panScale()` for pointer movement. Juggleboard fits its bounding box directly and uses only the lighting helper.
 
+Run `python Tools/Rendering/test_viewers.py` with Playwright and Edge to check Shift-drag on static previews and automatic redraw after WebGL recovers.
+
 ## Rebuild
 
 Run the following from the repository root with the project dependencies installed. The scripts use existing geometry. The Domino Board builder can also read its embedded assembly from the committed viewer.
