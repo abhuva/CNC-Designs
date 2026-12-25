@@ -31,6 +31,7 @@ header [aria-current=page],button[aria-pressed=true]{background:var(--accent);co
  header nav a{flex:1;min-height:36px;font-size:13px}
 }
 
+[hidden]{display:none!important}
 main{max-width:1280px;padding:clamp(22px,4vw,60px) 5vw;margin:auto}
 section{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:clamp(18px,4vw,56px)}
 section+section{padding-top:32px;margin-top:32px;border-top:1px solid var(--edge)}
@@ -42,20 +43,32 @@ figcaption{font-size:13px;color:var(--muted);margin:10px 0}
 .drawings span{color:var(--muted);font-weight:500;white-space:nowrap}
 @media(max-width:850px){section{grid-template-columns:1fr}h2{font-size:28px}}
 
+.drawings{min-width:0}.drawings a{overflow-wrap:anywhere}
+.drawings summary{cursor:pointer;font-weight:600;padding:10px 0}
+.drawings details a{font-size:14px;font-weight:500;padding:9px 0}
+.drawings p{color:var(--muted);font-size:14px}
+.filegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;margin:18px 0}
+.filegrid article{border:1px solid var(--edge);background:#fffef8;padding:18px;border-radius:14px;min-width:0;overflow-wrap:anywhere}
+.filegrid summary{cursor:pointer;margin-top:12px}
+#files{display:block}
+#study{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#study p{margin:12px 0}
+.tiny{font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+footer{display:flex;justify-content:space-between;font-size:13px;gap:16px;margin-top:28px}
+@media(max-width:850px){#study{grid-template-columns:1fr}#study figure:nth-child(3){order:1}#study article:last-child{order:2}}
 </style></head>
-<body>
+<body id="page">
 <header>
 <div class="identity">
 <a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/" aria-label="CNC Designs home"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Home</span></a>
 <small>Originals</small>
 <div><h1>Juggleboard</h1><div class="origin">Original idea by Craig Quat (<a href="https://www.quatprops.net/">Quatprops</a>)</div></div>
 </div>
-<nav aria-label="Juggleboard pages">
+<nav class="pages" aria-label="Juggleboard pages">
 <a href="Review.html">Render</a>
 <a href="Notes.html" aria-current="page">Design notes</a>
 </nav>
 </header>
-
 <main>
 <section>
 <div>
@@ -87,5 +100,4 @@ figcaption{font-size:13px;color:var(--muted);margin:10px 0}
 </div>
 </section>
 </main>
-
 </body></html>

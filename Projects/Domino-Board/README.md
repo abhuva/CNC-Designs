@@ -1,10 +1,10 @@
-﻿# Domino board · R04 · Removable frame
+# Domino board · R04 · Removable frame
 
 **Original idea** by Craig Quat ([Quatprops](https://www.quatprops.net/)). **CNC design** by Marc Bielert.
 
 23 December 2026 · Prototype geometry in mm. The R03 plain disc pivots and 960 × 600 footprint are unchanged. The trial base is now 960 × 144 to clear the border. R03 is available at Git commit `05d32fd`.
 
-[Interactive assembly](Review.html) · [Through-tenon](Joint.png) · [Underside](Underside.png) · [Joint dimensions](Joints.png) · [Five lanes](Domino.png) · [Single lane](Single_lane.png)
+[Interactive assembly](Review.html) · [Design notes](Notes.html) · [Through-tenon](Joint.png) · [Underside](Underside.png) · [Joint dimensions](Joints.png) · [Five lanes](Domino.png) · [Single lane](Single_lane.png)
 
 Open Review.html offline. Select **Tenon** to remove the ring and inspect the notches, **Underside** to toggle the support border, or **Disassembly** to move through the release sequence. The exploded view illustrates the order. The rings must stretch to clear the lips in real life.
 
@@ -101,7 +101,7 @@ A second card can approach that projecting disc when the row lies nearly flat. I
 
 [Full assembly](Domino.step), [one lane](Single_lane.step) and [one disc](Disc.step) reopened as 233, 53 and 1 valid solids. Closed DXF sheet contours were compared with the solid areas. Checks included a centred 201-position sweep of the row in section, a sample of joint intersections and measurements of a neighbouring card and disc at opposing axial limits in both end poses. The viewer drives the angles geometrically. Actual propagation, load, deflection, glue fit and wear need physical checks.
 
-The source folder contains Python 3.13 scripts. Install requirements.txt in an isolated environment. Run build.py, sections.py, joints.py, pair.py, verify.py, render.py all and viewer.py from the source folder. The scripts rebuild into their own directory. The verification script accepts step, fit, support and cards as separate checks. Keep revision-specific dimensions in Hinge.html, drawing labels and layouts in sync when changing parameters. The 3D viewer embeds Three.js r160 with its MIT license.
+The source folder contains Python 3.13 scripts. Install requirements.txt in an isolated environment. Run build.py, sections.py, joints.py, pair.py, verify.py, render.py all and viewer.py from the source folder. The CAD scripts rebuild in the source directory. The viewer builder writes Review.html and Notes.html to the project root. The verification script accepts step, fit, support and cards as separate checks. Keep revision-specific dimensions in Hinge.html, drawing labels and layouts in sync when changing parameters. The 3D viewer embeds Three.js r160 with its MIT license.
 
 ## Earlier drawings
 

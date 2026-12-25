@@ -1,34 +1,25 @@
-<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Domino board • R04</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font:15px "Segoe UI",Arial,sans-serif;color:#142f39;background:#f7f8f6;display:flex;flex-direction:column;height:100dvh}header,footer{padding:18px 4vw}header,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-header{justify-content:space-between;border-bottom:1px solid #d5dfdf}h1{font-size:23px;margin:0;letter-spacing:-.7px}small{display:block;color:#42636b;font-size:13px;margin-top:4px}button{background:white;border:1px solid #b5c5c6;color:inherit;border-radius:8px;font:inherit;cursor:pointer;padding:9px 16px}button.on,#go{background:#09605f;border-color:#09605f;color:white}button:hover{border-color:#09605f}button:disabled,input:disabled{opacity:.42;cursor:default}
-main{flex:1;position:relative;min-height:180px;background:radial-gradient(#fff,#e3ebe9);overflow:hidden}canvas{touch-action:none;width:100%;height:100%;display:block;cursor:grab}aside{pointer-events:none;position:absolute;bottom:15px;left:4vw;font-size:13px;color:#39585b}
-footer{border-top:1px solid #d5dfdf}.row{margin-bottom:10px}input{flex:1;min-width:100px;accent-color:#09605f}#go{width:95px}#note{line-height:1.55}label{display:flex;align-items:center;gap:4px}#read{min-width:54px;font-variant-numeric:tabular-nums} @media(max-width:680px){header,footer{padding:12px}button{padding:7px 10px}aside{bottom:4px}body{font-size:14px}nav{gap:4px}}
-.viewer-home{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 13px;border:1px solid #aac5ba;border-radius:24px;color:#075e54;background:#ffffffc9;text-decoration:none;font:600 14px/1.3 system-ui,sans-serif;vertical-align:middle}
-.viewer-home:hover{background:#dae6df}
-.viewer-home:focus-visible{outline:3px solid #e97845;outline-offset:3px}
-.origin{font-size:13px;color:#42635e}.origin a{color:#075e54}
-.heading{display:flex;align-items:center;gap:14px}.heading .origin{margin-top:4px}@media(max-width:520px){.heading{align-items:flex-start;gap:10px}.viewer-home{padding:6px 10px}}
+#go{min-width:80px}#pos{flex:1 1 100%;width:100%}#read{font-variant-numeric:tabular-nums}#note{margin:16px 0;font-size:14px}#status{color:var(--muted);font-size:14px}#cut{margin-top:10px}
 </style>
-<header><div class="heading"><a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/" aria-label="CNC Designs home"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Home</a><div><h1>Domino board</h1><small>R04 &nbsp; / &nbsp; Geometry review &nbsp; · &nbsp; Dimensions in mm</small><div class="origin">Original idea by Craig Quat (<a href="https://www.quatprops.net/">Quatprops</a>)</div></div></div>
-<nav><button id="board" class="on">Five lanes</button><button id="trial">One lane</button><button id="joint">Tenon</button><button id="bottom">Underside</button><button id="apart">Disassembly</button><button id="detail">Pivot</button><a href="Hinge.html" style="color:#09605f;padding:6px">Check the fit</a><button id="reset">Reset view</button></nav></header>
-__DISPLAY__
-
-<main><canvas id="view"></canvas><aside>Drag to orbit &nbsp; · &nbsp; Scroll to zoom</aside></main>
-<footer><div class="row"><button id="go">Play</button><input id="pos" type="range" min="0" max="1000" value="500" aria-label="Wave position"><span id="read"></span><button id="cut">Hide near rail</button></div><div id="note"></div><small id="status">The slider follows contact geometry. Speed is illustrative. Friction and push force remain untested.</small></footer>
+<article><div id="stage">__DISPLAY__<canvas id="view" aria-label="Domino board"></canvas></div>
+<footer><span>Drag to orbit · Scroll to zoom</span><button id="reset">Reset view</button></footer></article>
+<aside><nav><button id="board" class="on">Five lanes</button><button id="trial">One lane</button><button id="joint">Tenon</button><button id="bottom">Underside</button><button id="apart">Disassembly</button><button id="detail">Pivot</button></nav>
+<small>Removable frame · mm</small><h2>Domino wave</h2>
+<div class="row"><button id="go">Play</button><span id="read"></span></div>
+<input id="pos" type="range" min="0" max="1000" value="500" aria-label="Wave position">
+<button id="cut">Hide near rail</button>
+<div id="note"></div><p id="status">The slider follows contact geometry. Speed is illustrative. Friction and push force remain untested.</p><a href="Hinge.html">Check the hinge fit →</a>
+</aside>
 <script>/* __LICENSE__ */
 __THREE__
 </script>
 <script>
 const data=__DATA__, $=x=>document.getElementById(x),T=THREE;
-const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,10000);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera();
 cam.up.set(0,0,1);
 const canvas=$('view'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-scene.add(new T.HemisphereLight(0xfffaf0,0xe2edff,1.8));
-for(const [x,y,z,p] of [[-1,-1,2,2.1],[1,.5,1,1.2]]){let lamp=new T.DirectionalLight(0xfff9ed,p);lamp.position.set(x,y,z);scene.add(lamp)}
+
 const display=createDisplay(T,renderer,scene,cam,redraw);
 const mats={Rubber:0x263336,Hub:0xac652b,Birch:0xe6bf8c,Edge:0xb98451,Teal:0x159c98,Amber:0xf7a427,Lake:0x336dac};
 for(let k in mats)mats[k]=new T.MeshStandardMaterial({color:mats[k],roughness:.65,side:T.DoubleSide,shadowSide:T.BackSide});
@@ -49,8 +40,7 @@ function redraw(){
  const w=canvas.clientWidth,h=canvas.clientHeight,span=Math.max(width,width*(mode==='joint'?1.15:mode==='detail'?1.14:mode==='trial'?.48:mode==='apart'?.59:.76)*w/h)/scale;
  if(!w||!h)return;
  if(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);
- cam.left=-span/2;cam.right=span/2;cam.top=span*h/w/2;cam.bottom=-cam.top;cam.updateProjectionMatrix();
- cam.position.set(Math.sin(yaw)*Math.cos(pitch),-Math.cos(yaw)*Math.cos(pitch),Math.sin(pitch)).multiplyScalar(2600).add(focus);cam.lookAt(focus);display.render(focus,width)
+ cam.position.set(Math.sin(yaw)*Math.cos(pitch),-Math.cos(yaw)*Math.cos(pitch),Math.sin(pitch)).multiplyScalar(2600).add(focus);cam.lookAt(focus);display.render(focus,width,span)
 }
 function reset(){
  [yaw,pitch,scale]=mode==='detail'?[-1,.32,1]:mode==='trial'?[-.38,.37,1]:[-.64,.63,1];
@@ -128,4 +118,4 @@ canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.p
 canvas.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.009;pitch=Math.max(-1.54,Math.min(1.54,pitch+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];redraw()};
 canvas.onlostpointercapture=()=>drag=null;canvas.onwheel=e=>{e.preventDefault();scale=Math.min(6,Math.max(.5,scale*Math.exp(-e.deltaY*.001)));redraw()};
 window.onresize=redraw;load('board')
-</script></html>
+</script>

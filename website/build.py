@@ -92,7 +92,7 @@ def generate():
             {"title": other.get("label", other["title"]), "slug": other["slug"]}
             for other in catalog if other.get("parent") == item["slug"]
         ]
-        for asset in (item["image"], "Review.html", "README.md"):
+        for asset in (item["image"], "Review.html", "Notes.html", "README.md"):
             if PROJECTS / folder / asset not in tracked:
                 raise ValueError(f"{folder}/{asset} is missing from Git")
     write_page("", "CNC Designs", "", kind="home", projects=[i for i in catalog if not i.get("parent")])
@@ -121,7 +121,7 @@ def bundle():
     display = read(controls).encode()
     lighting = read(controls.with_name("lighting.html")).encode()
     for family in sorted({i["family"] for i in catalog}):
-        snippet = lighting if family == "Juggleboard" else display
+        required = (lighting,) if family == "Juggleboard" else (lighting, display)
         target = DOCS / "files" / family
         target.mkdir(parents=True, exist_ok=True)
         with ZipFile(target / (family + ".zip"), "w", ZIP_DEFLATED) as bundle:
@@ -140,7 +140,9 @@ def bundle():
                         home = Path(os.path.relpath(DOCS, out.parent)).as_posix() + "/"
                         link = b'class="viewer-home" href="https://abhuva.github.io/CNC-Designs/"'
                         viewer = path.read_bytes()
-                        if path.name == "Review.html" and snippet not in viewer.replace(b"\r\n", b"\n"):
+                        if path.name == "Review.html" and any(
+                            snippet not in viewer.replace(b"\r\n", b"\n") for snippet in required
+                        ):
                             raise ValueError(f"Rebuild {relative} with the current display controls")
                         if viewer.count(link) != 1:
                             raise ValueError(f"{relative} needs a single link to the home page")
@@ -151,7 +153,8 @@ def bundle():
                     else:
                         shutil.copyfile(path, out)
             if PROJECTS / family / "source/viewer.py" in tracked:
-                bundle.write(controls, family + "/source/display.html")
+                for name in ("viewer_pages.py", "shell.html", "render.css", "notes.css", "lighting.html", "display.html"):
+                    bundle.write(controls.with_name(name), family + "/source/" + name)
             for name in ("LICENSE", "CREDITS.md"):
                 bundle.write(ROOT / name, family + "/" + name)
     shutil.copytree(WEB / "assets", DOCS / "studio", dirs_exist_ok=True)
@@ -177,9 +180,15 @@ class Links(HTMLParser):
         super().__init__()
         self.refs = []
         self.ids = set()
+        self.current = []
+        self.lights = []
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        if tag == "a" and values.get("aria-current") == "page":
+            self.current.append(values.get("href"))
+        if "data-lighting" in values:
+            self.lights.append(values["data-lighting"])
         if "id" in values:
             self.ids.add(values["id"])
         for attr in ("href", "src"):
@@ -189,13 +198,19 @@ class Links(HTMLParser):
 
 def verify():
     pages = {}
-    notes = list((SITE / "files").rglob("Notes.html"))
-    for page in [SITE / "index.html", *SITE.glob("*/index.html"), *notes, *(p.with_name("Review.html") for p in notes)]:
+    companions = [SITE / "files" / item["folder"] / name
+                  for item in catalog for name in ("Review.html", "Notes.html")]
+    for page in [SITE / "index.html", *SITE.glob("*/index.html"), *companions]:
         parser = Links()
         parser.feed(read(page))
         pages[page.resolve()] = parser
     errors = []
     for page, tags in pages.items():
+        if page.name in ("Review.html", "Notes.html"):
+            if tags.current != [page.name] or not {"Review.html", "Notes.html"}.issubset(tags.refs):
+                errors.append(f"Check the page navigation in {page}")
+            if page.name == "Review.html" and tags.lights != ["studio", "flat"]:
+                errors.append(f"Check lighting controls in {page}")
         for ref in tags.refs:
             url = urlsplit(ref)
             if url.scheme or url.netloc:

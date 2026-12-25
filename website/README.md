@@ -4,14 +4,14 @@ Merging a pull request into `main` rebuilds [the catalogue](https://abhuva.githu
 
 ## Add a design
 
-1. Put the complete design in `Projects/Design-Name/` with its README, cover render and offline `Review.html`. Use relative links within the project. Keep the third-party licences with the files. Each card image opens the viewer and the link below it opens the project page. Include the top-left Home link from the existing viewer templates. The site builder makes this link relative for local previews and keeps the public URL in ZIP downloads.
+1. Put the complete design in `Projects/Design-Name/` with its README, cover render, offline `Review.html` and `Notes.html`. Use relative links within the project. Keep the third-party licences with the files. Each card image opens the viewer and the link below it opens the project page. Include the top-left Home link from the existing viewer templates. The site builder makes this link relative for local previews and keeps the public URL in ZIP downloads.
 2. Add a `[[project]]` entry in [catalog.toml](catalog.toml) and a row to the [repository catalogue](../README.md). For a variant, set `parent` to the main entry’s slug and put the files inside the same project folder. Use the Marble Plate as an example. Set `label` for the short link between versions. For an original drawing set, use `archive = true` and include an `Originals.json` inventory. The build checks the list of DXFs and their SHA-256 digests before packaging.
 3. Render the new home page card as described below. Stage the new files with Git before previewing. The builder reads the Git file list to package each project with its source and credits. Both Marble Plate versions travel in the same archive.
 4. Preview the site and extracted ZIP. Commit and push your feature branch, then open a pull request against `main`. See [the workflow guide](../AGENTS.md).
 
 ## Companion pages
 
-[Contour](../Projects/Contour/README.md) pairs its Three.js render with a separate `Notes.html`. Run `python Projects/Contour/source/viewer.py` to generate both pages. Their shared header uses relative links and marks the active page with `aria-current="page"`. The builder rewrites Home on both hosted pages and the workshop link on the notes page. The ZIP retains the local README link and public Home link.
+All projects use [the shared layout](../Tools/Rendering/README.md) for a Three.js render and a separate `Notes.html`. Run `python Projects/Contour/source/viewer.py` to generate both pages. Their shared header uses relative links and marks the active page with `aria-current="page"`. The builder rewrites Home on both hosted pages and the workshop link on the notes page. The ZIP retains the local README link and public Home link.
 
 ## Release badges
 

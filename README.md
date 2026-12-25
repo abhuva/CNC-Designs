@@ -20,7 +20,7 @@ Marc Bielert’s CNC projects, drawings and workshop notes. Each folder in [Proj
 
 [![Five-lane Domino Board with a removable frame](Projects/Domino-Board/Domino.png)](Projects/Domino-Board/README.md)
 
-Open the HTML viewer locally in a browser. Juggleboard uses perspective throughout. Other viewers also offer an orthographic view for comparing parallel edges. **Studio** casts shadows between pieces. **Flat** turns shadows off. The browser remembers your lighting choice when local storage is available.
+Open the HTML viewer locally in a browser. Use **Render** for the perspective model and **Design notes** for the movement, construction and files. **Studio** casts shadows between pieces. **Flat** turns shadows off. The browser remembers your lighting choice when local storage is available.
 
 Keep the whole project folder together so the viewer, drawings, source files and instructions travel together.
 

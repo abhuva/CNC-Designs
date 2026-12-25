@@ -7,7 +7,7 @@ Both sizes take Ø10 marbles in 12 mm grooves on 20 mm centres. Each plate has a
 | Version | Diameter | Finger span | Centre to rim rise | Minimum thickness | Open |
 |---|---:|---:|---:|---:|---|
 | [Three tracks · R01](Three-Track/README.md) | 200 mm | 40 mm | 7.5 mm | 13.5 mm | [3D](Three-Track/Review.html) · [Hand check](Three-Track/Hand-Check.html) · [STEP](Three-Track/Marble-Plate-3.step) · [DXF](Three-Track/DXF/) |
-| [Five tracks · R02](#five-tracks--r02) | 280 mm | 80 mm | 15 mm | 6 mm | [3D](Review.html) · [Hand check](Hand-Check.html) · [STEP](Marble-Plate.step) · [DXF](DXF/) |
+| [Five tracks · R02](#five-tracks--r02) | 280 mm | 80 mm | 15 mm | 6 mm | [3D](Review.html) · [Design notes](Notes.html) · [Hand check](Hand-Check.html) · [STEP](Marble-Plate.step) · [DXF](DXF/) |
 
 ## Five tracks · R02
 

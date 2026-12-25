@@ -2,7 +2,7 @@
 
 ![Four interlocking wooden puzzle pieces](Overview.png)
 
-[Open the 3D viewer](Review.html) · [Original drawings](DXF/) · [File checks](Originals.json)
+[Open the 3D viewer](Review.html) · [Design notes](Notes.html) · [Original drawings](DXF/) · [File checks](Originals.json)
 
 ## Four pieces, four layouts
 

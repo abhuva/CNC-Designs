@@ -1,9 +1,39 @@
-<div id="workspace">
-<div id="view"><canvas id="canvas" aria-label="Drag a grip or pad, or use the hand travel sliders in the controls."></canvas>
-<nav aria-label="Enclosure"><button id="closed">Closed</button><button id="open">Inside</button><button id="explode">Exploded</button></nav>
-<div id="tip">Drag a grip · Orbit the background · Scroll to zoom</div><div id="stamp">R04 · Draft · Unbuilt</div></div>
+<style>
+aside{--green:var(--accent);--orange:#b6401a;padding:14px}
+aside .tiny,.side{font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:700}
+aside .row{justify-content:space-between;margin:3px 0;flex-wrap:wrap}
+aside .row>*{flex:none}
+aside .row label,.toolbar label{margin:0}
+#lanes .lane{padding:10px}
+#lanes .choices{grid-template-columns:minmax(0,1fr) auto 56px}
+#lanes .lane button{padding:6px 9px;border-radius:8px}
+#lanes .heights,#lanes .travel{font-size:13px}
+aside button,aside select{font-size:13px}
+aside nav button{padding:6px 10px}
+.toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px}
+.toolbar label{display:grid;gap:6px;color:var(--muted);min-width:0}
+aside button,aside select{min-width:0;padding:7px 9px}
+aside select{width:100%}
+#lanes{display:grid;gap:12px;margin:16px 0 12px}
+.lane{--color:var(--green);border:1px solid var(--edge);background:#fffef8;border-radius:14px;padding:14px}
+.lane:nth-child(2){--color:var(--orange)}
+.lane .choices{display:grid;grid-template-columns:minmax(0,1fr) auto 68px;gap:6px;margin-top:10px}
+.lane .go{background:var(--color);color:white;border-color:var(--color)}
+.lane button:disabled{opacity:.52;cursor:default}
+.side,.metric{color:var(--color)}.metric{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
+.lane input{display:block;width:100%;margin:5px 0 0;cursor:ew-resize;accent-color:var(--color);height:30px}
+.travel,.heights,#explain{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.heights{margin-top:2px}
+#explain{margin:0 0 10px}aside>a{font-weight:600;font-size:14px}
+@media(min-width:901px){main{grid-template-columns:minmax(0,1fr) 340px}}
+@media(min-width:650px) and (max-width:900px){#lanes{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
+</style>
+<article>
+<div id="stage">__DISPLAY__<canvas id="canvas" aria-label="Drag a grip or pad, or use the hand travel sliders in the controls."></canvas></div>
+<footer><span id="tip">Drag a grip or pad · Orbit the background · Scroll to zoom</span><button id="reset">Reset view</button></footer>
+</article>
 <aside aria-label="Model controls">
-__DISPLAY__
+<nav aria-label="Enclosure"><button id="closed">Closed</button><button id="open">Inside</button><button id="explode">Exploded</button></nav>
 <div class="toolbar">
 <label><span class="tiny">Modules</span><select id="setup" aria-label="Module layout">
 <option value="sizes">Compare sizes</option><option value="compact">Compact only</option><option value="large">Large only</option><option value="smallPair">Two compact</option><option value="largePair">Two large</option></select></label>
@@ -13,7 +43,6 @@ __DISPLAY__
 <p id="explain">To see both hands move sideways along different paths, choose Two compact → Side to side → 3 : 2 waves.</p>
 <a href="Notes.html#files">Drawings &amp; STEP →</a>
 </aside>
-</div>
 <script>/* __LICENSE__ */
 __THREE__
 </script>

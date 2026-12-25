@@ -14,6 +14,9 @@
 <script>
 function createLighting(T, renderer, scene, redraw) {
   const panel = document.querySelector('.display-tools');
+  // Controls overlay a draggable stage. Keep pointer capture and keyboard input local.
+  for (const event of ['pointerdown','pointermove','pointerup','wheel','keydown'])
+    panel.addEventListener(event, e => e.stopPropagation());
   const storageKey = 'cnc-designs.lighting';
   const fill = new T.AmbientLight(0xe9f3ff);
   const key = new T.SpotLight(0xfff7eb, 3.05, 0, Math.PI/6, .18, 0);
@@ -21,10 +24,7 @@ function createLighting(T, renderer, scene, redraw) {
   scene.add(fill, key, key.target, rim, rim.target);
   const resolution = Math.min(renderer.capabilities.maxTextureSize, matchMedia('(pointer:coarse)').matches ? 1024 : 2048);
   key.shadow.mapSize.set(resolution, resolution);
-  key.shadow.camera.near = 600;
-  key.shadow.camera.far = 4800;
   key.shadow.bias = -.85 / resolution;
-  key.shadow.normalBias = 1800 / resolution;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   function apply(mode) {
     const studio = mode !== 'flat';
@@ -46,11 +46,17 @@ function createLighting(T, renderer, scene, redraw) {
     };
   }
   panel.hidden = false;
-  return (camera, target) => {
+  return (camera, target, extent = 1300) => {
+    if (key.shadow.camera.far !== 4 * extent) {
+      key.shadow.camera.near = extent * .4;
+      key.shadow.camera.far = extent * 4;
+      key.shadow.camera.updateProjectionMatrix();
+      key.shadow.normalBias = extent * 1.4 / resolution;
+    }
     key.target.position.copy(target);
     rim.target.position.copy(target);
-    key.position.set(.9, .82, 1.15).normalize().multiplyScalar(2600).applyQuaternion(camera.quaternion).add(target);
-    rim.position.set(-1, .38, -.18).applyQuaternion(camera.quaternion).add(target);
+    key.position.set(.9, .82, 1.15).normalize().multiplyScalar(2 * extent).applyQuaternion(camera.quaternion).add(target);
+    rim.position.set(-1, .38, -.18).applyQuaternion(camera.quaternion).multiplyScalar(extent).add(target);
   };
 }
 </script>

@@ -9,7 +9,7 @@ let enclosure = "closed",
   frame,
   prev;
 const scene = new T.Scene(),
-  camera = new T.OrthographicCamera(-1, 1, 1, -1, 1, 9000),
+  camera = new T.PerspectiveCamera(),
   canvas = $("canvas"),
   renderer = new T.WebGLRenderer({
     canvas,
@@ -19,11 +19,6 @@ const scene = new T.Scene(),
   });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 camera.up.set(0, 0, 1);
-const key = new T.DirectionalLight(0xfff3de, 1.65);
-key.position.set(-260, -410, 790);
-const fill = new T.DirectionalLight(0xe5f2ff, 0.62);
-fill.position.set(200, 450, 300);
-scene.add(key, fill, new T.HemisphereLight(0xfff9f0, 0xe1dfd3, 1.22));
 const plane = new T.Mesh(
   new T.PlaneGeometry(3000, 3000),
   new T.ShadowMaterial({ opacity: 0.18 }),
@@ -33,7 +28,7 @@ plane.position.z = -0.12;
 scene.add(plane);
 const display = createDisplay(T, renderer, scene, camera, aim);
 const target = new T.Vector3();
-let extent;
+let extent, span;
 const mats = {},
   geo = {};
 for (let [id, col] of Object.entries(data.colors))
@@ -259,7 +254,7 @@ function refresh(l) {
 }
 function draw() {
   plane.visible = renderer.shadowMap.enabled;
-  display.render(target, extent);
+  display.render(target, extent, span);
 }
 function tick(time) {
   frame = 0;
@@ -417,9 +412,7 @@ function aim() {
   const distance = 1.52 * extent;
   for (let p of points) {
     let vec = p.sub(target);
-    let scale = display.camera.isPerspectiveCamera
-      ? distance / (distance - vec.dot(D)) / 1.1
-      : 1;
+    const scale = distance / (distance - vec.dot(D)) / 1.1;
     r = Math.max(
       r,
       scale *
@@ -429,11 +422,7 @@ function aim() {
         ),
     );
   }
-  camera.top = r / zoom;
-  camera.bottom = -camera.top;
-  camera.right = camera.top * aspect;
-  camera.left = -camera.right;
-  camera.updateProjectionMatrix();
+  span = 2 * r * aspect / zoom;
   camera.position.copy(target).addScaledVector(D, distance);
   camera.lookAt(target);
   draw();
@@ -442,7 +431,8 @@ function resize() {
   renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
   aim();
 }
-new ResizeObserver(resize).observe($("view"));
+new ResizeObserver(resize).observe($("stage"));
+$("reset").onclick = () => pose(enclosure === "explode" ? "detail" : $("orientation").value === "across" ? "whole" : "top");
 const ray = new T.Raycaster(),
   pointers = new Map();
 function proj(l, t, grip = false) {

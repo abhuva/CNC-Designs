@@ -2,7 +2,7 @@
 
 23 December 2026 · Single lane · Dimensions in millimetres · Physical prototype pending
 
-[Interactive model](Review.html) · [Two lanes](Together.png) · [Magnetic joint](Joint.png) · [Assembly drawing](Drawing.png) · [Sections](Sections.png) · [DXF folder](DXF/) · [STEP](Curved-Tracks.step)
+[Interactive model](Review.html) · [Design notes](Notes.html) · [Two lanes](Together.png) · [Magnetic joint](Joint.png) · [Assembly drawing](Drawing.png) · [Sections](Sections.png) · [DXF folder](DXF/) · [STEP](Curved-Tracks.step)
 
 ![One curved lane carrying a red stageball](Curved-Tracks.png)
 

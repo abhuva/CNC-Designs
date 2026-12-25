@@ -18,7 +18,7 @@ The first script verifies the manifests and generates each project's `view.json`
 
 ## Juggleboard
 
-Run `python Tools/Originals/viewer.py Juggleboard` to rebuild only [Render](../../Projects/Juggleboard/Review.html) and [Design notes](../../Projects/Juggleboard/Notes.html). The [template](juggleboard.template) shares the page header. The [viewer](juggleboard.js) uses one perspective camera and [lighting controls](../Rendering/lighting.html) in the upper right of the canvas. Vertex positions and indices are packed as little-endian Float32 and Uint16 arrays in the viewer. Keep the original JSON and DXFs unchanged for viewer-only work.
+Run `python Tools/Originals/viewer.py Juggleboard` to rebuild only [Render](../../Projects/Juggleboard/Review.html) and [Design notes](../../Projects/Juggleboard/Notes.html). The [template](juggleboard.template) uses the [shared header](../Rendering/shell.html) and links to the [design notes](Juggleboard-notes.html). The [viewer](juggleboard.js) uses one perspective camera and [lighting controls](../Rendering/lighting.html) in the upper right of the canvas. Vertex positions and indices are packed as little-endian Float32 and Uint16 arrays in the viewer. Keep the original JSON and DXFs unchanged for viewer-only work.
 
 ## Reading the previews
 

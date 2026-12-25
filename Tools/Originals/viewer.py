@@ -30,7 +30,9 @@ notes={
 }
 env=Environment(undefined=StrictUndefined,keep_trailing_newline=True)
 template=env.from_string((src/'viewer.template').read_text(encoding='utf-8'))
-display=(src.parent/'Rendering/display.html').read_text(encoding='utf-8')
+import sys
+sys.path.insert(0, str(src.parent / "Rendering"))
+from viewer_pages import build_pages
 library=(src/'package/build/three.min.js').read_text(encoding='utf-8')
 license_text=(src/'package/LICENSE').read_text(encoding='utf-8')
 parser = argparse.ArgumentParser(description="Build offline viewers for original drawings")
@@ -42,21 +44,14 @@ for dest,info in notes.items():
     folder=repo/'Projects'/dest
     data=(folder/'view.json').read_text()
     model=json.loads(data)
-    credit = '<div class="origin">Original idea by Craig Quat (<a href="https://www.quatprops.net/">Quatprops</a>)</div>' if dest in {'Juggleboard', 'Tracks', 'Newton', 'Domino-Board/Originals'} else ''
+    credit = dest != 'Puzzle'
     if dest == 'Juggleboard':
         board = env.from_string((src/'juggleboard.template').read_text(encoding='utf-8'))
-        lighting = (src.parent/'Rendering/lighting.html').read_text(encoding='utf-8')
-        script = (src/'juggleboard.js').read_text(encoding='utf-8')
-        data = board_data(model)
-        for page, file in [('Render','Review.html'), ('Design notes','Notes.html')]:
-            html = board.render(page=page, credit=credit, lighting=lighting, data=data,
-                                library=library, license_text=license_text, script=script)
-            (folder/file).write_bytes(html.encode())
-        continue
-    html=template.render(
-        newton=dest=='Newton', title=model['name'],
-        multiple_views=len(model['views'])>1,
-        credit=credit, display=display, data=data, info=info,
-        library=library, license_text=license_text,
-    )
-    (folder/'Review.html').write_bytes(html.encode())
+        html = board.render(data=board_data(model), library=library, license_text=license_text,
+                            script=(src/'juggleboard.js').read_text(encoding="utf-8"))
+    else:
+        html = template.render(newton=dest=='Newton', multiple_views=len(model['views'])>1,
+                               data=data, info=info, library=library, license_text=license_text)
+    title = 'Domino Board · Early drawings' if dest == 'Domino-Board/Originals' else model['name']
+    design_notes = (src / (folder.name + '-notes.html')).read_text(encoding='utf-8')
+    build_pages(folder, title, 'Originals', html, design_notes, credit=credit)
