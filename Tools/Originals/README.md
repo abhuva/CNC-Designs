@@ -16,6 +16,10 @@ python Tools/Originals/render.py all
 
 The first script verifies the manifests and generates each project's `view.json`. To rebuild one set of meshes, append `Juggleboard`, `Tracks`, `Newton`, `Puzzle` or `Domino-Board/Originals` to the build command. Run the viewer script again to embed the updated data. Blender is optional and only needed to replace the overview renders. Pass the same folder name in place of `all` for one render.
 
+## Juggleboard
+
+Run `python Tools/Originals/viewer.py Juggleboard` to rebuild only [Render](../../Projects/Juggleboard/Review.html) and [Design notes](../../Projects/Juggleboard/Notes.html). The [template](juggleboard.template) shares the page header. The [viewer](juggleboard.js) uses one perspective camera and [lighting controls](../Rendering/lighting.html) in the upper right of the canvas. Vertex positions and indices are packed as little-endian Float32 and Uint16 arrays in the viewer. Keep the original JSON and DXFs unchanged for viewer-only work.
+
 ## Reading the previews
 
 The builder selects the relevant layers, tessellates lines, circles and arcs, and extrudes closed outlines. It logs leftover line lengths. It omits construction lines, duplicate edges and loose ends from the solids. The original drawings retain those details. These meshes are intended for visual checks. Use the DXF files and the original notes for machining decisions.

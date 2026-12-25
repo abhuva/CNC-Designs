@@ -20,7 +20,7 @@ Marc Bielert’s CNC projects, drawings and workshop notes. Each folder in [Proj
 
 [![Five-lane Domino Board with a removable frame](Projects/Domino-Board/Domino.png)](Projects/Domino-Board/README.md)
 
-Open the HTML viewer locally in a browser. **Perspective** gives a natural sense of depth. **Orthographic** keeps parallel edges parallel for comparing parts. **Studio** casts shadows between pieces. **Flat** restores the original lighting and uses less graphics processing. The browser remembers both choices when local storage is available.
+Open the HTML viewer locally in a browser. Juggleboard uses perspective throughout. Other viewers also offer an orthographic view for comparing parallel edges. **Studio** casts shadows between pieces. **Flat** turns shadows off. The browser remembers your lighting choice when local storage is available.
 
 Keep the whole project folder together so the viewer, drawings, source files and instructions travel together.
 
@@ -28,7 +28,7 @@ Keep the whole project folder together so the viewer, drawings, source files and
 
 | Project | Contents | Open |
 | --- | --- | --- |
-| [Juggleboard](Projects/Juggleboard/README.md) | Compact v1.0 · Five lanes · Three layers | [3D viewer](Projects/Juggleboard/Review.html) · [DXF](Projects/Juggleboard/DXF/) |
+| [Juggleboard](Projects/Juggleboard/README.md) | Compact v1.0 · Five lanes · Three layers | [Render](Projects/Juggleboard/Review.html) · [Design notes](Projects/Juggleboard/Notes.html) · [DXF](Projects/Juggleboard/DXF/) |
 | [Tracks](Projects/Tracks/README.md) | Modular v1.0 · One, three or five lanes | [3D viewer](Projects/Tracks/Review.html) · [DXF](Projects/Tracks/DXF/) |
 | [Newton](Projects/Newton/README.md) | V01 · Reconstructed mechanism and eight part sheets | [3D viewer](Projects/Newton/Review.html) · [DXF](Projects/Newton/DXF/) |
 | [Puzzle](Projects/Puzzle/README.md) | Four pieces · Four cutting layouts | [3D viewer](Projects/Puzzle/Review.html) · [DXF](Projects/Puzzle/DXF/) |

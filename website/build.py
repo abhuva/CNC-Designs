@@ -118,8 +118,10 @@ def generate():
 
 def bundle():
     controls = ROOT / "Tools/Rendering/display.html"
-    snippet = read(controls).encode()
+    display = read(controls).encode()
+    lighting = read(controls.with_name("lighting.html")).encode()
     for family in sorted({i["family"] for i in catalog}):
+        snippet = lighting if family == "Juggleboard" else display
         target = DOCS / "files" / family
         target.mkdir(parents=True, exist_ok=True)
         with ZipFile(target / (family + ".zip"), "w", ZIP_DEFLATED) as bundle:

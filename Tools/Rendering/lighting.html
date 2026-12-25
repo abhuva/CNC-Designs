@@ -1,0 +1,56 @@
+<style>
+.display-tools{position:absolute;top:14px;right:14px;display:flex;align-items:center;gap:2px;background:#e4ebe6;border:1px solid #cddbd3;border-radius:12px;padding:3px}
+.display-tools svg{margin:0 6px;color:#3e645d}
+.display-tools button{border:0;border-radius:8px;min-height:34px;padding:7px 12px;font:600 13px/1.35 system-ui,sans-serif;background:transparent;color:#365952}
+.display-tools button:hover{background:#fff}
+.display-tools button[aria-pressed=true]{background:#105e55;color:#fff}
+@media(max-width:550px){.display-tools{top:9px;right:9px}.display-tools button{padding:7px 10px}}
+</style>
+<div class="display-tools" role="group" aria-label="Lighting" hidden>
+<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 1V4M12 20V23M1 12H4M20 12H23M4 4 6 6M18 18 20 20M4 20 6 18M18 6 20 4"/></svg>
+<button data-lighting="studio" title="Directional light and soft shadows">Studio</button>
+<button data-lighting="flat" title="Even lighting without shadows">Flat</button>
+</div>
+<script>
+function createLighting(T, renderer, scene, redraw) {
+  const panel = document.querySelector('.display-tools');
+  const storageKey = 'cnc-designs.lighting';
+  const fill = new T.AmbientLight(0xe9f3ff);
+  const key = new T.SpotLight(0xfff7eb, 3.05, 0, Math.PI/6, .18, 0);
+  const rim = new T.DirectionalLight(0xe0efff, .95);
+  scene.add(fill, key, key.target, rim, rim.target);
+  const resolution = Math.min(renderer.capabilities.maxTextureSize, matchMedia('(pointer:coarse)').matches ? 1024 : 2048);
+  key.shadow.mapSize.set(resolution, resolution);
+  key.shadow.camera.near = 600;
+  key.shadow.camera.far = 4800;
+  key.shadow.bias = -.85 / resolution;
+  key.shadow.normalBias = 1800 / resolution;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  function apply(mode) {
+    const studio = mode !== 'flat';
+    renderer.shadowMap.enabled = key.castShadow = studio;
+    fill.intensity = studio ? .70 : 1.14;
+    key.intensity = studio ? 3.05 : 1.82;
+    for (const button of panel.querySelectorAll('button'))
+      button.setAttribute('aria-pressed', String((button.dataset.lighting === 'studio') === studio));
+  }
+  let mode = 'studio';
+  try { mode = localStorage.getItem(storageKey) } catch {}
+  apply(mode);
+  for (const button of panel.querySelectorAll('button')) {
+    button.onclick = () => {
+      const value = button.dataset.lighting;
+      try { localStorage.setItem(storageKey, value) } catch {}
+      apply(value);
+      redraw();
+    };
+  }
+  panel.hidden = false;
+  return (camera, target) => {
+    key.target.position.copy(target);
+    rim.target.position.copy(target);
+    key.position.set(.9, .82, 1.15).normalize().multiplyScalar(2600).applyQuaternion(camera.quaternion).add(target);
+    rim.position.set(-1, .38, -.18).applyQuaternion(camera.quaternion).add(target);
+  };
+}
+</script>

@@ -32,66 +32,14 @@ header,footer{padding:10px 20px;gap:8px}header h1{font-size:30px;margin:4px 0}
 #pullControls{margin-top:12px;padding-top:4px;border-top:1px solid #cfdad3}
 @media(min-width:901px){main{height:100dvh}aside{overflow:auto;max-height:100%}}
 @media(max-width:900px){ #stage{height:44svh}aside{display:flex;flex-direction:column}aside>hr{width:100%}aside>small:first-child,#heading{display:none}#note{order:1}aside{padding:10px 18px}header{padding:8px 14px}header h1{display:inline;font-size:23px}header small{display:none}header .origin{font-size:12px}nav button{padding:6px 9px}footer{font-size:12px;padding:5px 12px}}
-{% endif %}{% if compact_header %}
-body{display:flex;flex-direction:column;height:100dvh}
-header{flex:none;padding:9px 22px;gap:14px;justify-content:flex-start;background:#fbfaf6;border-bottom:1px solid #d6dfd8}
-header small{border-right:1px solid #c8d6ce;padding-right:15px;margin-left:4px}
-h1{font-size:27px;margin:0}
-.origin{font-size:12px;line-height:1.45}
-header .display-tools{margin-left:auto;padding:0;gap:12px}
-main{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) 314px}
-article{min-height:0}
-aside{max-height:100%;overflow:auto;padding:18px 22px}
-footer{padding:7px 20px;gap:6px}
-#stage{min-height:0}
-#splitlabel output{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:#075e54}
-@media(max-width:980px){
- header{padding:8px 14px;gap:10px}
- header .display-tools{gap:6px;font-size:12px}
- header .display-tools svg{display:none}
- header .display-tools button{padding:9px 7px}
-}
-@media(max-width:900px){
- body{height:auto;min-height:100dvh}
- main{display:block}
- #stage{height:clamp(340px,58svh,740px)}
- aside{display:flex;flex-direction:column;padding:8px 20px 20px;overflow:visible}
- #split{order:-2}
- #roll{order:-1;margin-bottom:12px}
- aside label{margin:8px 0}
- aside hr{width:100%}
- footer{padding:6px 16px}
-}
-@media(max-width:720px){
- header{justify-content:center;gap:7px 10px;padding:8px 10px}
- header .display-tools{width:100%;margin:0}
- header small{font-size:10px;letter-spacing:.1em;padding-right:9px;margin:0}
- h1{font-size:23px}
- .origin{font-size:11px}
- footer{font-size:12px}
- #guide{max-width:70%}
-}
-@media(max-width:410px){
- .viewer-home{padding:0;width:40px;justify-content:center;font-size:0;gap:0}
- header .display-tools button{padding:9px 5px}
-}
-@media(max-width:350px){header small{display:none}}
 {% endif %}</style></head>
-{% set home %}<a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/" aria-label="CNC Designs home"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Home</a>{% endset %}{% if compact_header %}<body>
-<header>
-{{ home }}
-<small>Originals</small>
-<div><h1>{{ title }}</h1>{{ credit }}</div>
-{{ display }}
-</header>
-<main><article>
-{% else %}<body><main><article>
+{% set home %}<a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/" aria-label="CNC Designs home"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Home</a>{% endset %}<body><main><article>
 <header><div>{{ home }} &nbsp; <small> Originals</small><h1>{{ title }}</h1>{{ credit }}</div>
 {% if newton %}<nav aria-label="Assembly view"><button id="full" aria-pressed="true">Full</button><button id="exploded" aria-pressed="false">Exploded</button></nav>
 {% else %}<nav><button id="persp">Oblique</button><button id="top">Top</button><button id="side">Side</button></nav>
 {% endif %}</header>
 {{ display }}
-{% endif %}<div id="stage"><img id="fallback" hidden src="Overview.png" alt="Project render"></div>
+<div id="stage"><img id="fallback" hidden src="Overview.png" alt="Project render"></div>
 <footer><span id="guide">Drag to rotate · Scroll to zoom · {% if newton %}Shift + drag to pan{% else %}Arrow keys to turn{% endif %}</span>
 <button id="reset">Reset</button></footer>
 </article><aside>
@@ -118,7 +66,7 @@ footer{padding:7px 20px;gap:6px}
 <input id="pos" type="range" min="-220" max="220" step="1" value="0">
 <label><input id="show" type="checkbox" checked> Show Ø80 stageballs</label>
 </div>
-<div id="split" hidden><label for="amount" id="splitlabel">{% if compact_header %}Separate layers <output id="gap" for="amount">0 mm</output>{% else %}Separate parts{% endif %}</label><input id="amount" type="range" min="0" max="{{ 300 if compact_header else 100 }}" step="1" value="0"></div>
+<div id="split" hidden><label for="amount" id="splitlabel">Separate parts</label><input id="amount" type="range" min="0" max="100" step="1" value="0"></div>
 <hr><small>Drawing notes</small><p>{{ info }}</p>
 <p>The 3D views are interpretations. The original drawing files are unchanged.</p>
 </aside></main>
@@ -258,10 +206,7 @@ $('rig').onchange=()=>updateAssembly(true);
 $('explode').oninput=()=>updateAssembly(true);
 {% endif %}function arrange(){
  const t=Number($('amount').value)/100;
-{% if compact_header %} const step=items.find(a=>a.role==='wood'&&a.shift.z>0).shift.z;
- $('gap').textContent=Number((step*t).toFixed(1))+' mm';
- $('amount').setAttribute('aria-valuetext',$('gap').textContent);
-{% endif %} for(const a of items){
+ for(const a of items){
    a.mesh.position.copy(a.origin).addScaledVector(a.shift,t);
    if(a.role==='ball'){
      a.mesh.visible=$('show').checked;
@@ -286,9 +231,8 @@ function choose(next){
  $('newton').hidden=mode!=='frame';$('roll').hidden=!items.some(a=>a.role==='ball');
  $('split').hidden=!items.some(a=>a.shift.length()>0&&a.role==='wood');
  $('amount').value=0;$('show').checked=true;$('pos').value=0;$('distance').textContent='Staggered';
-{% if compact_header %} $('gap').textContent='0 mm';$('amount').setAttribute('aria-valuetext','0 mm');
-{% else %} $('splitlabel').textContent=mode==='fit'?'Separate puzzle pieces':'Separate layers';
-{% endif %} angle('oblique');
+ $('splitlabel').textContent=mode==='fit'?'Separate puzzle pieces':'Separate layers';
+ angle('oblique');
 {% if newton %} if(mode==='frame'){
    $('cord').value='0';selectPair();preset(0)
  }else{
@@ -304,7 +248,7 @@ $('pos').oninput=e=>{
  $('distance').textContent=e.target.value+' mm';draw()
 };
 $('show').onchange=arrange;$('amount').oninput=arrange;
-{% if not compact_header and not newton %}$('persp').onclick=()=>angle('oblique');$('top').onclick=()=>angle('top');$('side').onclick=()=>angle('side');{% endif %}$('reset').onclick=()=>choose(mode);
+{% if not newton %}$('persp').onclick=()=>angle('oblique');$('top').onclick=()=>angle('top');$('side').onclick=()=>angle('side');{% endif %}$('reset').onclick=()=>choose(mode);
 function turn(dx,dy,scale=1){
  yaw+=dx;pitch=Math.max(-1.57,Math.min(1.5707,pitch+dy));zoom=Math.min(6,Math.max(.5,zoom*scale));draw()
 }
