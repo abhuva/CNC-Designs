@@ -4,7 +4,7 @@
 
 ![Seven Hexa Trail tiles with a turquoise raised path and a tapered wooden border](Hexa.png)
 
-[Arrange Trail tiles](Review.html) · [Arrange Patterns tiles](Review.html#patterns) · [Parts and stock sizes](Parts.csv) · [Example layouts](Layouts.csv)
+[Arrange Trail tiles](Review.html) · [Design notes](Notes.html) · [Arrange Patterns tiles](Review.html#patterns) · [Parts and stock sizes](Parts.csv) · [Example layouts](Layouts.csv)
 
 Hexa uses three tabs and three sockets on alternating sides. Lower each tile vertically. The round heads resist sideways separation. Lift any tile straight out, including the centre of a complete ring. All joints are part of the wood. Each tile has a flat bottom and a single milled upper face.
 

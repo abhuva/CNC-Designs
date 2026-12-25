@@ -21,7 +21,7 @@ This is Marc Bielert’s collection of CNC designs for functional juggling and a
 
 - Keep dimensions in millimetres. Document stock, hardware, secondary operations, clearances and remaining bench tests. Ask when a missing design decision materially changes the mechanism. Avoid claiming safety, therapeutic benefit or successful physical use from a model.
 - Preserve original DXFs byte for byte and check their inventory hashes. For generated projects edit the project source, rebuild only affected outputs, and check that the README, CAD, render and viewer agree.
-- Use Three.js for interactive models. Keep `Review.html` usable offline, with a top-left link to the catalogue and [shared display controls](Tools/Rendering/display.html). Use the active camera for picking. Check both lighting and projection modes. Keep companion pages and downloads relative within the exported folder.
+- Use Three.js for interactive models. Keep `Review.html` usable offline, with a top-left link to the catalogue and [shared controls](Tools/Rendering/README.md). Use a single perspective camera and [Studio / Flat lighting](Tools/Rendering/lighting.html) in the top-right of the viewport, as in Juggleboard. Use the shared Render and Design notes header on both pages, with project controls in the right sidebar. Use the active camera for picking. Check both pages and both lighting modes. Keep companion pages and downloads relative within the exported folder.
 - Use Zensical for the static site. Add the README row, catalogue entry and perspective WebP preview for a new project. The image opens the 3D viewer and the link below opens the project page. Keep Draft until there is a working physical build. Only then set `released = true`.
 
 ## Verify and hand off

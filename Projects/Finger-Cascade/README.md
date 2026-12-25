@@ -4,7 +4,7 @@
 
 ![An inclined wooden tablet with two coloured piano keys, two loops and a shared crossing](Finger-Cascade.png)
 
-[Play in 3D](Review.html) · [Assembly drawing](DXF/00_Assembly.dxf) · [STEP assembly](Finger-Cascade.step) · [Parts list](Parts.csv)
+[Play in 3D](Review.html) · [Design notes](Notes.html) · [Assembly drawing](DXF/00_Assembly.dxf) · [STEP assembly](Finger-Cascade.step) · [Parts list](Parts.csv)
 
 Start with two balls on the left and one on the right. Tap the left key, then the right. A ball travels up the outside lane, rounds the top and cuts diagonally to the other hand. Keep alternating. There is deliberately no bridge. Two balls can meet at the crossing.
 

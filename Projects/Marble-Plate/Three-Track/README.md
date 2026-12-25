@@ -2,7 +2,7 @@
 
 23 December 2026 · Wooden prototype · Dimensions in mm · Workshop test pending
 
-[Interactive viewer](Review.html) · [Print the hand check](Hand-Check.html) · [Drawing](Drawing.png) · [Wooden plate STEP](Marble-Plate-3.step) · [Compare both sizes](../README.md)
+[Interactive viewer](Review.html) · [Design notes](Notes.html) · [Print the hand check](Hand-Check.html) · [Drawing](Drawing.png) · [Wooden plate STEP](Marble-Plate-3.step) · [Compare both sizes](../README.md)
 
 ![Three-track plate with one marble in each groove](Marble-Plate.png)
 

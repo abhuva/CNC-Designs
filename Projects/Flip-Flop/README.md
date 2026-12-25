@@ -4,7 +4,7 @@
 
 ![Birch box with a single top opening and a red ball in the blue front cup](Flip-Flop.png)
 
-[Open the 3D viewer](Review.html) · [Assembly drawing](DXF/00_Assembly.dxf) · [STEP model](Flip-Flop.step) · [Rocker trial](DXF/04_Rocker_Trial.dxf) · [Parts list](Parts.csv)
+[Open the 3D viewer](Review.html) · [Design notes](Notes.html) · [Assembly drawing](DXF/00_Assembly.dxf) · [STEP model](Flip-Flop.step) · [Rocker trial](DXF/04_Rocker_Trial.dxf) · [Parts list](Parts.csv)
 
 Drop one Ø80 mm stageball through the low centre opening. The ball rolls away from the player, tips a wooden rocker and rolls forward into a shallow cup. Pick up the same ball and repeat. The intended exercise alternates between the left and right hands. The first side depends on the initial tilt.
 

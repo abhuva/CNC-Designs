@@ -27,14 +27,10 @@ def drawings(size):
 <details><summary>{len(paths)} DXF drawings</summary><ul>{links}</ul></details></article>"""
 
 
-def page(name, title, content):
-    text = read("template.html").replace("__TITLE__", title)
-    for label, filename in (("Render", "Review.html"), ("Notes", "Notes.html")):
-        attr = ' aria-current="page"' if name == filename else ""
-        text = text.replace(f"__{label.upper()}__", attr)
-    (ROOT / name).write_text(
-        text.replace("__CONTENT__", content) + "\n", encoding="utf-8", newline="\n"
-    )
+# The downloadable ZIP carries the shared page builder beside this script.
+import sys
+sys.path.insert(0, str(source.parents[2] / "Tools" / "Rendering") if not (source / "viewer_pages.py").is_file() else str(source))
+from viewer_pages import build_pages
 
 
 def build():
@@ -49,23 +45,16 @@ def build():
             for path in q["paths"]
         ]
         data[size] = q
-    shared = ROOT.parents[1] / "Tools" / "Rendering" / "display.html"
     viewer = read("render.html")
     for key, path in {
-        "DISPLAY": shared if shared.is_file() else "display.html",
         "SCRIPT": "viewer.js",
         "LICENSE": "package/LICENSE",
         "THREE": "package/three.min.js",
     }.items():
         viewer = viewer.replace(f"__{key}__", read(path))
-    page(
-        "Review.html",
-        "Render",
+    build_pages(
+        ROOT, "Contour", "R04",
         viewer.replace("__DATA__", json.dumps(data, separators=(",", ":"))),
-    )
-    page(
-        "Notes.html",
-        "Design notes",
         read("notes.html").replace("__FILES__", "\n".join(map(drawings, SIZES))),
     )
 

@@ -1,12 +1,26 @@
 # Rendering and offline viewing
 
+Each catalogue entry has two offline pages. [The shared builder](viewer_pages.py) uses [one header](shell.html) with Home, Render and Design notes. [Render](render.css) places the model beside a scrollable control panel and moves that panel below the model on small screens. [Design notes](notes.css) opens without WebGL. Keep project controls, the guide and the model script in the project template. Start the notes with the movement a person can make and why the device might help.
+
 ## Interactive display
 
-Project viewers embed [display.html](display.html). Projection and lighting switch independently without resetting the model, camera angle or assembly controls. The defaults are Perspective and Studio. Preferences are saved in browser storage when available. Choose Flat to turn off shadow rendering.
+Use one Three.js perspective camera. The [lighting controls](lighting.html) sit inside the top-right of the stage. Studio enables shadows and Flat turns them off. The viewer remembers this choice when local storage is available. The [display helper](display.html) frames the model from its target, reference extent and visible width. Use the same camera for picking and `display.panScale()` for pointer movement. Juggleboard fits its bounding box directly and uses only the lighting helper.
 
-The viewer template supplies the original orthographic camera for framing, the model centre and a reference width in millimetres. The shared controls use these to set the perspective view and shadow bounds. Picking must use `display.camera`, which is the camera currently rendering the model.
+Run `python Tools/Rendering/test_viewers.py` with Playwright and Edge to check Shift-drag on static previews and automatic redraw after WebGL recovers.
 
-After editing the shared controls, regenerate the viewers using the project scripts, including both Marble Plate sizes and [the archive](../Originals/README.md). Copy the Domino Board viewer from its source directory into its project root. The website build checks that each viewer embeds the current controls. Website ZIPs include a copy in `source/` for the standalone builders. When moving a project out of the repository manually, copy `display.html` beside `viewer.py` to rebuild it there.
+## Rebuild
+
+Run the following from the repository root with the project dependencies installed. The scripts use existing geometry. The Domino Board builder can also read its embedded assembly from the committed viewer.
+
+```powershell
+python Tools/Originals/viewer.py
+foreach ($project in 'Contour','Curved-Tracks','Domino-Board','Finger-Cascade','Flip-Flop','Hexa','Marble-Plate','Tower') {
+    python "Projects/$project/source/viewer.py"
+}
+python Projects/Marble-Plate/source/viewer.py --three
+```
+
+For a single original, append its folder name to the [archive viewer command](../Originals/README.md). After editing a shared file, rebuild all affected pages. Stage the generated pages and run the [website checks](../../website/README.md). Check navigation, lighting, reset, controls, narrow screens and the extracted ZIP. Website packages for projects with a local viewer script include the shared files beside it in `source/`.
 
 ## Domino Board
 

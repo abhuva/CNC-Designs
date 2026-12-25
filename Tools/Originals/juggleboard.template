@@ -1,0 +1,32 @@
+<article>
+<div id="stage">
+<canvas tabindex="0" aria-label="3D Juggleboard. Arrow keys rotate. Plus and minus zoom."></canvas>
+<img id="fallback" hidden src="Overview.png" alt="Five stageballs on the assembled Juggleboard">
+__LIGHTING__
+</div>
+<footer><span id="guide">Drag to rotate · Scroll to zoom · Arrow keys to turn</span>
+<button id="reset">Reset</button></footer>
+</article>
+<aside class="juggleboard">
+<small>Original DXF &nbsp; / &nbsp; mm</small>
+<h2>Compact v1.0</h2>
+<p>Two Bottom sheets support one Top sheet. The Ø80 mm balls ride on the middle layer.</p>
+<div id="controls">
+<label for="amount">Separate layers <output id="gap" for="amount">0 mm</output></label>
+<input id="amount" type="range" min="0" max="300" step="1" value="0">
+<label for="pos">Ball position <output id="distance" for="pos">Staggered</output></label>
+<input id="pos" type="range" min="-220" max="220" step="1" value="0">
+<label><input id="show" type="checkbox" checked> Show Ø80 stageballs</label>
+</div>
+<hr><small>Board dimensions</small>
+<p>600 × 960 × 36 mm<br>Five lanes on 120 mm centres</p>
+<p>The gap between layers is for inspection. The three sheets are glued together in the finished board.</p>
+</aside>
+
+<script>/* {{ license_text }} */
+{{ library }}
+</script>
+<script>
+const data={{ data }};
+{{ script }}
+</script>
