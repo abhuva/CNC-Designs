@@ -58,14 +58,54 @@ summary = "Alternate two piano keys to send three steel balls through a shared c
 status = "Prototype · launch and catch trials pending"
 
 [[project]]
-slug = "hexa"
-title = "Hexa"
-folder = "Hexa"
+slug = "hexa-parcours"
+title = "HEXA Parcours"
+folder = "HEXA-Parcours"
 image = "Hexa.png"
-revision = "R01"
-size = "450 mm Trail · 60 mm Patterns"
-summary = "Build a barefoot course with textured wooden tiles, or turn miniature tiles to make repeating geometric patterns."
+revision = "R02"
+size = "450 mm · barefoot course"
+summary = "Follow a raised path or step between rock, pebbles and sand on interlocking wooden tiles."
 status = "Workshop study · fit, grip and stability untested"
+
+[[project]]
+slug = "hexa-mini"
+title = "HEXA Mini"
+folder = "HEXA-Mini"
+image = "Patterns.png"
+revision = "R01"
+size = "60 mm · tabletop tiles"
+summary = "Turn a tile and follow the lines to see where a loop closes or a new pattern begins."
+status = "Workshop study · fit and durability untested"
+
+[[project]]
+slug = "pole-flip"
+title = "Pole Flip"
+folder = "Pole-Flip"
+image = "Pole-Flip.png"
+revision = "R04"
+size = "620 × 266 mm · tabletop"
+summary = "Turn the side crank and follow one of three coloured gears as it changes sides."
+status = "Hand automaton · bench tests pending"
+
+[[project]]
+slug = "crossweave"
+title = "Crossweave"
+folder = "Crossweave"
+image = "Crossweave.png"
+revision = "R01"
+size = "398 × 232 mm · tabletop"
+summary = "Trace one of five coloured counters as it changes wheels and travels a figure eight."
+status = "Hand automaton · bench tests pending"
+
+[[project]]
+slug = "step-key"
+title = "Step Key"
+folder = "Step-Key"
+image = "Step-Key.png"
+revision = "R01"
+size = "350 × 196 mm · tabletop"
+summary = "Press a broad wooden key to lift four marbles a step at a time. Watch the highest marble roll back to the start."
+status = "Hand automaton · bench tests pending"
 
 [[project]]
 slug = "contour"

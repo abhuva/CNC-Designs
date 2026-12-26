@@ -1,0 +1,24 @@
+Part,Qty,Stock,Width or diameter mm,Depth mm,Thickness or length mm,Drawings
+Back,1,Ply,398.0,232.0,9,Ply-9mm-1.dxf
+DriveFrame,1,Ply,398.0,232.0,12,Ply-12mm-1.dxf
+Deck,1,Ply,398.0,232.0,6,Ply-6mm-1.dxf
+TimingWheel,2,Ply,175.578,175.295,9,Ply-9mm-1.dxf
+LeftAxle,1,Hardwood dowel,12,,42.5,
+CrankAxle,1,Hardwood dowel (mill DriveTip on final 12 mm),12,,69,
+Thrust,4,Acetal,22.0,22.0,1,Acetal-1mm-1.dxf
+Window,1,Acrylic,398.0,232.0,5,Acrylic-5mm-1.dxf
+LidMagnet,4,Neodymium,10,,4,
+Keeper,4,Mild steel,10,,1.5,
+Handle,1,Ply,85.0,30.0,12,Ply-12mm-1.dxf
+HandlePeg,1,Hardwood dowel,10,,46,
+PalmGrip,1,Hardwood,28.0,28.0,34,Hardwood-34mm-1.dxf
+GuideFence,1,Ply,398.0,232.0,6,Ply-6mm-1.dxf
+IslandL,1,Ply,141.483,130.599,6,Ply-6mm-1.dxf
+IslandR,1,Ply,141.483,130.599,6,Ply-6mm-1.dxf
+Rim,1,Ply,398.0,232.0,12,Ply-12mm-1.dxf
+Crown,1,Ply,398.0,232.0,6,Ply-6mm-1.dxf
+Star,2,Ply,166.024,166.024,9,Ply-9mm-1.dxf
+Runner,5,Acetal,30.0,10.0,5.5,Acetal-5.5mm-1.dxf
+Sleeve,5,Acetal,12.0,12.0,10,Acetal-10mm-1.dxf
+Counter,5,Ply,30.0,30.0,6,Ply-6mm-1.dxf
+Stud,5,Hardwood dowel,8,,21.5,

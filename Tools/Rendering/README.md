@@ -14,7 +14,7 @@ Run the following from the repository root with the project dependencies install
 
 ```powershell
 python Tools/Originals/viewer.py
-foreach ($project in 'Contour','Curved-Tracks','Domino-Board','Finger-Cascade','Flip-Flop','Hexa','Marble-Plate','Tower') {
+foreach ($project in 'Contour','Curved-Tracks','Domino-Board','Finger-Cascade','Flip-Flop','HEXA-Parcours','HEXA-Mini','Marble-Plate','Tower') {
     python "Projects/$project/source/viewer.py"
 }
 python Projects/Marble-Plate/source/viewer.py --three

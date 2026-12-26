@@ -6,3 +6,5 @@ Project-specific scripts travel with the design. These indexes point to working 
 - [Rendering and offline viewing](Rendering/README.md)
 - [Verification](Verification/README.md)
 - [Original DXF archive and 3D viewers](Originals/README.md)
+
+- [Hand-driven automata](Automata/README.md)

@@ -17,7 +17,8 @@ def check_previews(browser):
             return type.includes("webgl") ? null : get.call(this, type, ...args);
         };
     """)
-    for folder in ("Finger-Cascade", "Flip-Flop", "Hexa", "Tower"):
+    for folder in ("Finger-Cascade", "Flip-Flop", "HEXA-Parcours", "HEXA-Mini", "Tower",
+                   "Crossweave", "Step-Key", "Pole-Flip"):
         page.goto((PROJECTS / folder / "Review.html").as_uri())
         assert page.locator("#fallback").is_visible(), folder
         assert page.locator("#fallback").evaluate("img => img.naturalWidth > 0"), folder
@@ -30,6 +31,38 @@ def check_previews(browser):
         assert page.locator(".display-tools").is_hidden()
     page.close()
     assert not errors, errors
+
+
+def check_automata(browser):
+    page = browser.new_page(viewport={"width": 1000, "height": 700})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    for folder, mode in (("Step-Key", "drive"), ("Pole-Flip", "guide"), ("Crossweave", "open")):
+        page.goto((PROJECTS / folder / "Review.html").as_uri())
+        assert page.evaluate("renderer && renderer.info.render.calls > 0"), folder
+        page.locator("#path").evaluate("""slider => {
+            slider.value = slider.max;
+            slider.dispatchEvent(new Event('input'));
+        }""")
+        assert page.locator("#path").input_value() == "10000", folder
+        page.select_option("#count", "1")
+        page.locator(f'[data-mode="{mode}"]').click()
+        # A visible moving part carries its group in the same order as the assembly.
+        groups = page.evaluate("""() => {
+            const objects = scene.children.find(obj => obj.isGroup).children;
+            return [...new Set(data.parts.map((part, i) => objects[i].visible && part[3])
+                .filter(name => /^(ball|carrier|counter)/.test(name)))];
+        }""")
+        assert len(groups) == 1 and groups[0].endswith("0"), (folder, groups)
+        page.locator('[data-mode="case"]').click()
+        assert page.locator("#closest").is_visible() == (folder == "Pole-Flip")
+        if folder == "Pole-Flip":
+            page.locator("#closest").click()
+            assert page.locator("#hand").is_checked()
+            assert int(page.locator("#path").input_value()) % 2000 == 1000
+    page.close()
+    assert not errors, errors
+
 
 
 def check_restore(browser):
@@ -64,6 +97,7 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="msedge", headless=True)
         check_previews(browser)
+        check_automata(browser)
         check_restore(browser)
         browser.close()
-        print("Static previews and WebGL recovery passed.")
+        print("Static previews, automata controls and WebGL recovery passed.")

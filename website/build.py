@@ -155,9 +155,44 @@ def bundle():
             if PROJECTS / family / "source/viewer.py" in tracked:
                 for name in ("viewer_pages.py", "shell.html", "render.css", "notes.css", "lighting.html", "display.html"):
                     bundle.write(controls.with_name(name), family + "/source/" + name)
+            if family in {"Pole-Flip", "Crossweave", "Step-Key"}:
+                shared = ROOT / "Tools/Automata"
+                for name in ("workshop.py", "automata_studio.py", "automata_view.py", "automata.template"):
+                    bundle.write(shared / name, family + "/source/" + name)
+                if family != "Step-Key":
+                    bundle.write(shared / "drive.py", family + "/source/drive.py")
+                for name in ("build/three.min.js", "LICENSE"):
+                    bundle.write(ROOT / "Tools/Originals/package" / name, family + "/source/package/" + name)
             for name in ("LICENSE", "CREDITS.md"):
                 bundle.write(ROOT / name, family + "/" + name)
     shutil.copytree(WEB / "assets", DOCS / "studio", dirs_exist_ok=True)
+
+
+def hexa_redirects():
+    """Keep the original project and its Patterns bookmark usable after the split."""
+    for old, parcours, mini in (
+        ("hexa/index.html", "../hexa-parcours/", "../hexa-mini/"),
+        ("files/Hexa/Review.html", "../HEXA-Parcours/Review.html", "../HEXA-Mini/Review.html"),
+        ("files/Hexa/Notes.html", "../HEXA-Parcours/Notes.html", "../HEXA-Mini/Notes.html"),
+    ):
+        path = SITE / old
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            '<!doctype html><html lang="en"><meta charset="utf-8"><title>HEXA</title>'
+            f'<a id="course" href="{parcours}">HEXA Parcours</a> · '
+            f'<a id="mini" href="{mini}">HEXA Mini</a>'
+            '<script>location.replace(document.getElementById('
+            '["#patterns","#hexa-patterns"].includes(location.hash) ? "mini" : "course").href)</script></html>',
+            encoding="utf-8",
+        )
+
+    # Retain both project folders for existing links to the combined download.
+    with ZipFile(SITE / "files/Hexa/Hexa.zip", "w", ZIP_DEFLATED) as combined:
+        for family in ("HEXA-Parcours", "HEXA-Mini"):
+            with ZipFile(SITE / "files" / family / (family + ".zip")) as source:
+                for name in source.namelist():
+                    with source.open(name) as part, combined.open(name, "w") as out:
+                        shutil.copyfileobj(part, out)
 
 
 def tower_redirects():
@@ -233,4 +268,5 @@ if __name__ == "__main__":
     bundle()
     subprocess.run([sys.executable, "-m", "zensical", "build", "--clean", "--strict"], check=True)
     tower_redirects()
+    hexa_redirects()
     verify()

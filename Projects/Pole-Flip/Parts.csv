@@ -1,0 +1,21 @@
+Part,Qty,Stock,Width or diameter mm,Depth mm,Thickness or length mm,Drawings
+Back,1,Ply,620.0,266.0,9,Ply-9mm-1.dxf
+DriveFrame,1,Ply,620.0,266.0,12,Ply-12mm-1.dxf
+Deck,1,Ply,620.0,266.0,9,Ply-9mm-1.dxf
+TimingWheel,2,Ply,167.577,167.577,9,Ply-9mm-1.dxf
+InputWheel,1,Ply,231.582,231.582,9,Ply-9mm-1.dxf
+SunAxle,2,Hardwood dowel,12,,42.5,
+CrankAxle,1,Hardwood dowel (mill DriveTip on final 12 mm),12,,63,
+Thrust,6,Acetal,22.0,22.0,1,Acetal-1mm-1.dxf
+SideCap,1,Ply,181.0,266.0,18,Ply-18mm-1.dxf
+Window,1,Acrylic,438.0,266.0,5,Acrylic-5mm-1.dxf
+LidMagnet,4,Neodymium,10,,4,
+Keeper,4,Mild steel,10,,1.5,
+Handle,1,Ply,90.0,30.0,12,Ply-12mm-1.dxf
+HandlePeg,1,Hardwood dowel,10,,46,
+PalmGrip,1,Hardwood,28.0,28.0,34,Hardwood-34mm-1.dxf
+Sun,2,Ply,87.564,87.564,12,Ply-12mm-1.dxf
+Race,1,Ply,438.0,266.0,7,Ply-7mm-1.dxf
+RaceFace,1,Ply,438.0,266.0,6,Ply-6mm-1.dxf
+Traveller,3,Ply,87.564,87.564,12,Ply-12mm-1.dxf
+GuidePin,9,Polished dowel,3,,15,
