@@ -286,7 +286,7 @@ catch{
 }
 if(renderer) start();
 function start(){
- const cascade=data.name==='Three-Gear-Cascade',key=data.name==='Step-Key',weave=!cascade&&!key;
+ const cascade=data.name==='Three-Gear-Cascade',key=data.name==='Step-Key',tides=data.name==='Twin-Tides',weave=data.name==='Crossweave';
  const canvas=renderer.domElement;
  canvas.tabIndex=0;
  canvas.setAttribute('aria-label','3D assembly. Arrow keys rotate, plus and minus zoom.');
@@ -335,14 +335,14 @@ function start(){
   parts.push({o,k,c,g,l,base:new T.Matrix4().set(...m.flat())})
  }
  let phase=data.initial,mode='case',zoom=1,yaw,pitch,extent,target,pan=new T.Vector3(),running=false,until=0,frameId=0,time,drag;
- if(cascade){
+ if(cascade||tides){
   const button=document.createElement('button');
   button.dataset.mode='guide';
-  button.textContent='Guide';
+  button.textContent=tides?'Wheels':'Guide';
   document.querySelector('[data-mode="parts"]').before(button)
  }
- const total=cascade?1800:720;
- const counts=cascade?[3,2,1]:weave?[5,1]:[4,1];
+ const total=cascade?1800:tides?1080:720;
+ const counts=cascade?[3,2,1]:tides?[5,3,1]:weave?[5,1]:[4,1];
   const hand=new T.Group();
  if(cascade){
  for(const [inner,opacity] of [[0,.16],[43.5,.9]]){
@@ -367,9 +367,11 @@ function start(){
    if(g&&/^(ball|counter|carrier)/.test(g)&&Number(g.slice(-1))>=n)o.visible=false;
    if(mode==='open'&&(c==='Glass'||k==='Keeper'||(weave&&(l===6||k==='Star'))))o.visible=false;
    if(o.userData.marker)o.userData.marker.visible=mode==='guide';
-   if(mode==='guide')o.visible=o.visible&&['Deck','GuidePin','Sun'].includes(k);
+   if(tides&&mode==='open')o.visible=o.visible&&l<3;
+   if(mode==='guide')o.visible=o.visible&&(tides?l<2:['Deck','GuidePin','Sun'].includes(k));
    if(mode==='drive'){
     if(key)o.visible=o.visible&&['Back','Return','LowTurn','HighTurn','Pier','Marble','Plinth'].includes(k);
+    else if(tides)o.visible=l<0;
     else if(cascade)o.visible=l<0||['SunAxle','CrankAxle','DriveTip','Handle','HandlePeg','PalmGrip'].includes(k);
     else o.visible=l<0||['LeftAxle','CrankAxle'].includes(k)
    }
@@ -392,6 +394,9 @@ function start(){
   }else if(cascade){
    const f=p*2%1;
    $('state').textContent='Teal gear · '+(Math.min(f,1-f)<.04?'At the crossing':p<.5?'Left wheel':'Right wheel')
+  }else if(tides){
+   const x=tracks.counter0.elements[12];
+   $('state').textContent='Red boat · '+(Math.abs(x)<12?'At the crossing':x<0?'Rainier':'St. Helens')
   }else $('state').textContent='Red counter · '+(Math.abs(Math.sin(p*2*Math.PI))<.24?'At the crossing':p<.5?'Left wheel':'Right wheel');
   draw()
  }
@@ -424,10 +429,10 @@ function start(){
   $('handLabel').hidden=$('closest').hidden=!cascade||mode!=='case';
   $('separation').hidden=mode!=='parts';
   $('hint').textContent={
-    case:cascade?'Drag the grip clockwise. Closest pass shows a 90 mm circle around it at the window edge.':key?'Click the key or choose Press once. A full stroke moves each marble one step.':'Drag the red crank by its grip. The slider lets you examine a handoff slowly.',
-    open:cascade?'Point the handle to the right, then lift the clear lid straight up.':key?'The front window and roof lift off separately.':'Both slotted wheels are hidden. Move the slider to see how each runner follows the figure-eight channel.',
-    drive:cascade?'The 56-tooth input drives the right 40-tooth timing wheel. The left one turns the other way.':key?'The highest ledge feeds the rear lane. The two sloping end blocks turn the marble back towards the first step.':'Two equal gears behind the deck keep the shafts turning at the same speed in opposite directions.',
-    guide:'The travelling gears are hidden. Choose one traveller and move the slider through the middle to follow its three dowels.',
+    case:tides?'Drag the gold handle or press Play. Three turns take each boat round both islands.':cascade?'Drag the grip clockwise. Closest pass shows a 90 mm circle around it at the window edge.':key?'Click the key or choose Press once. A full stroke moves each marble one step.':'Drag the red crank by its grip. The slider lets you examine a handoff slowly.',
+    open:tides?'The boats and water lift away here. Each dark runner follows the channel with a brass pin sticking up through the slot.':cascade?'Point the handle to the right, then lift the clear lid straight up.':key?'The front window and roof lift off separately.':'Both slotted wheels are hidden. Move the slider to see how each runner follows the figure-eight channel.',
+    drive:tides?'The small input gear drives the right wheel. The two large gears turn the slotted wheels in opposite directions.':cascade?'The 56-tooth input drives the right 40-tooth timing wheel. The left one turns the other way.':key?'The highest ledge feeds the rear lane. The two sloping end blocks turn the marble back towards the first step.':'Two equal gears behind the deck keep the shafts turning at the same speed in opposite directions.',
+    guide:tides?'The slots push the sleeves from below. At the crossing, a sleeve leaves one wheel and enters the other.':'The travelling gears are hidden. Choose one traveller and move the slider through the middle to follow its three dowels.',
     parts:'Drag Separation to spread the layers along the assembly axis.'
   }[name];
   position();fit()
@@ -449,7 +454,7 @@ function start(){
  }
  function once(){
   if(key){phase=Math.floor(phase*4+.00001)/4;go(phase+.25)}
-  else go(phase+(cascade?360:30)/total)
+  else go(phase+(cascade||tides?360:30)/total)
  }
  $('hand').onchange=position;
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
@@ -472,8 +477,8 @@ function start(){
  }
  function angle(){
   const r=ray.ray.clone().applyMatrix4(world.clone().invert());
-  const v=r.intersectPlane(new T.Plane(new T.Vector3(0,0,1),-(cascade?81:88)),new T.Vector3());
-  return v?Math.atan2(v.y,v.x-(cascade?272:84)):0
+  const v=r.intersectPlane(new T.Plane(new T.Vector3(0,0,1),-(cascade?81:tides?87:88)),new T.Vector3());
+  return v?Math.atan2(v.y,v.x-(cascade?272:tides?224:84)):0
  }
  canvas.onpointerdown=e=>{
   canvas.setPointerCapture(e.pointerId);cast(e);
