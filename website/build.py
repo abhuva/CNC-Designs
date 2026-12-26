@@ -155,7 +155,7 @@ def bundle():
             if PROJECTS / family / "source/viewer.py" in tracked:
                 for name in ("viewer_pages.py", "shell.html", "render.css", "notes.css", "lighting.html", "display.html"):
                     bundle.write(controls.with_name(name), family + "/source/" + name)
-            if family in {"Pole-Flip", "Crossweave", "Step-Key"}:
+            if family in {"Three-Gear-Cascade", "Crossweave", "Step-Key"}:
                 shared = ROOT / "Tools/Automata"
                 for name in ("workshop.py", "automata_studio.py", "automata_view.py", "automata.template"):
                     bundle.write(shared / name, family + "/source/" + name)
@@ -195,19 +195,29 @@ def hexa_redirects():
                         shutil.copyfileobj(part, out)
 
 
-def tower_redirects():
-    """Keep previously shared ramp bookmarks and downloads working on GitHub Pages."""
-    for old, new in (("cascade/index.html", "../tower/"),
-                     ("files/Cascade/Review.html", "../Tower/Review.html")):
-        path = SITE / old
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(
-            f'<!doctype html><html lang="en"><meta charset="utf-8"><title>Tower</title>'
-            f'<meta http-equiv="refresh" content="0;url={new}">'
-            f'<a href="{new}">Open Tower</a></html>',
-            encoding="utf-8",
-        )
-    shutil.copyfile(SITE / "files/Tower/Tower.zip", SITE / "files/Cascade/Cascade.zip")
+def renamed_projects():
+    """Keep earlier project bookmarks and downloads working on GitHub Pages."""
+    for old, new, title in (("Cascade", "Tower", "Tower"),
+                            ("Pole-Flip", "Three-Gear-Cascade", "Three-Gear Cascade")):
+        source, target = SITE / "files" / new, SITE / "files" / old
+        target.mkdir(parents=True, exist_ok=True)
+        pages = [(SITE / old.lower() / "index.html", f"../{new.lower()}/")]
+        for page in ("Review.html", "Notes.html"):
+            if (source / page).exists():
+                pages.append((target / page, f"../{new}/{page}"))
+        shutil.copyfile(source / f"{new}.zip", target / f"{old}.zip")
+        if old == "Pole-Flip":
+            for asset in ("Parts.csv", "Setup.svg", f"{new}.step", f"{new}.png"):
+                shutil.copyfile(source / asset, target / asset.replace(new, old))
+            shutil.copytree(source / "DXF", target / "DXF", dirs_exist_ok=True)
+        for path, url in pages:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(
+                f'<!doctype html><html lang="en"><meta charset="utf-8"><title>{title}</title>'
+                f'<meta http-equiv="refresh" content="0;url={url}">'
+                f'<a href="{url}">Open {title}</a></html>',
+                encoding="utf-8",
+            )
 
 
 class Links(HTMLParser):
@@ -267,6 +277,6 @@ if __name__ == "__main__":
     generate()
     bundle()
     subprocess.run([sys.executable, "-m", "zensical", "build", "--clean", "--strict"], check=True)
-    tower_redirects()
+    renamed_projects()
     hexa_redirects()
     verify()

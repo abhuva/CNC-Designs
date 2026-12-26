@@ -18,7 +18,7 @@ def check_previews(browser):
         };
     """)
     for folder in ("Finger-Cascade", "Flip-Flop", "HEXA-Parcours", "HEXA-Mini", "Tower",
-                   "Crossweave", "Step-Key", "Pole-Flip"):
+                   "Crossweave", "Step-Key", "Three-Gear-Cascade"):
         page.goto((PROJECTS / folder / "Review.html").as_uri())
         assert page.locator("#fallback").is_visible(), folder
         assert page.locator("#fallback").evaluate("img => img.naturalWidth > 0"), folder
@@ -37,7 +37,7 @@ def check_automata(browser):
     page = browser.new_page(viewport={"width": 1000, "height": 700})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    for folder, mode in (("Step-Key", "drive"), ("Pole-Flip", "guide"), ("Crossweave", "open")):
+    for folder, mode in (("Step-Key", "drive"), ("Three-Gear-Cascade", "guide"), ("Crossweave", "open")):
         page.goto((PROJECTS / folder / "Review.html").as_uri())
         assert page.evaluate("renderer && renderer.info.render.calls > 0"), folder
         page.locator("#path").evaluate("""slider => {
@@ -54,9 +54,19 @@ def check_automata(browser):
                 .filter(name => /^(ball|carrier|counter)/.test(name)))];
         }""")
         assert len(groups) == 1 and groups[0].endswith("0"), (folder, groups)
+        if folder == "Crossweave":
+            visible = """() => {
+                const objects = scene.children.find(obj => obj.isGroup).children;
+                return data.parts.filter((_, i) => objects[i].visible).map(part => part[0]);
+            }"""
+            parts = page.evaluate(visible)
+            assert "Star" not in parts and "Window" not in parts
+            assert {"GuideFence", "IslandL", "IslandR", "Runner", "Counter"} <= set(parts)
         page.locator('[data-mode="case"]').click()
-        assert page.locator("#closest").is_visible() == (folder == "Pole-Flip")
-        if folder == "Pole-Flip":
+        if folder == "Crossweave":
+            assert page.evaluate(visible).count("Star") == 2
+        assert page.locator("#closest").is_visible() == (folder == "Three-Gear-Cascade")
+        if folder == "Three-Gear-Cascade":
             page.locator("#closest").click()
             assert page.locator("#hand").is_checked()
             assert int(page.locator("#path").input_value()) % 2000 == 1000

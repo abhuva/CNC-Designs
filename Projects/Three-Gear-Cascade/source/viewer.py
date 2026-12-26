@@ -6,8 +6,8 @@ if not (src/'workshop.py').exists():
 from automata_view import pages
 
 pages(Path(__file__).resolve().parent,dict(
-    TITLE="Pole Flip", REVISION="R04", BADGE="Side crank · Three gears", HEADING="Follow the teal gear",
-    GUIDE="Turn the handle on the right. Follow one colour as it passes between the wheels, then try it with all three.",
+    TITLE="Three-Gear Cascade", REVISION="R04", BADGE="Mechanical toy", HEADING="Juggling in wood",
+    GUIDE="Turn the crank or press Play. Three coloured gears trace a three-ball cascade. Guide shows what steers them through the middle.",
     DRIVE="Drive", ONCE="One turn", INPUT="Crank", CHOICE="Travellers",
     LIMIT="The motion follows the calculated path. Check the handoff with one gear before loading the other two."
 ))

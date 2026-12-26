@@ -2,7 +2,7 @@
 from model import *
 
 svg=['<svg xmlns="http://www.w3.org/2000/svg" width="470mm" height="316mm" viewBox="-235 -158 470 316">',
-     '<title>Pole Flip R04 · Starting positions, crank pointing right</title>']
+     '<title>Three-Gear Cascade R04 · Starting positions, crank pointing right</title>']
 def poly(p,fill,color='#4c3728',stroke=.45):
     points=' '.join(f'{x:.3f},{-y:.3f}' for x,y in p.exterior.coords)
     svg.append(f'<polygon points="{points}" fill="{fill}" stroke="{color}" stroke-width="{stroke}"/>')
@@ -28,7 +28,7 @@ for i,(t,color) in enumerate(zip(offsets,['#107b77','#f4ac27','#98d5b5'])):
     dot(x,y,7.5,'white')
     label(x,y-2.5,str(i+1),7)
     for u,v in pin_centres(t):dot(u,v,1.5,'#fff')
-label(-160,141,'POLE FLIP   /   R04     •     START',6)
+label(-145,141,'THREE-GEAR CASCADE   /   R04     •     START',5.5)
 label(160,141,'CRANK POINTS RIGHT   →',5)
 label(118,-146,'Print at 100%   /   Check 160 mm between shafts',5.2)
 svg.append('<path d="M-218 149 H-118 M-218 146v6 M-118 146v6" stroke="#263c3a" fill="none" stroke-width=".6"/>')

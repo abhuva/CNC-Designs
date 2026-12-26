@@ -23,11 +23,11 @@ Projects/HEXA-*/Notes.html linguist-generated=true
 Projects/HEXA-*/source/package/build/three.min.js -diff linguist-vendored=true
 
 # Generated from the project scripts and Tools/Automata.
-Projects/Pole-Flip/DXF/*.dxf -diff linguist-generated=true
-Projects/Pole-Flip/*.step -diff linguist-generated=true
-Projects/Pole-Flip/assembly.json -diff linguist-generated=true
-Projects/Pole-Flip/Review.html -diff linguist-generated=true
-Projects/Pole-Flip/Notes.html linguist-generated=true
+Projects/Three-Gear-Cascade/DXF/*.dxf -diff linguist-generated=true
+Projects/Three-Gear-Cascade/*.step -diff linguist-generated=true
+Projects/Three-Gear-Cascade/assembly.json -diff linguist-generated=true
+Projects/Three-Gear-Cascade/Review.html -diff linguist-generated=true
+Projects/Three-Gear-Cascade/Notes.html linguist-generated=true
 Projects/Crossweave/DXF/*.dxf -diff linguist-generated=true
 Projects/Crossweave/*.step -diff linguist-generated=true
 Projects/Crossweave/assembly.json -diff linguist-generated=true

@@ -1,12 +1,14 @@
-# Pole Flip · R04
+# Three-Gear Cascade · R04
 
 **Three travelling gears · right-hand crank · 620 × 266 × 97 mm · unbuilt**
 
-![Three travelling gears and a longer handle on a rectangular tabletop case](Pole-Flip.png)
+![Three travelling gears and a longer handle on a rectangular tabletop case](Three-Gear-Cascade.png)
 
-[Render](Review.html) · [Design notes](Notes.html) · [STEP](Pole-Flip.step) · [Setup sheet](Setup.svg) · [Parts](Parts.csv) · [DXF sheets](DXF/)
+[Render](Review.html) · [Design notes](Notes.html) · [STEP](Three-Gear-Cascade.step) · [Setup sheet](Setup.svg) · [Parts](Parts.csv) · [DXF sheets](DXF/)
 
-Choose one colour to follow. Slow down before the crossing and see which side the gear takes. Start with one traveller, then try two and three. The hand can keep circling in one direction while the gears change sides.
+Three-Gear Cascade is a hand-cranked juggling toy. Three coloured gears take turns crossing the middle, tracing the pattern of a three-ball cascade. It’s a little mechanical curiosity for jugglers and for kids who like figuring out how things work.
+
+The interesting bit is the handoff. How does a gear leave one wheel and find the other? Switch to **Guide** in the viewer to see the three pins underneath each gear travel through the grooves.
 
 R04 returns to three colours. The 438 × 266 mm play window and pin paths come from R03. A straight side panel replaces the round extension and its insert. The 620 mm back, frame and deck run the length of the box. Use this revision’s drawings together.
 

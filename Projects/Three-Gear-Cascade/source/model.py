@@ -1,4 +1,4 @@
-"""Pole Flip R04. Three travellers and a long side crank on a rectangular base."""
+"""Three-Gear Cascade R04. Three travellers and a long side crank on a rectangular base."""
 from pathlib import Path
 import sys
 src=Path(__file__).resolve().parent
@@ -6,7 +6,7 @@ if not (src/'workshop.py').exists():
     sys.path.insert(0,str(src.parents[2]/'Tools'/'Automata'))
 from side_drive import *
 
-d=Design(__file__,'Pole-Flip',[.17,-1,1.65])
+d=Design(__file__,'Three-Gear-Cascade',[.17,-1,1.65])
 outer,seats=drive(d)
 S,P=20,20
 R=2*(S+P)                         # pitch radii add to the orbit radius

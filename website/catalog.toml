@@ -78,13 +78,13 @@ summary = "Turn a tile and follow the lines to see where a loop closes or a new 
 status = "Workshop study · fit and durability untested"
 
 [[project]]
-slug = "pole-flip"
-title = "Pole Flip"
-folder = "Pole-Flip"
-image = "Pole-Flip.png"
+slug = "three-gear-cascade"
+title = "Three-Gear Cascade"
+folder = "Three-Gear-Cascade"
+image = "Three-Gear-Cascade.png"
 revision = "R04"
 size = "620 × 266 mm · tabletop"
-summary = "Turn the side crank and follow one of three coloured gears as it changes sides."
+summary = "A hand-cranked juggling toy. Three coloured gears trace a three-ball cascade."
 status = "Hand automaton · bench tests pending"
 
 [[project]]
