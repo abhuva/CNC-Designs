@@ -155,7 +155,7 @@ def bundle():
             if PROJECTS / family / "source/viewer.py" in tracked:
                 for name in ("viewer_pages.py", "shell.html", "render.css", "notes.css", "lighting.html", "display.html"):
                     bundle.write(controls.with_name(name), family + "/source/" + name)
-            if family in {"Three-Gear-Cascade", "Crossweave", "Step-Key"}:
+            if family in {"Three-Gear-Cascade", "Crossweave", "Twin-Tides", "Step-Key"}:
                 shared = ROOT / "Tools/Automata"
                 for name in ("workshop.py", "automata_studio.py", "automata_view.py", "automata.template"):
                     bundle.write(shared / name, family + "/source/" + name)

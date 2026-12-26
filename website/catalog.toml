@@ -98,6 +98,16 @@ summary = "Trace one of five coloured counters as it changes wheels and travels 
 status = "Hand automaton · bench tests pending"
 
 [[project]]
+slug = "twin-tides"
+title = "Twin Tides"
+folder = "Twin-Tides"
+image = "Twin-Tides.png"
+revision = "R01"
+size = "493 × 232 mm · tabletop"
+summary = "Five little boats sail a figure eight between two mountain islands. The drive is hidden under the water."
+status = "Hand automaton · bench tests pending"
+
+[[project]]
 slug = "step-key"
 title = "Step Key"
 folder = "Step-Key"

@@ -1,0 +1,32 @@
+Part,Qty,Stock,Width or diameter mm,Depth mm,Thickness or length mm,Drawings
+Back,1,Ply,493.0,232.0,9,Ply-9mm-1.dxf
+DriveFrame,1,Ply,493.0,232.0,12,Ply-12mm-1.dxf
+Deck,1,Ply,493.0,232.0,6,Ply-6mm-1.dxf
+TimingWheel,2,Ply,175.578,175.295,9,Ply-9mm-1.dxf
+InputWheel,1,Ply,119.57,119.57,9,Ply-9mm-1.dxf
+HubTube,2,Acetal,18.0,18.0,26,Acetal-26mm-1.dxf
+HubWasher,4,Acetal,24.0,24.0,1,Acetal-1mm-1.dxf
+Thrust,2,Acetal,22.0,22.0,1,Acetal-1mm-1.dxf
+Post,2,Fixed hardwood dowel,12,,49,
+CrankAxle,1,Hardwood dowel (mill DriveTip on final 12 mm),12,,71,
+Star,2,Ply,166.024,166.024,9,Ply-9mm-1.dxf
+Rim,1,Ply,493.0,232.0,10,Ply-10mm-1.dxf
+GuideEdge,1,Ply,493.0,232.0,6,Ply-6mm-1.dxf
+GuideL,1,Ply,141.483,130.599,6,Ply-6mm-1.dxf
+GuideR,1,Ply,141.483,130.599,6,Ply-6mm-1.dxf
+WaterEdge,1,Ply,374.0,232.0,6,Ply-6mm-1.dxf
+WaterL,1,Ply,150.8,139.2,6,Ply-6mm-1.dxf
+WaterR,1,Ply,150.8,139.2,6,Ply-6mm-1.dxf
+SideCap,1,Ply,119.0,232.0,12,Ply-12mm-1.dxf
+Shore,1,Relief,374.0,232.0,12,Relief-12mm-1.dxf
+Rainier,1,Relief,108.0,108.0,36,Relief-36mm-1.dxf
+StHelens,1,Relief,108.0,108.0,30,Relief-30mm-1.dxf
+Runner,5,Acetal,30.0,10.0,5.5,Acetal-5.5mm-1.dxf
+Sleeve,5,Acetal,12.0,12.0,10,Acetal-10mm-1.dxf
+Pin,5,Brass rod,3,,30,
+Hull,5,Hardwood,28.398,17.4,7,Hardwood-7mm-1.dxf
+Cabin,5,Hardwood,13.0,11.0,4,Hardwood-4mm-1.dxf
+Funnel,5,Walnut dowel,4,,3,
+Handle,1,Ply,59.0,24.0,12,Ply-12mm-1.dxf
+HandlePeg,1,Hardwood dowel,10,,44,
+PalmGrip,1,Hardwood,24.0,24.0,32,Hardwood-32mm-1.dxf
