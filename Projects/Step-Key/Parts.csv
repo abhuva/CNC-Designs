@@ -1,0 +1,28 @@
+Part,Qty,Stock,Width or diameter mm,Depth mm,Thickness or length mm,Drawings
+Plinth,1,Ply,350.0,196.0,12,Ply-12mm-1.dxf
+Back,1,Ply,324.0,196.0,9,Ply-9mm-1.dxf
+Divider,1,Ply,216.0,164.0,6,Ply-6mm-1.dxf
+Return,1,Hardwood,216.0,34.0,20,Hardwood-20mm-1.dxf
+Side,4,Ply,22.0,190.0,18,Ply-18mm-1.dxf
+Shim,2,Ply,22.0,190.0,4,Ply-4mm-1.dxf
+Edge,2,Ply,22.0,190.0,6,Ply-6mm-1.dxf
+LidMagnet,8,Neodymium,10,,4,
+Keeper,8,Mild steel,10,,1.5,
+Window,1,Acrylic,324.0,196.0,5,Acrylic-5mm-1.dxf
+RoofSeat,2,Ply,22.0,46.0,6,Ply-6mm-1.dxf
+Roof,1,Acrylic,324.0,55.0,5,Acrylic-5mm-1.dxf
+Pier,2,Hardwood,32.0,100.0,46,Hardwood-46mm-1.dxf
+LowTurn,1,SlopeBlank,32.0,46.0,24.2,SlopeBlank-25mm-1.dxf
+HighTurn,1,SlopeBlank,32.0,46.0,53.28,SlopeBlank-54mm-1.dxf
+Ledge0,1,Hardwood,24.0,31.0,20,Hardwood-20mm-1.dxf
+Ledge1,1,Hardwood,24.0,43.0,20,Hardwood-20mm-1.dxf
+Ledge2,1,Hardwood,24.0,55.0,20,Hardwood-20mm-1.dxf
+Ledge3,1,Hardwood,24.0,67.0,20,Hardwood-20mm-1.dxf
+Ledge4,1,Hardwood,24.0,79.0,20,Hardwood-20mm-1.dxf
+Lift,1,Ply,166.8,98.0,18,Ply-18mm-1.dxf
+Stop,2,Hardwood,20.0,12.0,20,Hardwood-20mm-1.dxf
+Lever,1,Ply,116.0,20.0,18,Ply-18mm-1.dxf
+Touch,1,Ply,70.0,42.0,12,Ply-12mm-1.dxf
+Cheek,2,Ply,32.0,54.0,12,Ply-12mm-1.dxf
+Fulcrum,1,Hardwood dowel,10,,46,
+Marble,4,Glass ball,16,,sphere,

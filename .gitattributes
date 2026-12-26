@@ -14,3 +14,27 @@ Projects/Contour/source/*.json -diff linguist-generated=true
 Projects/Contour/source/package/three.min.js -diff linguist-vendored=true
 Projects/Contour/Review.html -diff linguist-generated=true
 Projects/Contour/Notes.html linguist-generated=true
+
+# HEXA exports are generated from each project's source folder.
+Projects/HEXA-*/DXF/*.dxf -diff linguist-generated=true
+Projects/HEXA-*/assembly.json -diff linguist-generated=true
+Projects/HEXA-*/Review.html -diff linguist-generated=true
+Projects/HEXA-*/Notes.html linguist-generated=true
+Projects/HEXA-*/source/package/build/three.min.js -diff linguist-vendored=true
+
+# Generated from the project scripts and Tools/Automata.
+Projects/Pole-Flip/DXF/*.dxf -diff linguist-generated=true
+Projects/Pole-Flip/*.step -diff linguist-generated=true
+Projects/Pole-Flip/assembly.json -diff linguist-generated=true
+Projects/Pole-Flip/Review.html -diff linguist-generated=true
+Projects/Pole-Flip/Notes.html linguist-generated=true
+Projects/Crossweave/DXF/*.dxf -diff linguist-generated=true
+Projects/Crossweave/*.step -diff linguist-generated=true
+Projects/Crossweave/assembly.json -diff linguist-generated=true
+Projects/Crossweave/Review.html -diff linguist-generated=true
+Projects/Crossweave/Notes.html linguist-generated=true
+Projects/Step-Key/DXF/*.dxf -diff linguist-generated=true
+Projects/Step-Key/*.step -diff linguist-generated=true
+Projects/Step-Key/assembly.json -diff linguist-generated=true
+Projects/Step-Key/Review.html -diff linguist-generated=true
+Projects/Step-Key/Notes.html linguist-generated=true
