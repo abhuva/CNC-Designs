@@ -20,7 +20,9 @@ DOCS = WEB / "generated"
 SITE = ROOT / "site"
 REPO = "https://github.com/abhuva/CNC-Designs"
 PROJECTS = ROOT / "Projects"
-catalog = tomllib.loads((WEB / "catalog.toml").read_text(encoding="utf-8"))["project"]
+data = tomllib.loads((WEB / "catalog.toml").read_text(encoding="utf-8"))
+catalog = data["project"]
+categories = data["categories"]
 routes = {item["folder"]: item["slug"] for item in catalog}
 tracked = subprocess.check_output(
     ["git", "ls-files", "-z", "--", "Projects"], cwd=ROOT
@@ -69,6 +71,12 @@ def project_notes(folder):
 
 
 def generate():
+    projects = [item for item in catalog if not item.get("parent")]
+    for item in projects:
+        tags = item.get("categories", [])
+        if not tags or len(set(tags)) != len(tags) or not set(tags) <= categories.keys():
+            raise ValueError(f"Check catalogue categories for {item['slug']}: {tags}")
+        item["category_names"] = [categories[tag] for tag in tags]
     for item in catalog:
         folder = item["folder"]
         item["family"] = folder.split("/")[0]
@@ -95,25 +103,25 @@ def generate():
         for asset in (item["image"], "Review.html", "Notes.html", "README.md"):
             if PROJECTS / folder / asset not in tracked:
                 raise ValueError(f"{folder}/{asset} is missing from Git")
-    write_page("", "CNC Designs", "", kind="home", projects=[i for i in catalog if not i.get("parent")])
+    groups = [
+        dict(stage=stage, title=title, projects=[p for p in projects if p["released"] == released])
+        for stage, title, released in (("built", "Finished builds", True), ("draft", "Drafts", False))
+    ]
+    filters = [{"key": key, "name": label} for key, label in categories.items()]
+    featured = next(p for p in projects if p["slug"] == "marble-plate")
+    write_page("", "EigenArts sketchbook", "", kind="home", groups=groups, categories=filters,
+               featured=featured)
     for item in catalog:
         alt = [v for v in catalog if v["family"] == item["family"] and v != item]
         body = project_notes(item["folder"])
         body = re.sub(r"^!\[.*?\]\(" + re.escape("../" + item["files"] + "/" + item["image"]) + r"\)$", "", body, flags=re.M)
         write_page(item["slug"], item["title"], body, kind="project", design=item, related=alt)
-    workshop = []
-    for name in ("Construction-Principles", "CNC-Tolerances", "Materials"):
-        text = read(ROOT / "Documentation" / (name + ".md"))
-        text = text.replace("../Projects/Domino-Board/README.md", "../domino-board/index.md")
-        text = text.replace("../Library/Materials/", REPO + "/tree/main/Library/Materials")
-        workshop.append("#" + text)
-    workshop.append("## Component library\n\n" + "\n".join(
-        f"- [{read(path).splitlines()[0].lstrip('# ')}]({REPO}/blob/main/{path.relative_to(ROOT).as_posix()})"
-        for path in sorted((ROOT / "Library").glob("*/*.md"))
-    ))
-    workshop.append("## Licence and credits\n\n" + read(ROOT / "CREDITS.md").split("\n", 1)[1].replace(
-        "(LICENSE)", f"({REPO}/blob/main/LICENSE)"))
-    write_page("workshop", "Workshop", "\n\n".join(workshop), kind="workshop")
+    # Drop the old generated page when rebuilding an existing checkout.
+    (DOCS / "workshop/index.md").unlink(missing_ok=True)
+    about = read(WEB / "about.md")
+    write_page("about", "About", about, kind="about", description=about.split("\n", 1)[0])
+    credits = read(ROOT / "CREDITS.md").split("\n", 1)[1].replace("(LICENSE)", f"({REPO}/blob/main/LICENSE)")
+    write_page("credits", "Licence and credits", credits, kind="credits")
 
 
 def bundle():
@@ -166,6 +174,18 @@ def bundle():
             for name in ("LICENSE", "CREDITS.md"):
                 bundle.write(ROOT / name, family + "/" + name)
     shutil.copytree(WEB / "assets", DOCS / "studio", dirs_exist_ok=True)
+
+
+def workshop_redirect():
+    """Keep bookmarks to the former Workshop page and its sharing terms usable."""
+    path = SITE / "workshop/index.html"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        '<!doctype html><html lang="en"><meta charset="utf-8"><title>About</title>'
+        '<a href="../about/">About</a> · <a href="../credits/">Licence and credits</a>'
+        '<script>location.replace(location.hash === "#licence-and-credits" ? "../credits/" : "../about/")</script></html>',
+        encoding="utf-8",
+    )
 
 
 def hexa_redirects():
@@ -279,4 +299,5 @@ if __name__ == "__main__":
     subprocess.run([sys.executable, "-m", "zensical", "build", "--clean", "--strict"], check=True)
     renamed_projects()
     hexa_redirects()
+    workshop_redirect()
     verify()

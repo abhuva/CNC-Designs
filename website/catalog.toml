@@ -1,130 +1,151 @@
+[categories]
+juggling = "Juggling props"
+movement = "Guided movement"
+fidgets = "Fidgets"
+mechanical = "Mechanical toys"
+patterns = "Puzzles & patterns"
+runs = "Ball runs"
+
 [[project]]
 slug = "domino-board"
+categories = ["juggling", "mechanical"]
 label = "Removable frame · R04"
 title = "Domino Board"
 folder = "Domino-Board"
 image = "Domino.png"
 revision = "R04"
 size = "960 × 600 mm"
-summary = "Tip the first hinged card to send a wave down one of five lanes."
+summary = "One push tips a whole row of hinged cards. How would you time the next row?"
 
 [[project]]
 slug = "marble-plate"
+categories = ["fidgets", "movement"]
 label = "Five-track version"
 title = "Marble Plate"
 folder = "Marble-Plate"
 image = "Marble-Plate.png"
 revision = "R02"
 size = "Ø280 × 25 mm"
-summary = "Guide five marbles with your fingertips around stepped wooden tracks."
+summary = "One marble for each fingertip. Can you keep all five moving round their own circles?"
 
 [[project]]
 slug = "curved-tracks"
+categories = ["juggling", "runs"]
 title = "Curved Tracks"
 folder = "Curved-Tracks"
 image = "Together.png"
 revision = "R01"
 size = "900 × 118 mm"
-summary = "Release a stageball on one slope and catch it on the other. Join lanes with magnets."
+summary = "Let go of a ball at one end. How far up the other side will it roll before you catch it?"
 
 [[project]]
 slug = "tower"
+categories = ["runs"]
 title = "Tower"
 folder = "Tower"
 image = "Tower.png"
 revision = "R02"
 size = "Ø80 ball · 728 mm modules"
-summary = "Set the ramps on a wooden frame and follow a stageball as it drops from one lane to the next."
+summary = "Follow one ball down seven ramps. Each time it drops through a slot, it rolls back the other way."
 status = "Concept · stability testing pending"
 
 [[project]]
 slug = "flip-flop"
+categories = ["runs", "mechanical"]
 title = "Flip-Flop"
 folder = "Flip-Flop"
 image = "Flip-Flop.png"
 revision = "R01"
 size = "Ø80 ball · 264 mm high"
-summary = "Drop one ball through the top. A wooden rocker sends successive drops to alternating front cups."
+summary = "The idea is to drop the same ball into the box each time and take it out with alternate hands."
 status = "Adult bench prototype · child safety unverified"
 
 [[project]]
 slug = "finger-cascade"
+categories = ["juggling", "runs"]
 title = "Finger Cascade"
 folder = "Finger-Cascade"
 image = "Finger-Cascade.png"
 revision = "R01"
 size = "350 × 280 mm · Ø16 balls"
-summary = "Alternate two piano keys to send three steel balls through a shared crossing. A mistimed pair can meet in the middle."
+summary = "Two fingers play a three-ball cascade on a pair of keys. Get the timing wrong and the balls can meet in the middle."
 status = "Prototype · launch and catch trials pending"
 
 [[project]]
 slug = "hexa-parcours"
+categories = ["movement"]
 title = "HEXA Parcours"
 folder = "HEXA-Parcours"
 image = "Hexa.png"
 revision = "R02"
 size = "450 mm · barefoot course"
-summary = "Follow a raised path or step between rock, pebbles and sand on interlocking wooden tiles."
+summary = "Could you follow a raised line with your bare feet and pick it up again after a patch of wooden pebbles?"
 status = "Workshop study · fit, grip and stability untested"
 
 [[project]]
 slug = "hexa-mini"
+categories = ["patterns"]
 title = "HEXA Mini"
 folder = "HEXA-Mini"
 image = "Patterns.png"
 revision = "R01"
 size = "60 mm · tabletop tiles"
-summary = "Turn a tile and follow the lines to see where a loop closes or a new pattern begins."
+summary = "Trace a line across the tiles with a finger. Turn one tile and see if the line comes back to where you started."
 status = "Workshop study · fit and durability untested"
 
 [[project]]
 slug = "three-gear-cascade"
+categories = ["mechanical"]
 title = "Three-Gear Cascade"
 folder = "Three-Gear-Cascade"
 image = "Three-Gear-Cascade.png"
 revision = "R04"
 size = "620 × 266 mm · tabletop"
-summary = "A hand-cranked juggling toy. Three coloured gears trace a three-ball cascade."
+summary = "One hand turns a crank. Three gears take turns crossing the middle in the pattern of a three-ball cascade."
 status = "Hand automaton · bench tests pending"
 
 [[project]]
 slug = "crossweave"
+categories = ["mechanical", "fidgets"]
 title = "Crossweave"
 folder = "Crossweave"
 image = "Crossweave.png"
 revision = "R01"
 size = "398 × 232 mm · tabletop"
-summary = "Trace one of five coloured counters as it changes wheels and travels a figure eight."
+summary = "Keep turning the handle the same way. The red counter changes direction each time it switches wheels."
 status = "Hand automaton · bench tests pending"
 
 [[project]]
 slug = "twin-tides"
+categories = ["mechanical"]
 title = "Twin Tides"
 folder = "Twin-Tides"
 image = "Twin-Tides.png"
 revision = "R01"
 size = "493 × 232 mm · tabletop"
-summary = "Five little boats sail a figure eight between two mountain islands. The drive is hidden under the water."
+summary = "Hide the wheels in the Crossweave model and the counters look like boats. Here they sail round two islands."
 status = "Hand automaton · bench tests pending"
 
 [[project]]
 slug = "step-key"
+categories = ["mechanical", "fidgets"]
 title = "Step Key"
 folder = "Step-Key"
 image = "Step-Key.png"
 revision = "R01"
 size = "350 × 196 mm · tabletop"
-summary = "Press a broad wooden key to lift four marbles a step at a time. Watch the highest marble roll back to the start."
+summary = "Your hand stays in one place. Each press of the wooden key takes the marbles one step higher."
 status = "Hand automaton · bench tests pending"
 
 [[project]]
 slug = "contour"
+categories = ["movement"]
 title = "Contour"
 folder = "Contour"
 image = "Contour-R04.png"
 revision = "R04"
 size = "188 or 488 mm travel"
-summary = "Slide your hand sideways and feel it rise and fall. Give each hand a different path to follow."
+summary = "If you can slide your hand across a table, could that same movement also lift it?"
 status = "Unbuilt · movement and stability tests pending"
 
 [[project]]
@@ -134,12 +155,13 @@ folder = "Marble-Plate/Three-Track"
 image = "Marble-Plate.png"
 revision = "R01"
 size = "Ø200 × 25 mm"
-summary = "The compact plate puts three marbles within a 40 mm finger span."
+summary = "Three fingers follow three marbles. The distance from the first groove to the third is 40 mm."
 parent = "marble-plate"
 label = "Three-track version"
 
 [[project]]
 slug = "juggleboard"
+categories = ["juggling", "movement"]
 released = true
 title = "Juggleboard"
 folder = "Juggleboard"
@@ -147,22 +169,24 @@ image = "Overview.png"
 revision = "Compact v1.0"
 status = "Final design"
 size = "600 × 960 × 36 mm"
-summary = "Roll five stageballs along fixed lanes. Separate the three layers to see how the rails support each ball."
+summary = "Roll the balls back and forth across a table. Five lanes keep them in line so you can play with the timing."
 archive = true
 
 [[project]]
 slug = "tracks"
+categories = ["juggling", "movement"]
 released = true
 title = "Tracks"
 folder = "Tracks"
 image = "Overview.png"
 revision = "Modular v1.0"
 size = "118 × 960 mm per lane"
-summary = "Start with one straight track, then join three or five with removable connectors."
+summary = "Roll a ball along a single lane, or join three or five lanes to make a wider board."
 archive = true
 
 [[project]]
 slug = "newton"
+categories = ["juggling", "movement"]
 released = true
 title = "Newton"
 folder = "Newton"
@@ -175,13 +199,14 @@ status = "Reconstructed assembly"
 
 [[project]]
 slug = "puzzle"
+categories = ["patterns"]
 released = true
 title = "Puzzle"
 folder = "Puzzle"
 image = "Overview.png"
 revision = "Four pieces"
 size = "400 × 400 mm"
-summary = "Slide four wooden shapes apart and compare the cutting layouts for full sheets and offcuts."
+summary = "Four pieces make a square. Feel along the edges for a triangle, a half circle or a trapezoid."
 archive = true
 
 [[project]]
@@ -191,7 +216,7 @@ folder = "Domino-Board/Originals"
 image = "Overview.png"
 revision = "Studies"
 size = "600 × 960 mm deck"
-summary = "Explore the first slotted deck and the separate plate and rail drawings."
+summary = "These early drawings show the slots in the board and the separate plates and rails."
 parent = "domino-board"
 label = "Early drawings"
 archive = true

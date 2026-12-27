@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if page and page.meta and page.meta.kind != "home" %}{{ page.title | e }} · {% endif %}CNC Designs</title>
-  <meta name="description" content="{{ config.site_description | e }}">
+  <title>{% if page and page.meta and page.meta.kind != "home" %}{{ page.title | e }} · {% endif %}{{ config.site_name | e }}</title>
+  <meta name="description" content="{% if page and page.meta and page.meta.kind == 'project' %}{{ page.meta.design.summary | e }}{% elif page and page.meta and page.meta.description %}{{ page.meta.description | e }}{% else %}{{ config.site_description | e }}{% endif %}">
   {% if page and page.canonical_url %}<link rel="canonical" href="{{ page.canonical_url }}">{% endif %}
   <link rel="icon" href="{{ 'studio/mark.svg' | url }}">
   <link rel="stylesheet" href="{{ 'studio/style.css' | url }}">
@@ -13,48 +13,68 @@
 {% set home = './' | url %}
 <a class="skip" href="#content">Skip to content</a>
 <header><div class="wrap bar">
-  <a class="brand" href="{{ home }}"><img alt="" width="42" height="42" src="{{ 'studio/mark.svg' | url }}">CNC Designs</a>
-  <nav aria-label="Main"><a {% if page and page.meta and page.meta.kind != 'workshop' %}class="active"{% endif %} href="{{ home }}#projects">Projects</a>
-  <a {% if page and page.meta and page.meta.kind == 'workshop' %}class="active"{% endif %} href="{{ 'workshop/' | url }}">Workshop</a>
+  <a class="brand" href="{{ home }}"><img alt="EigenArts" width="1536" height="1024" src="{{ 'studio/eigenarts.png' | url }}"></a>
+  <nav aria-label="Main"><a {% if page and page.meta and page.meta.kind in ['home', 'project'] %}class="active"{% endif %} href="{{ home }}#projects">Projects</a>
+  <a {% if page and page.meta and page.meta.kind == 'about' %}class="active" aria-current="page"{% endif %} href="{{ 'about/' | url }}">About</a>
   <a class="github" href="{{ config.repo_url }}">GitHub <span aria-hidden="true">↗</span></a></nav>
 </div></header>
 <main id="content" class="wrap">
 {% if page and page.meta and page.meta.kind == 'home' %}
 <section class="hero">
   <div>
-    <div class="eyebrow"><span class="dot"></span>CNC plans by Marc Bielert</div>
-    <h1>Functional juggling<br><em>in wood.</em></h1>
-    <p>Explore the mechanisms in 3D, download the CNC files and build your own juggling equipment.</p>
-    <a class="btn" href="#projects">Browse projects <span aria-hidden="true">↓</span></a>
+    <div class="eyebrow">Marc Bielert</div>
+    <h1>Design <em>sketchbook</em></h1>
+    <p>I build toys for play and movement. Sometimes I want to make play more inclusive. Sometimes I’m just curious to see how a design will work.</p>
+    <p>This is my sketchbook. It’s a mix of ideas, unfinished projects and fully realised builds.</p>
+    <p>All my designs are open source. You’re free to <a href="credits/">share them</a>.</p>
   </div>
-  <div class="featured"><a class="drawing" href="files/Marble-Plate/Review.html" aria-label="View the five-track Marble Plate in 3D"><img src="studio/plate.svg" width="590" height="370" alt="Five-track Marble Plate, diameter 280 mm"></a>
-    <a href="marble-plate/">Marble Plate project page</a>
+  {% set featured = page.meta.featured %}
+  <div class="featured"><a class="drawing" href="{{ featured.files }}/Review.html" aria-label="View the five-track Marble Plate in 3D"><img src="studio/plate.svg" width="590" height="370" alt="Five-track Marble Plate, diameter 280 mm"></a>
+    <a href="{{ featured.slug }}/">{{ featured.title | e }}</a> <span>· {% if featured.released %}Finished build{% else %}Draft{% endif %}</span>
   </div>
 </section>
 <section id="projects">
+  <div class="filters" hidden>
+    <div role="group" aria-label="Project category" class="categories"></div>
+    <select class="category" aria-label="Project category">
+      <option value="">All projects</option>
+      {% for category in page.meta.categories %}
+      <option value="{{ category.key }}">{{ category.name | e }}</option>
+      {% endfor %}
+    </select>
+    <select class="stage" aria-label="Project stage">
+      <option value="">All stages</option>
+      {% for group in page.meta.groups %}<option value="{{ group.stage }}">{{ group.title }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="sr-only" role="status"></div>
+  {% for group in page.meta.groups %}
+  <section class="collection" data-stage="{{ group.stage }}">
   <div class="line">
-    <h2>Projects</h2>
-    <p class="status-key">Released designs have a working physical build. Drafts are still in development.</p>
+    <h2>{{ group.title }} <span>{{ group.projects | length }}</span></h2>
+    <p>{% if group.stage == 'built' %}Each design has a working version in wood.{% else %}The models show how I’d like things to move. Some of these ideas may always stay drafts.{% endif %}</p>
   </div>
   <div class="grid">
-  {% for p in page.meta.projects | sort(attribute='released', reverse=true) %}
-    {% set status = 'Released' if p.released else 'Draft' %}
-    <article class="card">
-      <a class="cardlink" href="{{ p.files }}/Review.html" aria-label="View {{ p.title | e }} in 3D · {{ status }}">
+  {% for p in group.projects %}
+    <article class="card" data-categories="{{ p.categories | join(' ') }}">
+      <a class="cardlink" href="{{ p.files }}/Review.html" aria-label="View {{ p.title | e }} in 3D">
         <div class="cover">
           <img src="studio/previews/{{ p.slug }}.webp" alt="{{ p.title | e }} model">
-          <span class="viewer-label">3D<span> viewer</span></span>
-          <span class="release-label {{ status | lower }}">{{ status }}</span>
+          {% if not p.released %}<span class="draft-label">Draft</span>{% endif %}
+          <span class="viewer-label"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true"><path d="M8 1 14 4.5V11.5L8 15 2 11.5V4.5ZM2 4.5 8 8l6-3.5M8 8v7"/></svg>3D</span>
         </div>
-        <h3>{{ p.title | e }} <span aria-hidden="true">↗</span></h3>
       </a>
+      <div class="tags">{{ p.category_names | join(' · ') | e }}</div>
+      <h3><a href="{{ p.slug }}/">{{ p.title | e }} <span aria-hidden="true">→</span></a></h3>
       <p>{{ p.summary | e }}</p>
-      <div class="more"><a href="{{ p.slug }}/" aria-label="{{ p.title | e }} project page">Project page</a>
-      {% for other in p.versions %}<a href="{{ other.slug }}/">{{ other.title | e }}</a>{% endfor %}
-      </div>
+      {% for other in p.versions %}<a class="more" href="{{ other.slug }}/">{{ other.title | e }}</a>{% endfor %}
     </article>
   {% endfor %}
   </div>
+  </section>
+  {% endfor %}
+  <p class="empty" hidden>No projects match both filters. <button type="button">Show all projects</button></p>
+  <script defer src="studio/projects.js"></script>
   <p class="origin">The original ideas for Juggleboard, Tracks, Newton and Domino Board came from Craig Quat (<a href="https://www.quatprops.net/">Quatprops</a>).</p>
 </section>
 {% elif page and page.meta and page.meta.kind == 'project' %}
@@ -62,7 +82,7 @@
   <a class="back" href="{{ home }}#projects">← All projects</a>
   <section class="intro">
     <div>
-      <div class="eyebrow"><span class="dot"></span>{% if p.archive %}Archive{% else %}Prototype{% endif %} &nbsp; / &nbsp; {{ p.revision }}</div>
+      <div class="eyebrow"><span class="dot"></span>{% if p.released %}Finished build{% else %}Draft{% endif %} &nbsp; / &nbsp; {{ p.revision }}</div>
       <h1>{{ p.title | e }}</h1><p>{{ p.summary | e }}</p>
       <div class="label">{{ p.size }} &nbsp; · &nbsp; {{ p.status | e }}</div>
       <div class="actions"><a class="btn" href="../{{ p.files }}/Review.html">Open 3D viewer <span aria-hidden="true">↗</span></a>
@@ -88,13 +108,13 @@
       {{ page.content | safe }}
     </article>
   </div>
-{% elif page and page.meta and page.meta.kind == 'workshop' %}
-  <section class="workshop"><div class="eyebrow"><span class="dot"></span>CNC Designs</div><h1>Workshop notes</h1>
+{% elif page and page.meta and page.meta.kind in ['about', 'credits'] %}
+  <section class="text-page {{ page.meta.kind }}"><div class="eyebrow"><span class="dot"></span>EigenArts</div><h1>{{ page.title | e }}</h1>
     <article class="notes">{{ page.content | safe }}</article></section>
 {% else %}
-  <section class="workshop"><h1>Page not found</h1><a href="{{ config.site_url }}">Return to CNC Designs</a></section>
+  <section class="text-page"><h1>Page not found</h1><a href="{{ config.site_url }}">Return to the sketchbook</a></section>
 {% endif %}
 </main>
 <footer><div class="wrap bar"><div>CNC work © Marc Bielert &nbsp; / &nbsp; <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></div>
-  <div><a href="{{ config.repo_url }}/blob/main/CREDITS.md">Credits</a> &nbsp; · &nbsp; Built with <a href="https://zensical.org/">Zensical</a></div></div></footer>
+  <div><a href="{{ 'credits/' | url }}">Credits</a> &nbsp; · &nbsp; Built with <a href="https://zensical.org/">Zensical</a></div></div></footer>
 </body></html>
