@@ -1,6 +1,10 @@
 # CNC Designs
 
-Marc Bielert’s CNC projects, drawings and workshop notes. Each folder in [Projects](Projects/) contains a complete design that can be copied or shared on its own.
+I build toys for play and movement. Sometimes I want to make play more inclusive. Sometimes I’m just curious to see how a design will work.
+
+This is my EigenArts sketchbook. It’s a mix of ideas, unfinished projects and fully realised builds. All my designs are open source. You’re free to [share them](CREDITS.md).
+
+You’ll find the drawings, CNC files and workshop notes in [Projects](Projects/).
 
 [Browse the website](https://abhuva.github.io/CNC-Designs/) · [Licence and credits](CREDITS.md)
 
@@ -50,7 +54,9 @@ Each archive contains the unchanged DXFs, a SHA-256 inventory and an offline vie
 
 ## Website
 
-Work on a feature branch and open a pull request. Merging to `main` rebuilds the Zensical site. See [AGENTS.md](AGENTS.md) for the repository workflow. [Add a design or preview locally](website/README.md).
+Work on a feature branch and open a pull request. Merging to `main` rebuilds the Zensical site.
+
+[Repository workflow](AGENTS.md) · [Public writing guide](WRITING.md) · [EigenArts marks](BRANDING.md) · [Add a design or preview locally](website/README.md)
 
 ## Export a project
 

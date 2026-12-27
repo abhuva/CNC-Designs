@@ -1,6 +1,6 @@
 # CNC Designs agent guide
 
-This is Marc Bielert’s collection of CNC designs for functional juggling and accessible movement. Start with the movement a person can make and the experience the device should make possible. Explain the purpose in everyday language before describing the mechanism or viewer controls. Keep the distinction between design intent, digital checks and observed physical use.
+This is Marc Bielert’s EigenArts sketchbook for movement and play. Read and follow [WRITING.md](WRITING.md) before writing or editing any public text, including catalogue entries, READMEs, viewer text and captions. Start with the movement a person can make and the experience the design should make possible. Keep the distinction between design intent, digital checks and observed physical use.
 
 ## Before editing
 
@@ -19,6 +19,7 @@ This is Marc Bielert’s collection of CNC designs for functional juggling and a
 
 ## Design and viewer conventions
 
+- Follow [BRANDING.md](BRANDING.md) when choosing EigenArts artwork. The original figure is the standalone maker’s mark. The adapted E belongs in the full signature.
 - Keep dimensions in millimetres. Document stock, hardware, secondary operations, clearances and remaining bench tests. Ask when a missing design decision materially changes the mechanism. Avoid claiming safety, therapeutic benefit or successful physical use from a model.
 - Preserve original DXFs byte for byte and check their inventory hashes. For generated projects edit the project source, rebuild only affected outputs, and check that the README, CAD, render and viewer agree.
 - Use Three.js for interactive models. Keep `Review.html` usable offline, with a top-left link to the catalogue and [shared controls](Tools/Rendering/README.md). Use a single perspective camera and [Studio / Flat lighting](Tools/Rendering/lighting.html) in the top-right of the viewport, as in Juggleboard. Use the shared Render and Design notes header on both pages, with project controls in the right sidebar. Use the active camera for picking. Check both pages and both lighting modes. Keep companion pages and downloads relative within the exported folder.
