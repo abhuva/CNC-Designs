@@ -17,7 +17,7 @@ Follow the [public writing guide](../WRITING.md) for project descriptions, capti
 
 ## Companion pages
 
-All projects use [the shared layout](../Tools/Rendering/README.md) for a Three.js render and a separate `Notes.html`. Run `python Projects/Contour/source/viewer.py` to generate both pages. Their shared header uses relative links and marks the active page with `aria-current="page"`. The builder rewrites Home on both hosted pages and the workshop link on the notes page. The ZIP retains the local README link and public Home link.
+All projects use [the shared viewer](../Tools/Rendering/ARCHITECTURE.md) for a Three.js render and a separate `Notes.html`. The website build regenerates the catalogue’s viewers. Run `python Tools/Rendering/rebuild.py` to regenerate them separately. Use the [inspection viewer](../Tools/Rendering/ARCHITECTURE.md#a-model-you-can-inspect) for a new static model. Follow the [browser checks](../Tools/Rendering/README.md#rebuild) before packaging. The shared header uses relative links and marks the active page with `aria-current="page"`. The builder rewrites Home on both hosted pages and the README link on the notes page. The ZIP retains the local README link and public Home link.
 
 ## Sketchbook sections and filters
 

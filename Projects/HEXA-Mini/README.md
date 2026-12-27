@@ -49,6 +49,6 @@ python source/viewer.py
 python source/render.py
 ```
 
-[Geometry](source/geometry.py) · [Layouts](source/layouts.py) · [Verification](source/verify.py) · [Viewer](source/viewer.template)
+[Geometry](source/geometry.py) · [Layouts](source/layouts.py) · [Verification](source/verify.py) · [Viewer](source/viewer.js)
 
-CNC design by Marc Bielert (abhuva), [CNC Designs](https://github.com/abhuva/CNC-Designs), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Three.js licence](source/package/LICENSE).
+CNC design by Marc Bielert (abhuva), [CNC Designs](https://github.com/abhuva/CNC-Designs), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The [viewer](Review.html) includes Three.js and its MIT licence.

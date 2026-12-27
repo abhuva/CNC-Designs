@@ -19,13 +19,20 @@ def studio(item):
     """Reuse the project's assembly, lights and materials without rendering its drawings."""
     folder = ROOT / "Projects" / item["folder"]
     source = folder / "source"
-    if item.get("archive"):
+    if item.get("archive") or item.get("viewer") == "static":
         source = ROOT / "Tools" / "Originals"
     sys.path.insert(0, str(source))
     try:
         renderer = runpy.run_path(str(source / "render.py"))
     finally:
         sys.path.pop(0)
+    if item.get("viewer") == "static":
+        data = json.loads((folder / "assembly.json").read_bytes())
+        for color in {part[1] for part in data["parts"]}:
+            rgb = bytes.fromhex(color.removeprefix("#"))
+            renderer["materials"][color] = renderer["mat"](color, tuple((c / 255) ** 2.2 for c in rgb))
+        data["models"] = {"assembly": data["parts"]}
+        return renderer["model"](data, "assembly"), (-.48, -1, .84)
     if item["slug"] == "contour":
         return renderer["pair"](), (.61, -2, 1.08)
     if item["slug"] == "marble-plate":
@@ -34,13 +41,11 @@ def studio(item):
     if item.get("archive"):
         data = json.loads((folder / "view.json").read_bytes())
         choice = next(iter(data["views"]))
-    elif item["slug"] == "domino-board":
-        # The published viewer carries the mesh, including on a fresh checkout.
-        html = (folder / "Review.html").read_text(encoding="utf-8")
-        data, _ = json.JSONDecoder().raw_decode(html.rsplit("const data=", 1)[1])
-        choice = "board"
     else:
-        data = json.loads((folder / "assembly.json").read_bytes())
+        assembly = folder / "assembly.json"
+        if not assembly.is_file():
+            assembly = source / "assembly.json"
+        data = json.loads(assembly.read_bytes())
         choice = next(k for k, view in data["views"].items() if view[4] + ".png" == item["image"])
     return renderer["model"](data, choice), data["views"][choice][0]
 

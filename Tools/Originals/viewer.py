@@ -3,6 +3,7 @@ import argparse
 import base64
 import struct
 import json
+import sys
 from jinja2 import Environment, StrictUndefined
 
 def board_data(model):
@@ -23,39 +24,36 @@ def board_data(model):
                       separators=(",", ":"), ensure_ascii=False)
 
 
-src=Path(__file__).resolve().parent
-repo=src.parents[1]
+src = Path(__file__).resolve().parent
+offline = (src.parent / "viewer_pages.py").is_file()
+root = src.parents[2] if offline else src.parents[1] / "Projects"
+sys.path.insert(0, str(src.parent if offline else src.parent / "Rendering"))
+from viewer_pages import build_pages, read
 boards = ('Juggleboard', 'Tracks')
 notes={
  'Newton':'The model follows the four-sided V2 study. The eight V01 cutting sheets are available in Design notes.',
  'Puzzle':'Two identical sets of four pieces on the complete sheet. A single set is shown assembled.',
  'Domino-Board/Originals':'These early drawings predate the current removable board. The deck, plates and rail are separate studies.'
 }
-env=Environment(undefined=StrictUndefined,keep_trailing_newline=True)
-template=env.from_string((src/'viewer.template').read_text(encoding='utf-8'))
-import sys
-sys.path.insert(0, str(src.parent / "Rendering"))
-from viewer_pages import build_pages
-library=(src/'package/build/three.min.js').read_text(encoding='utf-8')
-license_text=(src/'package/LICENSE').read_text(encoding='utf-8')
+env = Environment(undefined=StrictUndefined, keep_trailing_newline=True, lstrip_blocks=True)
 parser = argparse.ArgumentParser(description="Build offline viewers for original drawings")
-projects = (*boards, *notes)
+projects = [item["folder"] for item in json.loads(read("viewer.json")) if item.get("archive")] if offline else (*boards, *notes)
 parser.add_argument("project", nargs="?", choices=projects)
 project = parser.parse_args().project
 for dest in projects:
     if project and dest != project:
         continue
-    folder=repo/'Projects'/dest
-    data=(folder/'view.json').read_text(encoding="utf-8")
-    model=json.loads(data)
-    credit = dest != 'Puzzle'
+    folder = root / dest
+    data = read(folder / "view.json")
+    design_notes = read(src / (folder.name + "-notes.html"))
     if dest in boards:
-        board = env.from_string((src/'juggleboard.template').read_text(encoding='utf-8'))
-        html = board.render(data=board_data(model), tracks=dest=='Tracks', library=library, license_text=license_text,
-                            script=(src/'juggleboard.js').read_text(encoding="utf-8"))
+        controls = env.from_string(read(src / "juggleboard.template")).render(tracks=dest == "Tracks")
+        build_pages(folder, controls, read(src / "juggleboard.js"), board_data(json.loads(data)),
+                    design_notes, credit=True, badge="Originals", reset="Reset",
+                    label=f"3D {dest}. Press a lane number to roll a ball.")
     else:
-        html = template.render(newton=dest=='Newton', puzzle=dest=='Puzzle',
-                               data=data, info=notes[dest], library=library, license_text=license_text)
-    title = 'Domino Board · Early drawings' if dest == 'Domino-Board/Originals' else model['name']
-    design_notes = (src / (folder.name + '-notes.html')).read_text(encoding='utf-8')
-    build_pages(folder, title, 'Originals', html, design_notes, credit=credit)
+        context = dict(newton=dest == "Newton", puzzle=dest == "Puzzle", info=notes[dest])
+        controls = env.from_string(read(src / "viewer.template")).render(**context)
+        script = env.from_string(read(src / "viewer.js")).render(**context)
+        build_pages(folder, controls, script, data, design_notes,
+                    credit=dest != "Puzzle", badge="Originals", reset="Reset")

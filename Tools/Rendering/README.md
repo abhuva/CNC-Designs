@@ -1,26 +1,38 @@
 # Rendering and offline viewing
 
-Each catalogue entry has two offline pages. [The shared builder](viewer_pages.py) uses [one header](shell.html) with Home, Render and Design notes. [Render](render.css) places the model beside a scrollable control panel and moves that panel below the model on small screens. [Design notes](notes.css) opens without WebGL. Keep project controls, the guide and the model script in the project template. Start the notes with the movement a person can make and why the device might help.
+Read the [viewer architecture and interaction rules](ARCHITECTURE.md) before changing a viewer. Each catalogue entry has two offline pages. [The shared builder](viewer_pages.py) uses [one header](shell.html) with Home, Render and Design notes. [Render](render.css) places the model beside a scrollable control panel and moves that panel below the model on small screens. [Design notes](notes.css) opens without WebGL. Start the notes with the movement a person can make and why the device might help.
 
 ## Interactive display
 
-Use one Three.js perspective camera. The [lighting controls](lighting.html) sit inside the top-right of the stage. Studio enables shadows and Flat turns them off. The viewer remembers this choice when local storage is available. The [display helper](display.html) frames the model from its target, reference extent and visible width. Use the same camera for picking and `display.panScale()` for pointer movement. Juggleboard and Tracks share a [viewer](../Originals/juggleboard.js) that fits the bounding box directly and uses the lighting helper.
+Drag to rotate. Hold Shift and drag to move the model across the screen. Scroll to zoom. With the model in focus, use the arrow keys to rotate, Shift + arrow keys to pan and plus or minus to zoom. Reset or Fit view brings the model back.
 
-Run `python Tools/Rendering/test_viewers.py` with Playwright and Edge to check Shift-drag on static previews and automatic redraw after WebGL recovers.
+All projects use [shared navigation](navigation.js) and the [display helper](display.html) with one Three.js perspective camera. The [lighting controls](lighting.html) sit inside the top-right of the stage. Studio enables shadows and Flat turns them off. The viewer remembers this choice when local storage is available. Juggleboard and Tracks share a [script](../Originals/juggleboard.js) for the rolling balls and the board controls.
 
 ## Rebuild
 
-Run the following from the repository root with the project dependencies installed. The scripts use existing geometry. The Domino Board builder can also read its embedded assembly from the committed viewer.
+Run these commands from the repository root with Python 3.13, Playwright and Edge. The [builder](rebuild.py) reads the catalogue and uses existing geometry. The website build also regenerates every viewer.
 
 ```powershell
-python Tools/Originals/viewer.py
-foreach ($project in 'Contour','Curved-Tracks','Domino-Board','Finger-Cascade','Flip-Flop','HEXA-Parcours','HEXA-Mini','Marble-Plate','Tower','Three-Gear-Cascade','Crossweave','Twin-Tides','Step-Key') {
-    python "Projects/$project/source/viewer.py"
-}
-python Projects/Marble-Plate/source/viewer.py --three
+python -m pip install -r website/requirements.txt
+python Tools/Rendering/rebuild.py
+python Tools/Rendering/test_viewers.py
+python Projects/Contour/source/test_viewer.py
+python website/build.py
+python Tools/Rendering/test_exports.py
 ```
 
-For a single original, append its folder name to the [archive viewer command](../Originals/README.md). After editing a shared file, rebuild all affected pages. Stage the generated pages and run the [website checks](../../website/README.md). Check navigation, lighting, reset, controls, narrow screens and the extracted ZIP. Website packages for projects with a local viewer script include the shared files beside it in `source/`.
+For a single original, append its folder name to the [archive viewer command](../Originals/README.md). Stage new assets and generated pages before packaging. The [browser checks](test_viewers.py) exercise the shared controls, static previews, ball picking and context recovery. The [archive checks](test_exports.py) rebuild every page from the downloaded sources. Also check narrow screens, drawings and downloads.
+
+### From an extracted ZIP
+
+Open `Review.html` directly to use the viewer. To rebuild, run the appropriate command in the extracted family folder with Python 3.13. Original drawing sets require Jinja2.
+
+| Project | Command |
+| --- | --- |
+| Standard project | `python source/viewer.py` |
+| Marble Plate with three tracks | `python source/viewer.py --three` |
+| Original drawings | `python source/originals/viewer.py` |
+| Inspection-only assembly | `python source/viewer_pages.py` |
 
 ## Domino Board
 

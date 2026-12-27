@@ -45,17 +45,11 @@ def build():
             for path in q["paths"]
         ]
         data[size] = q
-    viewer = read("render.html")
-    for key, path in {
-        "SCRIPT": "viewer.js",
-        "LICENSE": "package/LICENSE",
-        "THREE": "package/three.min.js",
-    }.items():
-        viewer = viewer.replace(f"__{key}__", read(path))
     build_pages(
-        ROOT, "Contour", "R04",
-        viewer.replace("__DATA__", json.dumps(data, separators=(",", ":"))),
+        ROOT, read("render.html"), read("viewer.js"), json.dumps(data, separators=(",", ":")),
         read("notes.html").replace("__FILES__", "\n".join(map(drawings, SIZES))),
+        preserveDrawingBuffer=True, pitch=[.005, 1.565], zoom=[.55, 3.8],
+        label="Drag a grip or pad, or use the hand travel sliders in the controls.",
     )
 
 

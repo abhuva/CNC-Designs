@@ -28,10 +28,6 @@ aside select{width:100%}
 @media(min-width:901px){main{grid-template-columns:minmax(0,1fr) 340px}}
 @media(min-width:650px) and (max-width:900px){#lanes{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
 </style>
-<article>
-<div id="stage">__DISPLAY__<canvas id="canvas" aria-label="Drag a grip or pad, or use the hand travel sliders in the controls."></canvas></div>
-<footer><span id="tip">Drag a grip or pad · Orbit the background · Scroll to zoom</span><button id="reset">Reset view</button></footer>
-</article>
 <aside aria-label="Model controls">
 <nav aria-label="Enclosure"><button id="closed">Closed</button><button id="open">Inside</button><button id="explode">Exploded</button></nav>
 <div class="toolbar">
@@ -43,10 +39,3 @@ aside select{width:100%}
 <p id="explain">To see both hands move sideways along different paths, choose Two compact → Side to side → 3 : 2 waves.</p>
 <a href="Notes.html#files">Drawings &amp; STEP →</a>
 </aside>
-<script>/* __LICENSE__ */
-__THREE__
-</script>
-<script>
-const data=__DATA__;
-__SCRIPT__
-</script>

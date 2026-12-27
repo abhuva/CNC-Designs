@@ -11,7 +11,6 @@ Projects/Domino-Board/Originals/DXF/** -text
 Projects/Contour/*.step -diff linguist-generated=true
 Projects/Contour/DXF/**/*.dxf -diff linguist-generated=true
 Projects/Contour/source/*.json -diff linguist-generated=true
-Projects/Contour/source/package/three.min.js -diff linguist-vendored=true
 Projects/Contour/Review.html -diff linguist-generated=true
 Projects/Contour/Notes.html linguist-generated=true
 
@@ -20,7 +19,6 @@ Projects/HEXA-*/DXF/*.dxf -diff linguist-generated=true
 Projects/HEXA-*/assembly.json -diff linguist-generated=true
 Projects/HEXA-*/Review.html -diff linguist-generated=true
 Projects/HEXA-*/Notes.html linguist-generated=true
-Projects/HEXA-*/source/package/build/three.min.js -diff linguist-vendored=true
 
 # Generated from the project scripts and Tools/Automata.
 Projects/Three-Gear-Cascade/DXF/*.dxf -diff linguist-generated=true
@@ -44,3 +42,7 @@ Projects/Step-Key/*.step -diff linguist-generated=true
 Projects/Step-Key/assembly.json -diff linguist-generated=true
 Projects/Step-Key/Review.html -diff linguist-generated=true
 Projects/Step-Key/Notes.html linguist-generated=true
+
+# Shared viewer inputs
+Tools/Rendering/package/build/three.min.js -diff linguist-vendored=true
+Projects/Domino-Board/source/assembly.json -diff linguist-generated=true

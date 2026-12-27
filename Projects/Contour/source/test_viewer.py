@@ -8,8 +8,8 @@ from playwright.sync_api import sync_playwright
 def grab(page, index):
     x, y = page.evaluate(
         """index => {
-        const l = lanes[index], p = proj(l, l.x, true);
-        const box = canvas.getBoundingClientRect();
+        const l = viewer.project.lanes[index], p = viewer.project.proj(l, l.x, true);
+        const box = viewer.canvas.getBoundingClientRect();
         return [box.left + box.width/2 + p.x, box.top + box.height/2 + p.y];
     }""",
         index,
@@ -17,14 +17,15 @@ def grab(page, index):
     page.mouse.move(x, y)
     page.mouse.down()
     assert page.evaluate(
-        "i => [...pointers.values()].some(d => d.l === lanes[i])", index
+        "i => [...viewer.navigation.pointers.values()].some(d => d.l === viewer.project.lanes[i])", index
     )
 
 
 def check_panels(page):
     # A ray along the spindle should pass through the slots at each roller centre.
     # A second ray above it must hit both panels, including when reversed.
-    assert page.evaluate("""() => lanes.every(l => {
+    assert page.evaluate("""() => viewer.project.lanes.every(l => {
+        const {T} = viewer, {height} = viewer.project;
         const panels = [l.face, l.panel];
         if (!panels.every(p => Math.abs(new T.Box3().setFromObject(p).min.z - 14) < .01))
             return false;
@@ -53,13 +54,13 @@ def main():
         assert page.locator(".pages [aria-current=page]").inner_text() == "Render"
         grab(page, 1)
         page.select_option("#setup", "compact")
-        assert page.evaluate("pointers.size === 0")
+        assert page.evaluate("viewer.navigation.pointers.size === 0")
         page.mouse.move(400, 400)
         page.mouse.up()
         grab(page, 0)
         page.mouse.wheel(0, -120)
-        page.wait_for_function("zoom > 1")
-        assert page.evaluate("pointers.size === 0")
+        page.wait_for_function("viewer.orbit.zoom > 1")
+        assert page.evaluate("viewer.navigation.pointers.size === 0")
         page.mouse.up()
         for pair in ("smallPair", "largePair"):
             page.select_option("#setup", pair)
