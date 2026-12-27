@@ -27,7 +27,11 @@ Give each top-level project one or more keys from the catalogue’s `[categories
 
 ## EigenArts identity
 
-The header uses the [signature with the capybara](assets/eigenarts.png). CSS crops the blank margins. Keep `EigenArts` as the image description. See [BRANDING.md](../BRANDING.md) for when to use the original figure, the signature or the capybara version.
+The header starts with the [EigenArts signature](../Branding/EigenArts.svg). Hover over it, tap it or press Enter on the focused logo. The capybara climbs onto the letters and falls asleep. With reduced motion enabled, he appears and disappears immediately. Keep `EigenArts` as the accessible name of the link. See [BRANDING.md](../BRANDING.md) for the artwork, [browser icon](assets/mark.svg) and [sleeping pose](../Branding/EigenArts-capybara.svg).
+
+Click or tap the sleeping capybara to wake him. He climbs down, loses his orange in a forward roll and walks off to the left. A second later he runs back, picks up the orange in his mouth and gallops off to the right. Move the pointer away and back to play it again. On the homepage, Enter on the logo also wakes him. On inner pages the lettering still links home. The sleeping pose carries over between pages in the same tab when session storage is available. Reloading starts with the plain signature.
+
+The builder copies the master to `studio/eigenarts.svg`. The header centres its 1392-unit width on the 1536-unit [animation stage](theme/capybara.html), which places the signature 226 units lower in the stage coordinates. The [animation](assets/capybara.js) keeps the lettering still and holds its final pose for sleep. He comes from the right, turns his back at “igen” and grips the tops of the g and n. His hind paws push off the open tail of the g and the sloping stem of the n. If the drawing changes, check those contacts in both directions, the resting paws, the roll and the orange pickup.
 
 ## Perspective previews
 

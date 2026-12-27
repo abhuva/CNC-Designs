@@ -1,5 +1,5 @@
 """Blender Cycles studio views, using the tessellated CAD solids and their assembly transforms."""
-import bpy as b, sys, json, math
+import bpy as b, sys, json
 from mathutils import Matrix,Vector
 from pathlib import Path
 out=Path(__file__).resolve().parents[1]
@@ -49,16 +49,15 @@ def mat(name,rgb,grain=False,ply=False):
         mix.inputs[2].default_value=(*(u*1.22 for u in rgb),1)
         link(fac,mix.inputs[0]);link(mix.outputs[0],pr.inputs[0])
     return m
-materials={'Rubber':mat('Rubber',(.022,.035,.038)),'Birch':mat('Birch',(.79,.526,.28),True),'Edge':mat('Edge',(.6,.326,.144),ply=True),
- 'Teal':mat('Teal',(.012,.315,.32),True),'Amber':mat('Amber',(.98,.423,.034),True),
- 'Lake':mat('Lake',(.04,.202,.42),True),
- 'Hub':mat('Hub',(.46,.19,.055),True),'Ground':mat('Ground',(.64,.69,.72))}
-materials.update({
+materials={
+ 'Birch':mat('Birch',(.79,.526,.28),True),
+ 'Edge':mat('Edge',(.6,.326,.144),ply=True),
+ 'Ground':mat('Ground',(.64,.69,.72)),
  'Vermilion':mat('Vermilion',(.76,.051,.016)),
  'Blue':mat('Blue',(.018,.21,.53)),
  'Carrier':mat('Carrier',(.69,.406,.19),True),
  'Magnet':mat('Magnet',(.43,.48,.52)),
- 'Steel':mat('Steel',(.43,.51,.55))})
+ 'Steel':mat('Steel',(.43,.51,.55))}
 for c in ['Magnet','Steel']:
     n=materials[c].node_tree.nodes.get('Principled BSDF')
     n.inputs['Metallic'].default_value=.84
@@ -91,7 +90,7 @@ def model(data,choice):
             mesh.from_pydata(verts,[],tris)
             mesh.update()
             mesh.materials.append(materials[color])
-            if color in ['Birch','Teal','Lake','Amber','Hub']:
+            if color=='Birch':
                 mesh.materials.append(materials['Edge'])
                 for f in mesh.polygons:
                     if abs(f.normal.z)<.1: f.material_index=1
@@ -113,7 +112,7 @@ def render(data,choice,direction,w,h,margin,filename,fast):
     b.context.view_layer.update()
     world=[o.matrix_world@v.co for o in objs for v in o.data.vertices]
     low=min(v.z for v in world)
-    ground.location.z=low-(.18 if choice!='detail' else 12)
+    ground.location.z=low-.18
     iv=cam.matrix_world.inverted()
     pts=[iv@v for v in world]
     xmin,xmax=min(v.x for v in pts),max(v.x for v in pts)

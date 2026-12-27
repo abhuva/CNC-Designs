@@ -15,16 +15,19 @@ def board_data(model):
         name: [encode(vertices, "<3f"), encode(triangles, "<3H")]
         for name, (vertices, triangles) in model["meshes"].items()
     }
-    return json.dumps(dict(meshes=meshes, parts=model["models"]["compact"],
-                           direction=model["views"]["compact"][0]), separators=(",", ":"))
+    # Omit Blender's output size and margins, and the DXF part indices.
+    models = {key: [part[:5] for part in parts] for key, parts in model["models"].items()}
+    views = {key: dict(direction=view[0], title=view[4], note=view[5])
+             for key, view in model["views"].items()}
+    return json.dumps(dict(meshes=meshes, models=models, views=views),
+                      separators=(",", ":"), ensure_ascii=False)
 
 
 src=Path(__file__).resolve().parent
 repo=src.parents[1]
+boards = ('Juggleboard', 'Tracks')
 notes={
- 'Juggleboard':None,
- 'Tracks':'Modular v1.0 · 118 × 960 per lane. The files include 360 and 600 mm connectors.',
- 'Newton':'The assembly follows the four-sided Newton_Test_v2 study. Parts 1–8 show the separate V01 sheets.',
+ 'Newton':'The model follows the four-sided V2 study. The eight V01 cutting sheets are available in Design notes.',
  'Puzzle':'Two identical sets of four pieces on the complete sheet. A single set is shown assembled.',
  'Domino-Board/Originals':'These early drawings predate the current removable board. The deck, plates and rail are separate studies.'
 }
@@ -36,22 +39,23 @@ from viewer_pages import build_pages
 library=(src/'package/build/three.min.js').read_text(encoding='utf-8')
 license_text=(src/'package/LICENSE').read_text(encoding='utf-8')
 parser = argparse.ArgumentParser(description="Build offline viewers for original drawings")
-parser.add_argument("project", nargs="?", choices=notes)
+projects = (*boards, *notes)
+parser.add_argument("project", nargs="?", choices=projects)
 project = parser.parse_args().project
-for dest,info in notes.items():
+for dest in projects:
     if project and dest != project:
         continue
     folder=repo/'Projects'/dest
-    data=(folder/'view.json').read_text()
+    data=(folder/'view.json').read_text(encoding="utf-8")
     model=json.loads(data)
     credit = dest != 'Puzzle'
-    if dest == 'Juggleboard':
+    if dest in boards:
         board = env.from_string((src/'juggleboard.template').read_text(encoding='utf-8'))
-        html = board.render(data=board_data(model), library=library, license_text=license_text,
+        html = board.render(data=board_data(model), tracks=dest=='Tracks', library=library, license_text=license_text,
                             script=(src/'juggleboard.js').read_text(encoding="utf-8"))
     else:
-        html = template.render(newton=dest=='Newton', multiple_views=len(model['views'])>1,
-                               data=data, info=info, library=library, license_text=license_text)
+        html = template.render(newton=dest=='Newton', puzzle=dest=='Puzzle',
+                               data=data, info=notes[dest], library=library, license_text=license_text)
     title = 'Domino Board · Early drawings' if dest == 'Domino-Board/Originals' else model['name']
     design_notes = (src / (folder.name + '-notes.html')).read_text(encoding='utf-8')
     build_pages(folder, title, 'Originals', html, design_notes, credit=credit)

@@ -38,7 +38,6 @@ article{min-width:0;min-height:0;background:radial-gradient(ellipse at 42% 34%,#
 #stage{flex:1;position:relative;min-height:0}
 canvas,#fallback{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
 canvas{touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
-[hidden]{display:none!important}
 footer{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 18px;font-size:13px;color:var(--muted)}
 aside{min-width:0;align-self:center;max-height:100%;overflow:auto;padding:18px 22px}
 aside p{color:var(--muted);font-size:14px}
@@ -47,7 +46,7 @@ input{accent-color:var(--accent);cursor:pointer;margin:0}
 input[type=range]{width:100%;height:24px;display:block}
 input[type=checkbox]{flex-shrink:0;width:17px;height:17px}
 output{margin-left:auto;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--accent)}
-hr{border:none;border-top:1px solid var(--edge);margin:24px 0 18px}
+hr{border:none;border-top:1px solid var(--edge);margin:18px 0}
 @media(max-width:900px){
  body{height:auto;min-height:100dvh}main{display:block}#stage{flex:none;height:clamp(300px,54svh,740px)}
  aside{padding:10px 18px 20px;overflow:visible}
@@ -70,11 +69,9 @@ aside table{font-size:13px;font-variant-numeric:tabular-nums;width:100%;border-c
 th,td{padding:9px 2px;border-bottom:1px solid #dfe4dd}th:first-child,td:first-child{text-align:left}
 i{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 6px 0 0}
 footer button{flex-shrink:0}
-hr{margin:18px 0}
 @media(max-width:900px){aside nav{margin-top:5px}}
 
 #newton label[for=rig]{flex-wrap:nowrap}
-#newton #pullControls{margin-top:16px;border-top:1px solid var(--edge)}
 #newton #layers{font-size:13px}
 @media(max-width:900px){
  aside.juggleboard #controls{order:-1;margin-bottom:20px}
@@ -223,18 +220,8 @@ function createDisplay(T, renderer, scene, camera, redraw) {
 <h2 id="heading"></h2>
 <p id="note"></p>
 <label for="mode">View</label><select id="mode"></select>
-<div id="newton" hidden>
-<label for="cord">Cord pair</label><select id="cord"></select>
-<label for="height">Pull <output id="mm"></output></label>
-<input id="height" type="range" min="-225" max="225" step="1" value="0">
-<p id="touch">Drag either ball up or down. The highlighted cord shows the opposite partner.</p>
-<button id="level">Level this pair</button>
-</div>
-<div id="roll" hidden><label for="pos">Ball position <output id="distance"></output></label>
-<input id="pos" type="range" min="-220" max="220" step="1" value="0">
-<label><input id="show" type="checkbox" checked> Show Ø80 stageballs</label>
-</div>
-<div id="split" hidden><label for="amount" id="splitlabel">Separate parts</label><input id="amount" type="range" min="0" max="100" step="1" value="0"></div>
+
+
 <hr><small>Drawing notes</small><p>These early drawings predate the current removable board. The deck, plates and rail are separate studies.</p>
 <p>The 3D views are interpretations. The original drawing files are unchanged.</p>
 </aside>
@@ -274,26 +261,32 @@ const data={"name":"Domino \u00b7 Original studies","models":{"deck":[["deck","M
 const scene=new T.Scene(),host=$('stage'),camera=new T.PerspectiveCamera();
 camera.up.set(0,0,1);
 let renderer,mode,items=[],zoom=1,yaw,pitch,centre=new T.Vector3(),fit=[1200,1200],down=null;
-const ray=new T.Raycaster(),geos={},mats={};
+const geos={},mats={};
 try{renderer=new T.WebGLRenderer({antialias:true,alpha:true})}
-catch(e){$('fallback').hidden=false;$('guide').textContent='Static preview · Enable WebGL for rotation'}
+catch {
+ $('fallback').hidden=false;
+ $('guide').textContent='Static preview · Enable WebGL for rotation';
+ $('reset').hidden=true;
+ document.querySelectorAll('aside nav, aside label, aside select, #newton, #split').forEach(el=>el.hidden=true);
+}
 if(renderer){
  renderer.setPixelRatio(Math.min(2,devicePixelRatio));host.appendChild(renderer.domElement);
  renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label','3D design. Arrow keys rotate. Plus and minus zoom.');
 }
 
 const display=renderer&&createDisplay(T,renderer,scene,camera,draw);
-for(const [key,[verts,faces]] of Object.entries(data.meshes)){
+if(renderer)for(const [key,[verts,faces]] of Object.entries(data.meshes)){
  const g=new T.BufferGeometry();
  g.setAttribute('position',new T.Float32BufferAttribute(verts.flat(),3));g.setIndex(faces.flat());
- if(key.startsWith('sphere')||key.startsWith('ring'))g.computeVertexNormals();
+ if(key.startsWith('sphere'))g.computeVertexNormals();
  g.computeBoundingBox();geos[key]=g
 }
-for(const [name,color] of Object.entries({Maple:0xe9bd87,Honey:0xb77743,Walnut:0x804729,Red:0xd63927,Green:0x1b8c5a,Blue:0x2678b6,Teal:0x087b7c,Gold:0xf9ac27,Coral:0xe66540,Lime:0x8dbf54,Yellow:0xf3cb45,Steel:0x4d6366,Cord:0x607a83,Highlight:0xe14512})){
- for(const flat of [true,false])mats[name+flat]=new T.MeshPhongMaterial({color,shininess:flat?14:52,specular:flat?0x111111:0x888888,flatShading:flat,side:T.DoubleSide});
+const colors={Maple:0xe9bd87,Walnut:0x804729,Red:0xd63927,Green:0x1b8c5a,Blue:0x2678b6,Teal:0x087b7c,Gold:0xf9ac27,Coral:0xe66540,Lime:0x8dbf54,Yellow:0xf3cb45,Steel:0x4d6366,Cord:0x607a83,Highlight:0xe14512};
+function material(name,flat=true){
+ return mats[name+flat]??=new T.MeshPhongMaterial({color:colors[name],shininess:flat?14:52,specular:flat?0x111111:0x888888,flatShading:flat,side:T.DoubleSide});
 }
 for(const [id,v] of Object.entries(data.views))$('mode').add(new Option(v[4],id));
-for(let i=0;i<10;i++)$('cord').add(new Option((i<5?'Front ↔ back  ':'Left ↔ right  ')+(i%5+1),i));
+
 function look(){
  camera.position.set(Math.cos(pitch)*Math.sin(yaw),-Math.cos(pitch)*Math.cos(yaw),Math.sin(pitch)).multiplyScalar(4800).add(centre);
  camera.lookAt(centre);camera.updateMatrixWorld()
@@ -322,102 +315,57 @@ function frame(){
  centre.add(screen.getCenter(pt).setZ(0).applyQuaternion(camera.quaternion));
  zoom=1;draw()
 }
-function angle(kind){
+function initialAngle(){
  const [x,y,z]=data.views[mode][0];
- yaw=kind==='oblique'?Math.atan2(x,-y):0;
- pitch=kind==='oblique'?Math.atan2(z,Math.hypot(x,y)):kind==='top'?Math.PI/2-.0001:0;
- frame()
-}
-function selectPair(){
- const index=Number($('cord').value);
- const front=items.find(a=>a.role==='handle'&&a.index===index&&a.sign===-1);
- if(!front)return;
- $('height').value=Math.round(424-front.mesh.position.z);$('mm').textContent=$('height').value+' mm';
- for(const item of items)if(item.role==='line'){
-   item.mesh.material=mats[(item.index===index?'Highlight':'Cord')+true];
-   item.mesh.scale.set(index===item.index?1.75:1,index===item.index?1.75:1,1)
- }
- draw()
-}
-function pull(mm){
- const index=Number($('cord').value);
- const value=Math.max(-225,Math.min(225,Math.round(mm)));
- for(const a of items)if(a.role==='handle'&&a.index===index)a.mesh.position.z=424+a.sign*value;
- $('height').value=value;$('mm').textContent=value+' mm';draw()
-}
-function arrange(){
- const t=Number($('amount').value)/100;
- for(const a of items){
-   a.mesh.position.copy(a.origin).addScaledVector(a.shift,t);
-   if(a.role==='ball'){
-     a.mesh.visible=$('show').checked;
-     if(a.changed)a.mesh.position.x=Number($('pos').value);
-     if(data.name==="Tracks")a.mesh.position.y*=1+.40*t;
-     if(data.name==='Tracks')a.mesh.position.z+=30*t
-   }
- }
- frame()
+ yaw=Math.atan2(x,-y);
+ pitch=Math.atan2(z,Math.hypot(x,y));
 }
 function choose(next){
- mode=next;$('mode').value=mode;
+ mode=next;
+ initialAngle();
  const info=data.views[mode];$('heading').textContent=info[4];$('note').textContent=info[5];
  for(const a of items)scene.remove(a.mesh);
  items=data.models[mode].map(([key,color,mat,shift,role,index])=>{
-   const flat=!key.startsWith('sphere')&&!key.startsWith('ring');
-   const mesh=new T.Mesh(geos[key],mats[color+flat]);
+   const mesh=new T.Mesh(geos[key],material(color,!key.startsWith('sphere')));
    if(display&&(role==="wood"||role==="frame"))display.outline(mesh);
    mesh.applyMatrix4(new T.Matrix4().set(...mat.flat()));scene.add(mesh);
-   return {mesh,key,origin:mesh.position.clone(),shift:new T.Vector3(...shift),role,index,sign:Math.sign(index<5?mesh.position.y:mesh.position.x)}
+   return {mesh,origin:mesh.position.clone(),shift:new T.Vector3(...shift)}
  });
- $('newton').hidden=mode!=='frame';$('roll').hidden=!items.some(a=>a.role==='ball');
- $('split').hidden=!items.some(a=>a.shift.length()>0&&a.role==='wood');
- $('amount').value=0;$('show').checked=true;$('pos').value=0;$('distance').textContent='Staggered';
- $('splitlabel').textContent=mode==='fit'?'Separate puzzle pieces':'Separate layers';
- angle('oblique');
- if(mode==='frame'){$('cord').value='0';selectPair()}
+
+ $('mode').value=mode;
+
+ frame();
+
 }
 $('mode').onchange=e=>choose(e.target.value);
-$('cord').onchange=selectPair;$('height').oninput=e=>pull(+e.target.value);$('level').onclick=()=>pull(0);
-$('pos').oninput=e=>{
- for(const a of items)if(a.role==='ball'){a.changed=true;a.mesh.position.x=+e.target.value}
- $('distance').textContent=e.target.value+' mm';draw()
-};
-$('show').onchange=arrange;$('amount').oninput=arrange;
-$('persp').onclick=()=>angle('oblique');$('top').onclick=()=>angle('top');$('side').onclick=()=>angle('side');$('reset').onclick=()=>choose(mode);
+$('persp').onclick=()=>{initialAngle();frame()};
+$('top').onclick=()=>{yaw=0;pitch=Math.PI/2-.0001;frame()};
+$('side').onclick=()=>{yaw=pitch=0;frame()};
+$('reset').onclick=()=>choose(mode);
 function turn(dx,dy,scale=1){
  yaw+=dx;pitch=Math.max(-1.57,Math.min(1.5707,pitch+dy));zoom=Math.min(6,Math.max(.5,zoom*scale));draw()
 }
 host.onpointerdown=e=>{
  host.setPointerCapture(e.pointerId);
  down={x:e.clientX,y:e.clientY};
- if(!display||mode!=='frame'||Math.abs(Math.cos(pitch))<.1)return;
- const r=host.getBoundingClientRect();
- ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),display.camera);
- const hit=ray.intersectObjects(items.map(a=>a.mesh),false)[0];
- const a=hit&&items.find(v=>v.mesh===hit.object);
- if(!a||a.role!=='handle')return;
- $('cord').value=String(a.index);selectPair();
- // Drag in a vertical plane through the handle, using the active projection.
- const normal=display.camera.getWorldDirection(new T.Vector3()).setZ(0).normalize();
- down.plane=new T.Plane().setFromNormalAndCoplanarPoint(normal,a.mesh.position);
- down.ndc=a.mesh.position.clone().project(display.camera);
- down.a=a;
+
 };
 host.onpointermove=e=>{
  if(!down)return;
- if(down.a){
-   const y=down.ndc.y-2*(e.clientY-down.y)/host.clientHeight;
-   ray.setFromCamera(new T.Vector2(down.ndc.x,y),display.camera);
-   const p=ray.ray.intersectPlane(down.plane,new T.Vector3());
-   if(p)pull((p.z-424)*down.a.sign);
-   return
- }
+
  turn((down.x-e.clientX)*.009,(e.clientY-down.y)*.009);down.x=e.clientX;down.y=e.clientY
 };
 host.onlostpointercapture=()=>down=null;
 host.onwheel=e=>{if(renderer){e.preventDefault();turn(0,0,Math.exp(-e.deltaY*.001))}};
 host.onkeydown=e=>{let k={ArrowRight:[.13,0],ArrowLeft:[-.13,0],ArrowUp:[0,.13],ArrowDown:[0,-.13],'+':[0,0,1.15],'-':[0,0,.87]}[e.key];if(k){e.preventDefault();turn(...k)}};
-choose(Object.keys(data.views)[0]);new ResizeObserver(frame).observe(host)
+const first=Object.keys(data.views)[0];
+if(renderer){
+ choose(first);
+ new ResizeObserver(()=>frame()).observe(host)
+}else{
+ $('heading').textContent=data.views[first][4];
+ $('note').textContent=data.views[first][5];
+}
 </script>
 </main>
 </body></html>

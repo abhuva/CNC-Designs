@@ -1,8 +1,8 @@
 # CNC Designs
 
-I build toys for play and movement. Sometimes I want to make play more inclusive. Sometimes I’m just curious to see how a design will work.
+This is my sketchbook. It’s a mix of ideas, unfinished projects and fully realised builds. Mainly toys for play and movement, often to teach a certain principle or to make the play more inclusive. Sometimes things I’m just curious about.
 
-This is my EigenArts sketchbook. It’s a mix of ideas, unfinished projects and fully realised builds. All my designs are open source. You’re free to [share them](CREDITS.md).
+All my designs are open source under [CC-BY-SA 4.0](CREDITS.md).
 
 You’ll find the drawings, CNC files and workshop notes in [Projects](Projects/).
 

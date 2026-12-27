@@ -14,13 +14,11 @@ img{display:block;max-width:100%;height:auto}
 header{border-bottom:1px solid var(--line);background:#fffcf8}
 header .bar{min-height:94px}
 .brand,nav a,.btn,.back,.sticky a{text-decoration:none}
-.brand{width:232px}
-.brand img{
- width:100%;aspect-ratio:5/2;object-fit:cover;object-position:50% 53%;
- /* Blend only the blank paper margins into the header. */
- mask:linear-gradient(90deg,transparent,#000 6% 94%,transparent),linear-gradient(transparent,#000 8% 92%,transparent);
- mask-composite:intersect;
-}
+.brand{width:232px;aspect-ratio:5/2;position:relative;display:grid;place-items:center}
+/* Centre the 1392-unit signature in the 1536-unit animation stage. */
+.brand img{width:90.625%}
+.brand .climber{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden;overflow:hidden}
+.brand .climbing,.brand.settled .climber{visibility:visible}
 nav{gap:34px;font-size:15px;font-weight:600}
 nav a{color:var(--ink)}
 nav .active{color:var(--accent);box-shadow:0 2px var(--orange)}
@@ -39,6 +37,7 @@ h1{font-size:clamp(46px,5vw,71px);font-weight:680;line-height:1.04;margin:20px 0
 h1 em{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:1.07em;letter-spacing:-.05em}
 .hero p,.intro p{max-width:54ch;color:var(--muted);font-size:clamp(17px,1.35vw,19px);line-height:1.52;margin:0 0 .75em}
 .hero p:last-child{margin:0}
+.hero p a{white-space:nowrap}
 .btn{display:inline-flex;font-size:15px;line-height:1;gap:20px;padding:14px 21px;border-radius:7px;background:var(--accent);color:white;font-weight:650;border:1px solid var(--accent)}
 .btn:hover{background:#352b94;color:white}
 .btn span{font-size:20px;font-weight:400}
