@@ -128,8 +128,11 @@ def bundle():
     controls = ROOT / "Tools/Rendering/display.html"
     display = read(controls).encode()
     lighting = read(controls.with_name("lighting.html")).encode()
+    render_css = read(controls.with_name("render.css")).encode()
+    board = read(ROOT / "Tools/Originals/juggleboard.js").encode()
     for family in sorted({i["family"] for i in catalog}):
-        required = (lighting,) if family == "Juggleboard" else (lighting, display)
+        controller = board if family in {"Juggleboard", "Tracks"} else display
+        required = (render_css, lighting, controller)
         target = DOCS / "files" / family
         target.mkdir(parents=True, exist_ok=True)
         with ZipFile(target / (family + ".zip"), "w", ZIP_DEFLATED) as bundle:
@@ -148,10 +151,10 @@ def bundle():
                         home = Path(os.path.relpath(DOCS, out.parent)).as_posix() + "/"
                         link = b'class="viewer-home" href="https://abhuva.github.io/CNC-Designs/"'
                         viewer = path.read_bytes()
-                        if path.name == "Review.html" and any(
-                            snippet not in viewer.replace(b"\r\n", b"\n") for snippet in required
-                        ):
-                            raise ValueError(f"Rebuild {relative} with the current display controls")
+                        if path.name == "Review.html":
+                            normalized = viewer.replace(b"\r\n", b"\n")
+                            if any(snippet not in normalized for snippet in required):
+                                raise ValueError(f"Rebuild {relative} with the current styles and display controls")
                         if viewer.count(link) != 1:
                             raise ValueError(f"{relative} needs a single link to the home page")
                         if path.name == "Notes.html":
@@ -173,7 +176,11 @@ def bundle():
                     bundle.write(ROOT / "Tools/Originals/package" / name, family + "/source/package/" + name)
             for name in ("LICENSE", "CREDITS.md"):
                 bundle.write(ROOT / name, family + "/" + name)
-    shutil.copytree(WEB / "assets", DOCS / "studio", dirs_exist_ok=True)
+    studio = DOCS / "studio"
+    for old in ("eigenarts.png", "eigenarts-plain.png"):
+        (studio / old).unlink(missing_ok=True)
+    shutil.copytree(WEB / "assets", studio, dirs_exist_ok=True)
+    shutil.copyfile(ROOT / "Branding/EigenArts.svg", studio / "eigenarts.svg")
 
 
 def workshop_redirect():

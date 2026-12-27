@@ -13,7 +13,7 @@ PROJECTS = HERE.parents[1] / 'Projects'
 FOLDERS = ['Juggleboard', 'Tracks', 'Puzzle', 'Newton', 'Domino-Board/Originals']
 COLORS = ['Red','Blue','Gold','Green','Teal']
 def check(root):
-    checks=json.loads((root/'Originals.json').read_text())
+    checks=json.loads((root/'Originals.json').read_bytes())
     assert len(checks)==len(list((root/'DXF').rglob('*.dxf')))
     for record in checks:
         file=root/record['file']
@@ -62,8 +62,8 @@ class Model:
             assert geom.volume>0 and np.isfinite(geom.vertices).all(),key
             self.cache[key]=[np.round(geom.vertices,4).tolist(),geom.faces.tolist()]
         self.items.append([key,color,(matrix() if pose is None else pose).round(7).tolist(),shift,role,index])
-    def ball(self,pos,i,r=40,role='ball',color=None):
-        self.add('sphere'+str(r),lambda:tr.creation.icosphere(subdivisions=3,radius=r),color or COLORS[i%5],matrix(pos),(0,0,80),role,i)
+    def ball(self,pos,i,r=40,role='ball',color=None,shift=(0,0,80)):
+        self.add('sphere'+str(r),lambda:tr.creation.icosphere(subdivisions=3,radius=r),color or COLORS[i%5],matrix(pos),shift,role,i)
     def rod(self,a,b,r,color='Cord',role='line',idx=-1):
         v=np.subtract(b,a)
         m=tr.geometry.align_vectors([0,0,1],v/np.linalg.norm(v))
@@ -75,6 +75,8 @@ class Model:
         (root/'view.json').write_text(json.dumps(self.data,separators=(',',':')),encoding='utf-8')
 
 def board(root):
+    from juggleboard_stamp import engraved_top
+
     model=Model('Juggleboard')
     dx=root/'DXF'
     thickness, radius = 12, 40
@@ -92,24 +94,37 @@ def board(root):
     assert math.isclose(half_gap,30) and ball_z>radius
     model.mode('compact','Compact',f'Two Bottom sheets and one Top sheet. The Ø80 mm balls sit on the middle layer with {ball_z-radius:.2f} mm of clearance above the table along the straight runs.')
     for j,key in enumerate(stack):
-        model.add(key,lambda:slab(profiles[key],thickness),'Honey' if key=='Bottom' else 'Maple',
+        make_sheet = engraved_top if key == 'Top' else slab
+        model.add(key,lambda:make_sheet(profiles[key],thickness),'Honey' if key=='Bottom' else 'Maple',
                   matrix((0,0,thickness*j)),(0,0,40*j))
-    for j,x in enumerate([-172,154,-65,199,-190]):
+    for j in range(5):
+        x=400 if j%2 else -400
         y=240-120*j
-        for station in (-220,x,0,220):
+        for station in (-220,0,220):
             point=sh.Point(station,y)
             assert math.isclose(profiles['Bottom'].distance(point),half_gap)
             assert math.hypot(profiles['Top'].distance(point),ball_z-height)>radius
-        model.ball((x,y,ball_z),j,radius)
+        pocket=sh.Point(x,y)
+        assert math.isclose(profiles['Bottom'].distance(pocket),35,abs_tol=.04)
+        assert math.isclose(profiles['Top'].distance(pocket),40,abs_tol=.04)
+        model.ball((x,y,rail_z+math.sqrt(radius**2-35**2)),j,radius)
     for x in (-450,450):
         for y in (-180,180):model.rod((x,y,0),(x,y,height),4,'Walnut','dowel')
     model.save(root)
 
 def tracks(root):
+    from juggleboard_stamp import engraved_top
+
     model=Model('Tracks')
     dx=root/'DXF'
     sheets=[polygons(next(dx.glob('*_'+a+'.dxf'))) for a in ['Bottom','Top']]
     lanes=[min((p for p in pp if len(p.interiors)==5),key=lambda p:p.bounds[0]) for pp in sheets]
+    bottom,top=[rotate(centre(poly),-90) for poly in lanes]
+    for x in (-400,400):
+        assert math.isclose(bottom.distance(sh.Point(x,0)),35,abs_tol=.04)
+        assert math.isclose(top.distance(sh.Point(x,0)),40,abs_tol=.04)
+    # One stamp per removable lane, between its two left connector holes.
+    deck=engraved_top(top,12,centre=(-460,0),height=36)
     long=[next(p for p in pp if len(p.interiors)==10) for pp in sheets]
     short=next(p for p in polygons(dx/'Juggleboard_Modular.dxf') if p.bounds[1]>970 and len(p.interiors)==6)
     for n,key,title in [(3,'trio','Three lanes'),(5,'five','Five lanes'),(1,'single','Single lane')]:
@@ -117,9 +132,10 @@ def tracks(root):
         base=24 if n>1 else 0
         for i in range(n):
             y=(i-(n-1)/2)*120
-            for j,poly in enumerate(lanes):
-                model.add('lane'+str(j),lambda:slab(rotate(centre(poly),-90)),['Honey','Maple'][j],matrix((0,y,base+j*12)),(0,y*.40,48+j*62))
-            model.ball(([-170,90,201,-114,25][i],y,base+12+math.sqrt(700)),i)
+            shift=(0,y*.40,110)
+            model.add('lane0',lambda:slab(bottom),'Honey',matrix((0,y,base)),(0,y*.40,48))
+            model.add('lane1',deck,'Maple',matrix((0,y,base+12)),shift)
+            model.ball((400 if i%2 else -400,y,base+12+math.sqrt(40**2-35**2)),i,shift=shift)
             if n>1:
                 for x in [-460,460]:
                     for off in (-32.5,32.5):model.rod((x,y+off,0),(x,y+off,40),4,'Walnut','dowel')
@@ -311,7 +327,7 @@ def link(height):
 
 def newton_assembly(model,source):
     layers,sides,stations=newton_profiles(source)
-    model.mode('frame','Newton','Two matching three-layer panels. Choose Exploded to see how the rails and fasteners fit together.',(1.23,-1.47,.94),1250,1190,1.10)
+    model.mode('frame','Newton','Pull a ball down and its partner rises on the opposite side.',(1.23,-1.47,.94),1250,1190,1.10)
     # Each part has a list of relative moves in mm over slider intervals.
     # The first move of an end panel is omitted when inspecting it alone.
     paths=model.data['explosion']=[]
@@ -348,6 +364,8 @@ def newton_assembly(model,source):
         assert len(set(pins))==16 and pins==dowels(corners)
         for sign in (-1,1):
             # Local coordinates are horizontal, vertical and outward.
+            # Isolate the front (A) or right (B) side facing the initial camera.
+            panel = {(0, -1): 2, (1, 1): 3}.get((axis, sign), 0)
             def vector(u,v,w):
                 return (sign*w,u,v) if axis else (u,sign*w,v)
             def pose(u,v,w):
@@ -359,13 +377,13 @@ def newton_assembly(model,source):
             brace=(70,86,*vector(0,0,94))
             for k,poly in enumerate(rails):
                 u,v=outward(poly,400)
-                part(f'rail{axis}_{k}',lambda:slab(poly),'Lime',pose(0,0,start),'frame',0,
+                part(f'rail{axis}_{k}',lambda:slab(poly),'Lime',pose(0,0,start),'frame',panel,
                      [withdraw,(86,100,*vector(u*82,v*82,0))])
             for k,poly in enumerate(corners):
-                part(f'brace{axis}_{k}',lambda:slab(poly),'Lime',pose(0,0,12+start),'frame',0,
+                part(f'brace{axis}_{k}',lambda:slab(poly),'Lime',pose(0,0,12+start),'frame',panel,
                      [withdraw,brace])
             for u,v in pins:
-                part('sidePin',lambda:tr.creation.cylinder(4,24,sections=24),'Walnut',pose(u,v,6),'dowel',0,
+                part('sidePin',lambda:tr.creation.cylinder(4,24,sections=24),'Walnut',pose(u,v,6),'dowel',panel,
                      [withdraw,(55,70,*vector(0,0,80)),brace])
     # One U-bolt per pair of holes. Crossing cords run at two heights.
     for i in range(10):
@@ -425,13 +443,11 @@ def newton(root):
     groups=[polygons(f,minimum=1800) for f in sheets]
     assert list(map(len,groups))==[4,5,5,5,4,5,16,4]
     newton_assembly(model,root/'DXF/Studies/Newton_Test_v2.dxf')
-    for i,(pieces,f) in enumerate(zip(groups,sheets)):
-        thick=[12,12,12,12,12,12,10,6][i]
-        model.mode('sheet'+str(i+1),'Part '+str(i+1),f.name+' · Closed profiles on layer 0. Guide geometry is hidden.',(0,-.7,2.4))
-        x,y,a,b=sh.union_all(pieces).bounds
-        for j,poly in enumerate(pieces):
-            ply=rotate(translate(poly,-(x+a)/2,-(y+b)/2),-90,origin=(0,0))
-            model.add(f'N{i}_{j}',slab(ply,thick),'Maple')
+    # Keep the sheet inventory check above. Only the V2 assembly goes into the viewer.
+    for axis, panel in enumerate((2, 3)):
+        keys = [part[0] for part in model.items if part[3][2] == panel]
+        assert keys.count('sidePin') == 16
+        assert all(keys.count(f'{kind}{axis}_{i}') == 1 for kind in ('rail', 'brace') for i in range(4))
     model.save(root)
 
 if __name__=='__main__':

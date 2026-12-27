@@ -19,7 +19,7 @@ This is Marc Bielert’s EigenArts sketchbook for movement and play. Read and fo
 
 ## Design and viewer conventions
 
-- Follow [BRANDING.md](BRANDING.md) when choosing EigenArts artwork. The original figure is the standalone maker’s mark. The adapted E belongs in the full signature.
+- Follow [BRANDING.md](BRANDING.md) when choosing EigenArts artwork. Use the same E on its own and in the signature. The existing toy engravings still use the earlier figure.
 - Keep dimensions in millimetres. Document stock, hardware, secondary operations, clearances and remaining bench tests. Ask when a missing design decision materially changes the mechanism. Avoid claiming safety, therapeutic benefit or successful physical use from a model.
 - Preserve original DXFs byte for byte and check their inventory hashes. For generated projects edit the project source, rebuild only affected outputs, and check that the README, CAD, render and viewer agree.
 - Use Three.js for interactive models. Keep `Review.html` usable offline, with a top-left link to the catalogue and [shared controls](Tools/Rendering/README.md). Use a single perspective camera and [Studio / Flat lighting](Tools/Rendering/lighting.html) in the top-right of the viewport, as in Juggleboard. Use the shared Render and Design notes header on both pages, with project controls in the right sidebar. Use the active camera for picking. Check both pages and both lighting modes. Keep companion pages and downloads relative within the exported folder.

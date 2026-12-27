@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#1c1570"/><path d="M37 18a15 15 0 1 1-13-9M32 20a9 9 0 1 1-8-5M27 24a3 3 0 1 1-3-3" stroke="#fcf9ef" stroke-width="2.8" stroke-linecap="round" fill="none"/><circle cx="32.6" cy="10.6" r="4.3" fill="#e66641"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="412" height="412" viewBox="72 80 412 412" fill="#ffffff" fill-rule="evenodd">
+  <rect x="72" y="80" width="412" height="412" rx="88" fill="#170950"/>
+  <title>EigenArts mark</title>
+  <g id="EigenArts">
+    <g id="E">
+      <path id="sweep" d="M101.5 344.5C80 211 215 103 329 103C382 103 429 119 458 146.5C425 132 389 124.5 353 124.5C235 124.5 113 232 101.5 344.5Z"/>
+      <path id="body" d="M401 162.5C277 165 178 245 178 331C178 347 181 361 187 372         C220 327 283 313.5 348 314C399 314.5 435 304 458.5 282         C438 322 393 345 329 342C280 339.5 243 339 209 360C195 368.5 188.5 380 195 390.5         C214 422 257 441.5 305 441.5C366 441.5 423 414.5 454.5 371.5         C429 430 355.5 470.5 276 470.5C192 470.5 124 423.5 124 354.5         C124 250 251 157.5 357 157.5C374 157.5 388 159 401 162.5Z"/>
+      <ellipse id="head" cx="292.34" cy="262.31" rx="41.5" ry="30.91" transform="rotate(-42 292.34 262.31)" fill="#ff6800"/>
+    </g>
+  </g>
+</svg>

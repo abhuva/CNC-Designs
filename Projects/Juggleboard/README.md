@@ -1,10 +1,14 @@
 # Juggleboard
 
+This is my CNC version of Craig Quat’s classic Juggleboard from Functional Juggling. You can experience juggling on your own or with someone else by rolling balls along the lanes, without having to throw or catch.
+
 **Original idea and measurements** by Craig Quat ([Quatprops](https://www.quatprops.net/)). **CNC design** by Marc Bielert.
 
 ![Compact Juggleboard with five stageballs](Overview.png)
 
 [Render](Review.html) · [Design notes](Notes.html) · [Original drawings](DXF/) · [File checks](Originals.json)
+
+In the render, tap a ball to roll it to the opposite pocket. Once it settles, tap it again to send it back. You can also focus the board and press **1–5**, starting with red. **Play pattern** sends the five balls off in turn and repeats the sequence in the other direction. **Stop pattern** lets the balls finish their rolls.
 
 ## Compact v1.0
 
@@ -17,6 +21,10 @@
 | Base | `Juggleboard_v1_Compact_Bottom.dxf` | 60 mm |
 
 Align the sheets with four 8 mm wooden dowels and glue the stack together. In the viewer, drag to rotate the board and use **Separate layers** to open a gap of up to 120 mm between adjacent sheets. The displayed gap is for inspection only.
+
+## Maker’s mark
+
+The [close-up](Stamp.png) shows my original EigenArts figure between two pockets. The model shows a 50 mm tall mark recessed 3 mm into the top sheet. The original DXFs don’t include it. The fine tips still need a trial cut.
 
 ## Ball clearance
 

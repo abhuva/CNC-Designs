@@ -1,6 +1,5 @@
 """Blender Cycles studio views, using the tessellated CAD solids and their assembly transforms."""
-import bpy as b, json, math
-import numpy as np
+import bpy as b, json
 import trimesh as tr
 from mathutils import Matrix,Vector
 from pathlib import Path
@@ -53,7 +52,7 @@ def mat(name,rgb,grain=False,ply=False):
 
 materials={k:mat(k,c,True) for k,c in {
     'Birch':(.76,.49,.25),'Honey':(.59,.29,.105),'Maple':(.88,.64,.34),
-    'Sea':(.019,.29,.26),'Deep':(.016,.092,.13),'Apricot':(.99,.31,.06)}.items()}
+    'Sea':(.019,.29,.26)}.items()}
 materials['Ground']=mat('Ground',(.65,.71,.72))
 def add_item(obj):
     scene.collection.objects.link(obj)

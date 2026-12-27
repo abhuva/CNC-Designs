@@ -1,5 +1,5 @@
 ﻿"""Blender Cycles studio views, using the tessellated CAD solids and their assembly transforms."""
-import bpy as b, sys, json, math
+import bpy as b, sys, json
 from mathutils import Matrix,Vector
 from pathlib import Path
 out=Path(__file__).resolve().parent

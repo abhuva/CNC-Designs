@@ -2,7 +2,6 @@
 import bpy as b, sys, json, math
 from mathutils import Vector
 from math import sin,cos,pi
-from pathlib import Path
 from geometry import ROOT as out, PROJECT, THREE
 data=json.loads((out/'shape.json').read_text())
 b.ops.wm.read_factory_settings(use_empty=True)

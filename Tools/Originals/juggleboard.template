@@ -1,7 +1,7 @@
 <article>
 <div id="stage">
-<canvas tabindex="0" aria-label="3D Juggleboard. Arrow keys rotate. Plus and minus zoom."></canvas>
-<img id="fallback" hidden src="Overview.png" alt="Five stageballs on the assembled Juggleboard">
+<canvas tabindex="0" aria-label="3D {{ 'Tracks' if tracks else 'Juggleboard' }}. Press a lane number to roll a ball. Arrow keys rotate. Plus and minus zoom."></canvas>
+<img id="fallback" hidden src="Overview.png" alt="{{ 'Three tracks on removable connectors' if tracks else 'Five stageballs on the assembled Juggleboard' }}">
 __LIGHTING__
 </div>
 <footer><span id="guide">Drag to rotate · Scroll to zoom · Arrow keys to turn</span>
@@ -9,18 +9,28 @@ __LIGHTING__
 </article>
 <aside class="juggleboard">
 <small>Original DXF &nbsp; / &nbsp; mm</small>
-<h2>Compact v1.0</h2>
-<p>Two Bottom sheets support one Top sheet. The Ø80 mm balls ride on the middle layer.</p>
+<h2>{{ 'Modular' if tracks else 'Compact' }} v1.0</h2>
 <div id="controls">
-<label for="amount">Separate layers <output id="gap" for="amount">0 mm</output></label>
-<input id="amount" type="range" min="0" max="300" step="1" value="0">
-<label for="pos">Ball position <output id="distance" for="pos">Staggered</output></label>
-<input id="pos" type="range" min="-220" max="220" step="1" value="0">
+{% if tracks %}<label for="mode">View</label>
+<select id="mode"></select>
+{% endif %}
+<p>Tap a ball to roll it to the opposite pocket. Tap it again to send it back.</p>
+<div class="row"><button id="play">Play pattern</button></div>
+<p id="pattern"></p>
 <label><input id="show" type="checkbox" checked> Show Ø80 stageballs</label>
+<label for="amount">Separate layers <output id="gap" for="amount">0 mm</output></label>
+<input id="amount" type="range" min="0" max="{{ 100 if tracks else 300 }}" step="1" value="0">
+{% if tracks %}<p id="note"></p>
+{% endif %}
 </div>
+{% if tracks %}<hr><small>Lane dimensions</small>
+<p>118 × 960 × 24 mm<br>120 mm between lane centres</p>
+<p>The original drawings include 360 and 600 mm connectors.</p>
+{% else %}
 <hr><small>Board dimensions</small>
 <p>600 × 960 × 36 mm<br>Five lanes on 120 mm centres</p>
-<p>The gap between layers is for inspection. The three sheets are glued together in the finished board.</p>
+<p>Two Bottom sheets support one Top sheet. The gap is for inspection. The three sheets are glued together in the finished board.</p>
+{% endif %}
 </aside>
 
 <script>/* {{ license_text }} */

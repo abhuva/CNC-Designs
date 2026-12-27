@@ -18,12 +18,18 @@ The first script verifies the manifests and generates each project's `view.json`
 
 ## Juggleboard
 
+The Compact model adds a 3 mm recess for the [EigenArts figure](juggleboard_stamp.py) to the top sheet. The generator checks the distance to the edges, the enclosed volume and the pocket centres. Run `python Tools/Originals/build.py Juggleboard` after a geometry change. Then run the viewer command below, `python Tools/Originals/render.py Juggleboard` for the perspective overview and stamp detail, and `python website/render_previews.py juggleboard` for the catalogue card. The 2021 machining drawings stay unchanged.
+
 Run `python Tools/Originals/viewer.py Juggleboard` to rebuild only [Render](../../Projects/Juggleboard/Review.html) and [Design notes](../../Projects/Juggleboard/Notes.html). The [template](juggleboard.template) uses the [shared header](../Rendering/shell.html) and links to the [design notes](Juggleboard-notes.html). The [viewer](juggleboard.js) uses one perspective camera and [lighting controls](../Rendering/lighting.html) in the upper right of the canvas. Vertex positions and indices are packed as little-endian Float32 and Uint16 arrays in the viewer. Keep the original JSON and DXFs unchanged for viewer-only work.
+
+## Tracks
+
+Tracks shares the Compact viewer, rolling profile and stamp outlines. Each lane uses the same top mesh with a 36 mm tall mark centred between the dowel holes at one end. Rebuild with the same commands as above, using `Tracks` for the project and `tracks` for the catalogue slug. After a shared viewer change, regenerate both projects and check single, three-lane and five-lane rolls, including a change of view during playback.
 
 ## Reading the previews
 
 The builder selects the relevant layers, tessellates lines, circles and arcs, and extrudes closed outlines. It logs leftover line lengths. It omits construction lines, duplicate edges and loose ends from the solids. The original drawings retain those details. These meshes are intended for visual checks. Use the DXF files and the original notes for machining decisions.
 
-The builder checks the modular connector centres, puzzle overlap, sheet profile counts and source inventories. The Newton assembly demonstrates the paired movement separately from its V01 sheet previews. Dimensions inferred for visualisation are recorded in each project's README.
+The builder checks the modular connector centres, puzzle overlap, sheet profile counts and source inventories. Newton renders only the V2 assembly. The builder still checks all eight V01 cutting sheets and the downloads keep the original DXFs. Dimensions inferred for visualisation are recorded in each project's README.
 
 The website uses the committed viewers and checks all archive hashes before packaging. The bundled Three.js library keeps its [MIT licence](package/LICENSE).

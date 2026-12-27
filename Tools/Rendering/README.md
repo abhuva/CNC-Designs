@@ -4,7 +4,7 @@ Each catalogue entry has two offline pages. [The shared builder](viewer_pages.py
 
 ## Interactive display
 
-Use one Three.js perspective camera. The [lighting controls](lighting.html) sit inside the top-right of the stage. Studio enables shadows and Flat turns them off. The viewer remembers this choice when local storage is available. The [display helper](display.html) frames the model from its target, reference extent and visible width. Use the same camera for picking and `display.panScale()` for pointer movement. Juggleboard fits its bounding box directly and uses only the lighting helper.
+Use one Three.js perspective camera. The [lighting controls](lighting.html) sit inside the top-right of the stage. Studio enables shadows and Flat turns them off. The viewer remembers this choice when local storage is available. The [display helper](display.html) frames the model from its target, reference extent and visible width. Use the same camera for picking and `display.panScale()` for pointer movement. Juggleboard and Tracks share a [viewer](../Originals/juggleboard.js) that fits the bounding box directly and uses the lighting helper.
 
 Run `python Tools/Rendering/test_viewers.py` with Playwright and Edge to check Shift-drag on static previews and automatic redraw after WebGL recovers.
 
@@ -14,7 +14,7 @@ Run the following from the repository root with the project dependencies install
 
 ```powershell
 python Tools/Originals/viewer.py
-foreach ($project in 'Contour','Curved-Tracks','Domino-Board','Finger-Cascade','Flip-Flop','HEXA-Parcours','HEXA-Mini','Marble-Plate','Tower') {
+foreach ($project in 'Contour','Curved-Tracks','Domino-Board','Finger-Cascade','Flip-Flop','HEXA-Parcours','HEXA-Mini','Marble-Plate','Tower','Three-Gear-Cascade','Crossweave','Twin-Tides','Step-Key') {
     python "Projects/$project/source/viewer.py"
 }
 python Projects/Marble-Plate/source/viewer.py --three

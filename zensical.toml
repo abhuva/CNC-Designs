@@ -1,7 +1,7 @@
 [project]
 site_name = "EigenArts · Design sketchbook"
 site_url = "https://abhuva.github.io/CNC-Designs/"
-site_description = "I build toys for play and movement. This is my sketchbook of ideas, unfinished projects and fully realised builds. All my designs are open source."
+site_description = "This is my sketchbook. It’s a mix of ideas, unfinished projects and fully realised builds. Mainly toys for play and movement. All my designs are open source under CC-BY-SA 4.0."
 site_author = "Marc Bielert"
 repo_url = "https://github.com/abhuva/CNC-Designs"
 docs_dir = "website/generated"

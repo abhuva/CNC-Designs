@@ -8,12 +8,16 @@
   {% if page and page.canonical_url %}<link rel="canonical" href="{{ page.canonical_url }}">{% endif %}
   <link rel="icon" href="{{ 'studio/mark.svg' | url }}">
   <link rel="stylesheet" href="{{ 'studio/style.css' | url }}">
+  <script defer src="{{ 'studio/capybara.js' | url }}"></script>
 </head>
 <body>
 {% set home = './' | url %}
 <a class="skip" href="#content">Skip to content</a>
 <header><div class="wrap bar">
-  <a class="brand" href="{{ home }}"><img alt="EigenArts" width="1536" height="1024" src="{{ 'studio/eigenarts.png' | url }}"></a>
+  <a class="brand" href="{{ home }}" {% if page and page.meta and page.meta.kind == 'home' %}data-home{% endif %}>
+    <img alt="EigenArts" width="1392" height="444" src="{{ 'studio/eigenarts.svg' | url }}">
+    {% include "capybara.html" %}
+  </a>
   <nav aria-label="Main"><a {% if page and page.meta and page.meta.kind in ['home', 'project'] %}class="active"{% endif %} href="{{ home }}#projects">Projects</a>
   <a {% if page and page.meta and page.meta.kind == 'about' %}class="active" aria-current="page"{% endif %} href="{{ 'about/' | url }}">About</a>
   <a class="github" href="{{ config.repo_url }}">GitHub <span aria-hidden="true">↗</span></a></nav>
@@ -24,9 +28,8 @@
   <div>
     <div class="eyebrow">Marc Bielert</div>
     <h1>Design <em>sketchbook</em></h1>
-    <p>I build toys for play and movement. Sometimes I want to make play more inclusive. Sometimes I’m just curious to see how a design will work.</p>
-    <p>This is my sketchbook. It’s a mix of ideas, unfinished projects and fully realised builds.</p>
-    <p>All my designs are open source. You’re free to <a href="credits/">share them</a>.</p>
+    <p>This is my sketchbook. It’s a mix of ideas, unfinished projects and fully realised builds. Mainly toys for play and movement, often to teach a certain principle or to make the play more inclusive. Sometimes things I’m just curious about.</p>
+    <p>All my designs are open source under <a href="credits/">CC-BY-SA 4.0</a>.</p>
   </div>
   {% set featured = page.meta.featured %}
   <div class="featured"><a class="drawing" href="{{ featured.files }}/Review.html" aria-label="View the five-track Marble Plate in 3D"><img src="studio/plate.svg" width="590" height="370" alt="Five-track Marble Plate, diameter 280 mm"></a>

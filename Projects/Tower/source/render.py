@@ -1,5 +1,5 @@
 """Blender Cycles studio views, using the tessellated CAD solids and their assembly transforms."""
-import bpy as b, sys, json, math
+import bpy as b, json
 from mathutils import Matrix,Vector
 from pathlib import Path
 out=Path(__file__).resolve().parents[1]
@@ -49,20 +49,15 @@ def mat(name,rgb,grain=False,ply=False):
         mix.inputs[2].default_value=(*(u*1.22 for u in rgb),1)
         link(fac,mix.inputs[0]);link(mix.outputs[0],pr.inputs[0])
     return m
-materials={'Rubber':mat('Rubber',(.022,.035,.038)),'Birch':mat('Birch',(.79,.526,.28),True),'Edge':mat('Edge',(.6,.326,.144),ply=True),
- 'Teal':mat('Teal',(.012,.315,.32),True),'Amber':mat('Amber',(.98,.423,.034),True),
+materials={
+ 'Birch':mat('Birch',(.79,.526,.28),True),
+ 'Edge':mat('Edge',(.6,.326,.144),ply=True),
+ 'Teal':mat('Teal',(.012,.315,.32),True),
+ 'Amber':mat('Amber',(.98,.423,.034),True),
  'Lake':mat('Lake',(.04,.202,.42),True),
- 'Hub':mat('Hub',(.46,.19,.055),True),'Ground':mat('Ground',(.64,.69,.72))}
-materials.update({
- 'Vermilion':mat('Vermilion',(.76,.051,.016)),
- 'Blue':mat('Blue',(.018,.21,.53)),
- 'Carrier':mat('Carrier',(.69,.406,.19),True),
- 'Magnet':mat('Magnet',(.43,.48,.52)),
- 'Steel':mat('Steel',(.43,.51,.55))})
-for c in ['Magnet','Steel']:
-    n=materials[c].node_tree.nodes.get('Principled BSDF')
-    n.inputs['Metallic'].default_value=.84
-    n.inputs['Roughness'].default_value=.3
+ 'Hub':mat('Hub',(.46,.19,.055),True),
+ 'Ground':mat('Ground',(.64,.69,.72)),
+ 'Vermilion':mat('Vermilion',(.76,.051,.016))}
 def add_item(obj):
     scene.collection.objects.link(obj)
     return obj
@@ -101,7 +96,7 @@ def model(data,choice):
         if key in ('Ball','Axle','Lock','Keeper','Foot','Edge','AxleCap','LockCap'):
             for face in o.data.polygons: face.use_smooth=True
             continue
-        mod=o.modifiers.new('Soft edge','BEVEL');mod.width=.08 if key.startswith(('Steel','Carrier','Magnet')) else .20
+        mod=o.modifiers.new('Soft edge','BEVEL');mod.width=.20
         mod.segments=3;mod.limit_method='ANGLE';mod.angle_limit=.38;mod.use_clamp_overlap=False
         mod.harden_normals=True
         o.modifiers.new('Weighted normals','WEIGHTED_NORMAL')

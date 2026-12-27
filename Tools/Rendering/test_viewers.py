@@ -5,6 +5,7 @@ from playwright.sync_api import sync_playwright
 
 
 PROJECTS = Path(__file__).resolve().parents[2] / "Projects"
+ORIGINALS = ("Juggleboard", "Tracks", "Newton", "Puzzle", "Domino-Board/Originals")
 
 
 def check_previews(browser):
@@ -17,7 +18,7 @@ def check_previews(browser):
             return type.includes("webgl") ? null : get.call(this, type, ...args);
         };
     """)
-    for folder in ("Finger-Cascade", "Flip-Flop", "HEXA-Parcours", "HEXA-Mini", "Tower",
+    for folder in (*ORIGINALS, "Finger-Cascade", "Flip-Flop", "HEXA-Parcours", "HEXA-Mini", "Tower",
                    "Crossweave", "Step-Key", "Three-Gear-Cascade", "Twin-Tides"):
         page.goto((PROJECTS / folder / "Review.html").as_uri())
         assert page.locator("#fallback").is_visible(), folder
@@ -29,6 +30,80 @@ def check_previews(browser):
         page.mouse.up()
         page.keyboard.up("Shift")
         assert page.locator(".display-tools").is_hidden()
+        if folder in ORIGINALS:
+            assert not page.locator("main :is(button,input,select):visible").count(), folder
+    page.close()
+    assert not errors, errors
+
+
+def check_originals(browser):
+    """Exercise the controls actually offered by each drawing viewer."""
+    page = browser.new_page(viewport={"width": 1040, "height": 720})
+    errors = []
+    page.on("pageerror", lambda error: errors.append((page.url, str(error))))
+    for folder in ORIGINALS:
+        page.goto((PROJECTS / folder / "Review.html").as_uri())
+        page.wait_for_function("renderer && renderer.info.render.calls > 0", timeout=8000)
+        assert page.locator("#fallback").is_hidden(), folder
+        assert not page.locator("#cord,#height,#level,#pos,#pullControls").count(), folder
+        for mode in ("flat", "studio"):
+            button = page.locator(f'[data-lighting="{mode}"]')
+            button.click()
+            assert button.get_attribute("aria-pressed") == "true"
+        if folder in ("Juggleboard", "Tracks"):
+            assert not page.locator("#top,#side,#persp").count()
+            page.locator("#play").click()
+            assert page.locator("#play").inner_text() == "Stop pattern"
+            if folder == "Tracks":
+                for view in ("single", "five", "trio"):
+                    page.select_option("#mode", view)
+                    assert page.locator("#play").inner_text() == "Play pattern"
+            page.locator("#show").uncheck()
+            assert page.locator("#play").is_disabled()
+        elif folder == "Newton":
+            assert not page.locator("#mode,#top,#side,#persp").count()
+            assert page.locator("#assembly option").all_text_contents() == [
+                "Whole frame", "Top panel", "Side panel A", "Side panel B"
+            ]
+            for mode in ("studio", "flat"):
+                page.locator(f'[data-lighting="{mode}"]').click()
+                before = page.evaluate("""() => ({
+                    frame: renderer.info.render.frame,
+                    heights: pairs.map(pair => pair.positive.mesh.position.z)
+                })""")
+                page.locator("#play").click()
+                # Three.js resets the draw call count on every frame.
+                page.wait_for_function("""({frame, heights}) =>
+                    elapsed > 550 && renderer.info.render.frame > frame + 1 &&
+                    pairs.every((pair, i) => Math.abs(pair.positive.mesh.position.z - heights[i]) > 1)
+                """, arg=before, timeout=8000)
+                assert page.evaluate("""studio =>
+                    display.camera === camera && renderer.shadowMap.enabled === studio &&
+                    renderer.info.render.calls > 0 && pairs.length === 10 && pairs.every(pair =>
+                        Math.abs(pair.positive.mesh.position.z + pair.negative.mesh.position.z - 848) < 1e-6)
+                """, mode == "studio")
+                page.locator("#play").click()
+            for panel in ("1", "2", "3"):
+                page.select_option("#assembly", panel)
+                assert page.locator("#play").is_disabled()
+                assert page.evaluate("""panel => {
+                    const shown = items.filter(item => item.mesh.visible);
+                    return shown.length > 0 && shown.every(item => item.shift.z === panel);
+                }""", int(panel))
+            page.locator("#full").click()
+            assert page.locator("#play").is_enabled()
+        else:
+            if folder == "Puzzle":
+                assert page.locator("#split").is_visible()
+                page.select_option("#mode", "sheet0")
+                assert page.locator("#split").is_hidden()
+            else:
+                page.select_option("#mode", "Plates")
+                assert not page.locator("#split").count()
+            page.locator("#top").click()
+        page.locator("#reset").click()
+        page.locator('a[href="Notes.html"]').first.click()
+        assert page.locator('a[aria-current="page"][href="Notes.html"]').is_visible()
     page.close()
     assert not errors, errors
 
@@ -123,7 +198,8 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="msedge", headless=True)
         check_previews(browser)
+        check_originals(browser)
         check_automata(browser)
         check_restore(browser)
         browser.close()
-        print("Static previews, automata controls and WebGL recovery passed.")
+        print("Static previews, original drawings, automata controls and WebGL recovery passed.")

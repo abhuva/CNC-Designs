@@ -1,9 +1,8 @@
 """Blender Cycles studio views, using the tessellated CAD solids and their assembly transforms."""
-import bpy as b, sys, json, math
+import bpy as b, sys, json
 from mathutils import Matrix,Vector
 from pathlib import Path
 projects=Path(__file__).resolve().parents[2]/"Projects"
-scene=b.context.scene
 b.ops.wm.read_factory_settings(use_empty=True)
 scene=b.context.scene
 scene.render.engine='CYCLES'
@@ -49,21 +48,12 @@ def mat(name,rgb,grain=False,ply=False):
         mix.inputs[2].default_value=(*(u*1.22 for u in rgb),1)
         link(fac,mix.inputs[0]);link(mix.outputs[0],pr.inputs[0])
     return m
-materials={'Rubber':mat('Rubber',(.022,.035,.038)),'Birch':mat('Birch',(.79,.526,.28),True),'Edge':mat('Edge',(.6,.326,.144),ply=True),
- 'Teal':mat('Teal',(.012,.315,.32),True),'Amber':mat('Amber',(.98,.423,.034),True),
- 'Lake':mat('Lake',(.04,.202,.42),True),
- 'Hub':mat('Hub',(.46,.19,.055),True),'Ground':mat('Ground',(.64,.69,.72))}
-materials.update({
- 'Vermilion':mat('Vermilion',(.76,.051,.016)),
+materials={
+ 'Edge':mat('Edge',(.6,.326,.144),ply=True),
+ 'Teal':mat('Teal',(.012,.315,.32),True),
+ 'Ground':mat('Ground',(.64,.69,.72)),
  'Blue':mat('Blue',(.018,.21,.53)),
- 'Carrier':mat('Carrier',(.69,.406,.19),True),
- 'Magnet':mat('Magnet',(.43,.48,.52)),
- 'Steel':mat('Steel',(.43,.51,.55))})
-for c in ['Magnet','Steel']:
-    n=materials[c].node_tree.nodes.get('Principled BSDF')
-    n.inputs['Metallic'].default_value=.84
-    n.inputs['Roughness'].default_value=.3
-materials.update({
+ 'Steel':mat('Steel',(.43,.51,.55)),
  'Honey':mat('Honey',(.57,.26,.092),True),
  'Maple':mat('Maple',(.79,.514,.264),True),
  'Walnut':mat('Walnut',(.25,.095,.03),True),
@@ -73,7 +63,10 @@ materials.update({
  'Yellow':mat('Yellow',(.92,.64,.029),True),
  'Lime':mat('Lime',(.31,.625,.135),True),
  'Green':mat('Green',(.022,.365,.13)),
- 'Cord':mat('Cord',(.92,.88,.79))})
+ 'Cord':mat('Cord',(.92,.88,.79))}
+steel=materials['Steel'].node_tree.nodes.get('Principled BSDF')
+steel.inputs['Metallic'].default_value=.84
+steel.inputs['Roughness'].default_value=.3
 def add_item(obj):
     scene.collection.objects.link(obj)
     return obj
@@ -96,6 +89,7 @@ cache={}
 def model(data,choice):
     objs=[]
     for key,color,transform,*_ in data["models"][choice]:
+        engraved = (key == 'Top' and choice == 'compact') or key == 'lane1'
         if (key,color) not in cache:
             verts,tris=data['meshes'][key]
             mesh=b.data.meshes.new(key+color)
@@ -104,19 +98,63 @@ def model(data,choice):
             mesh.materials.append(materials[color])
             if color in ['Maple','Honey','Teal','Coral','Gold'] and not key.startswith(('sphere','rod')):
                 mesh.materials.append(materials['Edge'])
+                if engraved:
+                    mesh.materials.append(materials['Honey'])
                 for f in mesh.polygons:
                     if abs(f.normal.z)<.1: f.material_index=1
+                    elif engraved and 0 < f.center.z < 12:
+                        f.material_index = 2  # exposed ply at the bottom of the stamp
             cache[key,color]=mesh
         o=obj(key,cache[key,color]);objs.append(o)
         o.matrix_world=Matrix(transform)
-        if key.startswith(('rod','sphere','ring')):
+        if key.startswith(('rod','sphere')):
             for face in o.data.polygons: face.use_smooth=True
             continue
-        mod=o.modifiers.new('Soft edge','BEVEL');mod.width=.08 if key.startswith(('Steel','Carrier','Magnet')) else .20
+        mod=o.modifiers.new('Soft edge','BEVEL');mod.width=.20
+        if engraved:
+            mod.width = .035  # keep the fine tips of the recessed mark
         mod.segments=3;mod.limit_method='ANGLE';mod.angle_limit=.38;mod.use_clamp_overlap=False
         mod.harden_normals=True
         o.modifiers.new('Weighted normals','WEIGHTED_NORMAL')
     return objs
+
+def juggleboard(data, fast):
+    choice = 'trio' if data['name'] == 'Tracks' else 'compact'
+    objects = model(data, choice)
+    direction, width, height, margin = data['views'][choice][:4]
+    cam.data.type = 'PERSP'
+    cam.data.lens = 45
+    cam.location = Vector(direction).normalized() * 2000
+    point(cam, (0, 0, 0))
+    ground.location.z = -.18
+    scene.render.resolution_x = width
+    scene.render.resolution_y = height
+    scene.render.resolution_percentage = 50 if fast else 100
+    scene.cycles.samples = 4 if fast else 24
+    b.context.view_layer.update()
+    vertices = [o.matrix_world @ v.co for o in objects for v in o.data.vertices]
+    fit, _ = cam.camera_fit_coords(b.context.evaluated_depsgraph_get(),
+                                   [c for vertex in vertices for c in vertex])
+    axis = Vector(direction).normalized()
+    cam.location = fit + axis * fit.dot(axis) * (margin - 1)
+    suffix = '_proof.png' if fast else '.png'
+    scene.render.filepath = str(out / ('Overview' + suffix))
+    b.ops.render.render(write_still=True)
+
+    # Show the mark at its actual scale next to the mouth of a lane.
+    focus = Vector((-451, 0, 48)) if choice == 'trio' else Vector((-440, -60, 36))
+    cam.location = focus + Vector((-35, -86, 159))
+    cam.data.lens = 52
+    point(cam, focus)
+    scene.render.resolution_x = 1120
+    scene.render.resolution_y = 700
+    scene.render.filepath = str(out / ('Stamp' + suffix))
+    b.ops.render.render(write_still=True)
+    for o in objects:
+        b.data.objects.remove(o, do_unlink=True)
+    cam.data.type = 'ORTHO'
+    scene.render.resolution_percentage = 100
+
 def render(data,choice,direction,w,h,margin,filename,fast):
     objs=model(data,choice)
     cam.location=Vector(direction).normalized()*2600
@@ -124,7 +162,7 @@ def render(data,choice,direction,w,h,margin,filename,fast):
     b.context.view_layer.update()
     world=[o.matrix_world@v.co for o in objs for v in o.data.vertices]
     low=min(v.z for v in world)
-    ground.location.z=low-(.18 if choice!='detail' else 12)
+    ground.location.z=low-.18
     iv=cam.matrix_world.inverted()
     pts=[iv@v for v in world]
     xmin,xmax=min(v.x for v in pts),max(v.x for v in pts)
@@ -142,6 +180,9 @@ if __name__=='__main__':
         if folder not in sys.argv and 'all' not in sys.argv:continue
         out=projects/folder
         cache.clear()
-        data=json.loads((out/'view.json').read_text())
+        data=json.loads((out/'view.json').read_bytes())
+        if folder in ('Juggleboard', 'Tracks'):
+            juggleboard(data, 'fast' in sys.argv)
+            continue
         key=next(iter(data['views']))
         render(data,key,*data['views'][key][:4],'Overview','fast' in sys.argv)
