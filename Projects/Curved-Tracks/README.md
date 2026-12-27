@@ -70,7 +70,7 @@ The wooden face and the strip bond both need physical testing. Keep loose magnet
 
 The included [verification script](source/verify.py) checks reimported STEP bodies, part interference, two-edge ball contact at nine positions, end clearances, the joined module spacing, the six magnet gaps and DXF profiles. It does not measure ball deformation, friction, reach comfort or joint strength. The viewer uses the same CAD meshes as the renders. The exploded view illustrates joint locations.
 
-Use Python 3.13 with [these dependencies](source/requirements.txt) in a working copy. Run from the project directory. Rebuilding replaces the exports. The [profile helper](source/profiles.py) follows the Domino Board tab and relief convention. The offline viewer includes [Three.js and its MIT licence](source/package/LICENSE).
+Use Python 3.13 with [these dependencies](source/requirements.txt) in a working copy. Run from the project directory. Rebuilding replaces the exports. The [profile helper](source/profiles.py) follows the Domino Board tab and relief convention. The offline viewer includes Three.js and its MIT licence.
 
 ```powershell
 python source/build.py

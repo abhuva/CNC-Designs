@@ -1,12 +1,3 @@
-<article>
-<div id="stage">
-<canvas tabindex="0" aria-label="3D {{ 'Tracks' if tracks else 'Juggleboard' }}. Press a lane number to roll a ball. Arrow keys rotate. Plus and minus zoom."></canvas>
-<img id="fallback" hidden src="Overview.png" alt="{{ 'Three tracks on removable connectors' if tracks else 'Five stageballs on the assembled Juggleboard' }}">
-__LIGHTING__
-</div>
-<footer><span id="guide">Drag to rotate · Scroll to zoom · Arrow keys to turn</span>
-<button id="reset">Reset</button></footer>
-</article>
 <aside class="juggleboard">
 <small>Original DXF &nbsp; / &nbsp; mm</small>
 <h2>{{ 'Modular' if tracks else 'Compact' }} v1.0</h2>
@@ -32,11 +23,3 @@ __LIGHTING__
 <p>Two Bottom sheets support one Top sheet. The gap is for inspection. The three sheets are glued together in the finished board.</p>
 {% endif %}
 </aside>
-
-<script>/* {{ license_text }} */
-{{ library }}
-</script>
-<script>
-const data={{ data }};
-{{ script }}
-</script>

@@ -88,4 +88,4 @@ python source/render.py all --three
 python source/render.py Comparison
 ```
 
-[geometry.py](source/geometry.py) defines the radial profile. The CAD build exports the sampled section to [shape.json](shape.json) for the viewer and Blender renders. The annotated dimensions, camera presets and print layout are specific to the two sizes above. Check those when revising the geometry. The renderer uses procedural maple as a visual reference. The offline viewer includes [Three.js and its MIT licence](source/package/LICENSE).
+[geometry.py](source/geometry.py) defines the radial profile. The CAD build exports the sampled section to [shape.json](shape.json) for the viewer and Blender renders. The annotated dimensions, camera presets and print layout are specific to the two sizes above. Check those when revising the geometry. The renderer uses procedural maple as a visual reference. The offline viewer includes Three.js and its MIT licence.

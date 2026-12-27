@@ -1,6 +1,20 @@
 <script>
-function createDisplay(T, renderer, scene, camera, redraw) {
- let unitsPerPixel=1;
+function createDisplay(T, renderer, scene, camera, orbit, redraw) {
+ let offsetX=0,offsetY=0;
+ function resetPan(){offsetX=offsetY=0}
+ function navigate(actions){
+   return bindNavigation(renderer.domElement,(dx,dy)=>{
+     // Offset the perspective frustum in CSS pixels. Fit, lighting and
+     // model coordinates stay fixed. Picking uses the same projection.
+     offsetX+=dx;
+     offsetY-=dy;
+     redraw();
+   },actions);
+ }
+ function project(width,height,shift=0){
+   const {clientWidth:w,clientHeight:h}=renderer.domElement;
+   camera.setViewOffset(width,height,width*offsetX/w,height*(shift+offsetY/h),width,height);
+ }
  const light = createLighting(T, renderer, scene, redraw);
  const edges=new Map();
  const seam=new T.LineBasicMaterial({color:0x492c1b,transparent:true,opacity:.38,depthWrite:false});
@@ -25,6 +39,20 @@ function createDisplay(T, renderer, scene, camera, redraw) {
    mesh.material.polygonOffsetUnits=4;
  }
 
+ function direction(){
+   const {yaw,pitch}=orbit;
+   const x=Math.cos(pitch)*Math.sin(yaw), y=Math.cos(pitch)*Math.cos(yaw), z=Math.sin(pitch);
+   return camera.up.y ? new T.Vector3(x,z,y) : new T.Vector3(x,-y,z);
+ }
+ function frame(target,dimensions,extent){
+   const {clientWidth:w,clientHeight:h}=renderer.domElement;
+   if(!target||!w||!h)return;
+   const [width,height]=dimensions;
+   const reference=extent ?? Math.max(width,height);
+   camera.position.copy(target).addScaledVector(direction(),reference*1.52);
+   camera.lookAt(target);
+   render(target,reference,Math.max(width,height*w/h)/orbit.zoom);
+ }
  function render(target, extent, span) {
    const {clientWidth:w,clientHeight:h}=renderer.domElement;
    if (!w || !h || !extent) return;
@@ -33,14 +61,38 @@ function createDisplay(T, renderer, scene, camera, redraw) {
    const inset = w < 650 ? Math.min(54, h * .18) : 0;
    span *= h / (h - inset);
    const height=span*h/w;
-   unitsPerPixel=height*1.10/h;
    camera.position.sub(target).setLength(distance).add(target);
    camera.near=distance/500;
    camera.far=distance*5;
    camera.fov=T.MathUtils.radToDeg(2*Math.atan(height*1.10/(2*distance)));
    const tilt=camera.position.clone().sub(target).normalize().dot(camera.up);
    const shift=.11*tilt*Math.sqrt(Math.max(0,1-tilt*tilt))*Math.min(1,span/extent,extent/height);
-   camera.setViewOffset(span,height,0,height*(shift - inset/(2*h)),span,height);
+   project(span,height,shift - inset/(2*h));
+   paint(target,extent);
+ }
+ // Fit all eight corners, including any travel allowed for moving parts.
+ function renderBounds(bounds,target,extent){
+   const {clientWidth:w,clientHeight:h}=renderer.domElement;
+   if(!w||!h)return;
+   camera.position.copy(direction());
+   camera.lookAt(0,0,0);
+   const inverse=camera.quaternion.clone().invert();
+   const tangent=Math.tan(T.MathUtils.degToRad(camera.fov/2));
+   const corner=new T.Vector3();
+   let distance=0;
+   for(let i=0;i<8;i++){
+     corner.set(i&1?bounds.max.x:bounds.min.x,i&2?bounds.max.y:bounds.min.y,i&4?bounds.max.z:bounds.min.z);
+     corner.sub(target).applyQuaternion(inverse);
+     distance=Math.max(distance,corner.z+Math.max(Math.abs(corner.x)*h/w,Math.abs(corner.y))/tangent);
+   }
+   camera.position.multiplyScalar(distance*1.1).add(target);
+   camera.near=distance/500;
+   camera.far=distance*5;
+   camera.zoom=orbit.zoom;
+   project(w,h);
+   paint(target,extent ?? bounds.getSize(new T.Vector3()).length());
+ }
+ function paint(target,extent){
    light(camera,target,extent);
    seam.visible=renderer.shadowMap.enabled;
    scene.traverseVisible(node => {
@@ -48,7 +100,6 @@ function createDisplay(T, renderer, scene, camera, redraw) {
    });
    renderer.render(scene,camera);
  }
- function panScale() { return unitsPerPixel; }
- return {render, outline, camera, panScale};
+ return {frame, render, renderBounds, direction, outline, camera, navigate, resetPan};
 }
 </script>

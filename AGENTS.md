@@ -19,6 +19,7 @@ This is Marc Bielert’s EigenArts sketchbook for movement and play. Read and fo
 
 ## Design and viewer conventions
 
+- Before changing a viewer or adding a project, read and follow the [viewer architecture and interaction rules](Tools/Rendering/ARCHITECTURE.md). Put common controls in the shared viewer. Shift-drag pans in every model, including over interactive parts. After a shared change run `python Tools/Rendering/rebuild.py` and `python Tools/Rendering/test_viewers.py`.
 - Follow [BRANDING.md](BRANDING.md) when choosing EigenArts artwork. Use the same E on its own and in the signature. The existing toy engravings still use the earlier figure.
 - Keep dimensions in millimetres. Document stock, hardware, secondary operations, clearances and remaining bench tests. Ask when a missing design decision materially changes the mechanism. Avoid claiming safety, therapeutic benefit or successful physical use from a model.
 - Preserve original DXFs byte for byte and check their inventory hashes. For generated projects edit the project source, rebuild only affected outputs, and check that the README, CAD, render and viewer agree.
@@ -29,4 +30,4 @@ This is Marc Bielert’s EigenArts sketchbook for movement and play. Read and fo
 
 Run the project's targeted checks first. Stage new project assets explicitly before running `python website/build.py` from the repository root with the [website requirements](website/requirements.txt) installed. Packaging uses Git’s file list and working-tree contents. Keep `website/generated/` and `site/` out of Git.
 
-Preview the generated site and open the extracted ZIP offline. Check desktop and narrow layouts, navigation, controls, drawings and downloads. Review `git diff --cached --stat` for unexpected changes. Report the checks run, unresolved limitations and PR link. Merging to main triggers the GitHub Pages build.
+Preview the generated site and open the extracted ZIP offline. Check desktop and narrow layouts, navigation, controls, drawings and downloads. Run `python Tools/Rendering/test_exports.py` to verify every ZIP can regenerate its pages without the repository. Review `git diff --cached --stat` for unexpected changes. Report the checks run, unresolved limitations and PR link. Merging to main triggers the GitHub Pages build.

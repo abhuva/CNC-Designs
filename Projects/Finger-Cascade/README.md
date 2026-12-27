@@ -95,8 +95,8 @@ python source/viewer.py
 python source/render.py
 ```
 
-[Model](source/model.py) · [Paths](source/path.py) · [Geometry checks](source/checks.py) · [Viewer template](source/viewer.template)
+[Model](source/model.py) · [Paths](source/path.py) · [Geometry checks](source/checks.py) · [Viewer](source/viewer.js)
 
 The checks sample 601 points per direction and 89 key positions. They check the nominal routes, stop slot, key movement and space for the queued balls. They assume the following ball can move back freely. The model uses short chords on curved edges. These checks do not establish reliable operation.
 
-CNC design by Marc Bielert (abhuva), [CNC Designs](https://github.com/abhuva/CNC-Designs), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Three.js licence](source/package/LICENSE).
+CNC design by Marc Bielert (abhuva), [CNC Designs](https://github.com/abhuva/CNC-Designs), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The [viewer](Review.html) includes Three.js and its MIT licence.

@@ -32,4 +32,4 @@ The builder selects the relevant layers, tessellates lines, circles and arcs, an
 
 The builder checks the modular connector centres, puzzle overlap, sheet profile counts and source inventories. Newton renders only the V2 assembly. The builder still checks all eight V01 cutting sheets and the downloads keep the original DXFs. Dimensions inferred for visualisation are recorded in each project's README.
 
-The website uses the committed viewers and checks all archive hashes before packaging. The bundled Three.js library keeps its [MIT licence](package/LICENSE).
+The website rebuilds the viewers and checks all archive hashes before packaging. In an extracted ZIP, run `python source/originals/viewer.py` with Jinja2 installed to rebuild the original drawing pages. The bundled Three.js library keeps its [MIT licence](../Rendering/package/LICENSE).

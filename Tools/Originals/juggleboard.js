@@ -1,24 +1,6 @@
-const T = THREE, $ = id => document.getElementById(id);
-const canvas = document.querySelector('canvas');
-let renderer;
-try {
-  renderer = new T.WebGLRenderer({canvas, antialias:true, alpha:true});
-} catch {
-  canvas.hidden = $('controls').hidden = $('reset').hidden = true;
-  $('fallback').hidden = false;
-  $('guide').textContent = 'Static preview · Enable WebGL for rotation';
-}
-if (renderer) start();
-
-function start() {
-  const scene = new T.Scene();
-  const camera = new T.PerspectiveCamera(29, 1, 10, 12000);
-  camera.up.set(0,0,1);
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
-  const light = createLighting(T, renderer, scene, draw);
+function createProject({T, $, data, canvas, scene, camera, renderer, display, orbit}) {
   const colors = {Maple:0xe9bd87,Honey:0xb77743,Walnut:0x804729,Red:0xd63927,Green:0x1b8c5a,Blue:0x2678b6,Teal:0x087b7c,Gold:0xf9ac27};
-  const geometries = {}, materials = {}, edges = {};
-  const seam = new T.LineBasicMaterial({color:0x492c1b, transparent:true, opacity:.38, depthWrite:false});
+  const geometries = {}, materials = {};
   function buffer(encoded, Type) {
     const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
     return new Type(bytes.buffer);
@@ -50,11 +32,8 @@ function start() {
       polygonOffset:role==='wood', polygonOffsetUnits:4
     });
     const mesh = new T.Mesh(geometries[key], material);
-    mesh.castShadow = mesh.receiveShadow = true;
-    if (role === 'wood') {
-      edges[key] ??= new T.EdgesGeometry(mesh.geometry, 38);
-      mesh.add(new T.LineSegments(edges[key], seam));
-    }
+    mesh.userData.role = role;
+    if (role === 'wood') display.outline(mesh);
     mesh.applyMatrix4(new T.Matrix4().set(...mat.flat()));
     if (ball) {
       const mark = new T.Line(ring, line);
@@ -64,12 +43,12 @@ function start() {
     return {mesh, ball, origin:mesh.position.clone(), shift:new T.Vector3(...shift)};
   }
 
-  const target = new T.Vector3(), bounds = new T.Box3(), corner = new T.Vector3();
+  const target = new T.Vector3(), bounds = new T.Box3();
   const mode = $('mode');
   const gap = $('amount'), balls = $('show'), play = $('play');
   let parts, lanes, meshes = [], direction;
   const pocket = 400, radius = 40, rollTime = 1650, beat = 500;
-  let yaw, pitch, drag, zoom, frame, nextBeat, nextLane;
+  let navigation, frame, nextBeat, nextLane;
 
   // A faint mould line makes the rotation of a single-colour ball visible.
   const circle = new T.EllipseCurve(0, 0, radius, radius);
@@ -137,26 +116,7 @@ function start() {
   }
 
   function draw() {
-    const w=canvas.clientWidth, h=canvas.clientHeight;
-    if (!w || !h) return;
-    camera.aspect = w/h;
-    camera.position.set(Math.cos(pitch)*Math.sin(yaw), -Math.cos(pitch)*Math.cos(yaw), Math.sin(pitch));
-    camera.lookAt(0,0,0);
-    // Fit the near and far corners directly in the perspective frustum.
-    const inverse = camera.quaternion.clone().invert();
-    const tangent = Math.tan(T.MathUtils.degToRad(camera.fov/2));
-    let distance = 0;
-    for (let i=0; i<8; i++) {
-      corner.set(i&1?bounds.max.x:bounds.min.x, i&2?bounds.max.y:bounds.min.y, i&4?bounds.max.z:bounds.min.z);
-      corner.sub(target).applyQuaternion(inverse);
-      distance = Math.max(distance, corner.z + Math.max(Math.abs(corner.x)/camera.aspect,Math.abs(corner.y))/tangent);
-    }
-    camera.position.multiplyScalar(distance*1.1).add(target);
-    camera.zoom = zoom;
-    camera.updateProjectionMatrix();
-    light(camera,target);
-    seam.visible = renderer.shadowMap.enabled;
-    renderer.render(scene,camera);
+    display.renderBounds(bounds, target, 1300);
   }
   function update() {
     const t = gap.valueAsNumber/100;
@@ -179,7 +139,8 @@ function start() {
     pattern(false);
     cancelAnimationFrame(frame);
     frame = null;
-    drag = null;
+    navigation.cancel();
+    display.resetPan();
     gap.value = 0;
     for (const lane of lanes) {
       lane.start = null;
@@ -187,9 +148,9 @@ function start() {
     }
     balls.checked = true;
     const [x,y,z] = direction;
-    yaw = Math.atan2(x,-y);
-    pitch = Math.atan2(z,Math.hypot(x,y));
-    zoom = 1;
+    orbit.yaw = Math.atan2(x,-y);
+    orbit.pitch = Math.atan2(z,Math.hypot(x,y));
+    orbit.zoom = 1;
     update();
   }
   const assemblies = {};
@@ -210,19 +171,13 @@ function start() {
     for (const [key,view] of Object.entries(data.views)) mode.add(new Option(view.title, key));
     mode.onchange = () => choose(mode.value);
   }
-  $('reset').onclick = reset;
+
   play.onclick = () => pattern(nextBeat == null);
   balls.onchange = () => {
     if (!balls.checked) pattern(false);
     update();
   };
   gap.oninput = update;
-  function turn(dx,dy,scale=1) {
-    yaw += dx;
-    pitch = T.MathUtils.clamp(pitch+dy, -1.5707, 1.5707);
-    zoom = T.MathUtils.clamp(zoom*scale, .5, 6);
-    draw();
-  }
   const ray = new T.Raycaster(), pointer = new T.Vector2();
   function pick(e) {
     if (!balls.checked) return;
@@ -232,40 +187,22 @@ function start() {
     const hit = ray.intersectObjects(meshes, false)[0];
     return lanes.find(lane => lane.mesh === hit?.object);
   }
-  canvas.onpointerdown = e => {
-    if (drag || e.button !== 0) return;
-    canvas.setPointerCapture(e.pointerId);
-    drag = {pointerId:e.pointerId, x:e.clientX, y:e.clientY, lane:pick(e), moved:false};
-  };
-  canvas.onpointermove = e => {
-    if (!drag) {
-      canvas.style.cursor = pick(e) ? 'pointer' : '';
-      return;
+  const actions = {
+    hover: pick,
+    begin(e) {
+      const lane = pick(e);
+      if (lane) return {tap: () => roll(lane, performance.now())};
     }
-    if (e.pointerId !== drag.pointerId) return;
-    const dx = drag.x - e.clientX, dy = e.clientY - drag.y;
-    if (!drag.moved && Math.hypot(dx,dy) < 5) return;
-    drag.moved = true;
-    canvas.style.cursor = 'grabbing';
-    turn(dx * .009, dy * .009);
-    drag.x = e.clientX;
-    drag.y = e.clientY;
   };
-  canvas.onpointerup = e => {
-    if (e.pointerId === drag?.pointerId && !drag.moved && drag.lane) roll(drag.lane, performance.now());
-  };
-  canvas.onlostpointercapture = () => {drag = null; canvas.style.cursor = ''};
-  canvas.onwheel = e => {e.preventDefault(); turn(0,0,Math.exp(-e.deltaY*.001))};
   canvas.onkeydown = e => {
     if (/^[1-5]$/.test(e.key) && +e.key <= lanes.length && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey)
       roll(lanes[Number(e.key) - 1], performance.now());
-    const keys = {ArrowRight:[.13,0],ArrowLeft:[-.13,0],ArrowUp:[0,.13],ArrowDown:[0,-.13],'+':[0,0,1.15],'-':[0,0,.87]};
-    if (Object.hasOwn(keys,e.key)) {e.preventDefault();turn(...keys[e.key])}
   };
-  renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
-  choose(mode ? mode.value : 'compact');
-  new ResizeObserver(() => {
-    renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
-    draw();
-  }).observe(canvas);
+
+  return {draw, reset, actions,
+    start(input) {
+      navigation = input;
+      choose(mode ? mode.value : 'compact');
+    }
+  };
 }

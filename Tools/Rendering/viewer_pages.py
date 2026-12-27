@@ -1,13 +1,57 @@
-"""Shared offline pages for the catalogue and individual project downloads."""
+"""Build the same pair of self-contained pages in a checkout or an extracted ZIP."""
 from html import escape
+import json
 from pathlib import Path
+import re
+import tomllib
 from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
+BUILDER_FILES = (
+    "viewer_pages.py", "shell.html", "render.css", "notes.css", "stage.html", "stage.js",
+    "lighting.html", "navigation.js", "display.html", "package/build/three.min.js", "package/LICENSE",
+    "static.js",
+)
+GUIDE = "Drag to rotate · Shift + drag to pan · Scroll to zoom"
+KEYBOARD = "Arrow keys rotate. Shift + arrow keys pan. Plus and minus zoom."
 
 
 def read(name):
-    return (HERE / name).read_text(encoding="utf-8").strip()
+    return (HERE / name).read_text(encoding="utf-8-sig").strip()
+
+
+def embedded_three():
+    # Keep the vendored file intact. Omit only the legacy bundle notice in offline pages.
+    # The comma after the notice makes the anonymous function an expression.
+    library = read("package/build/three.min.js")
+    notice, _, body = library.partition("\n")
+    legacy = """console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated"""
+    if notice.startswith(legacy) and notice.endswith("),") and body.startswith("/**"):
+        return "void " + body
+    return library
+
+
+def metadata(folder):
+    # The website exports just this family's records alongside the builder.
+    local = HERE / "viewer.json"
+    if local.is_file():
+        projects = json.loads(read(local))
+        key = folder.relative_to(HERE.parent.parent).as_posix()
+    else:
+        root = HERE.parents[1]
+        projects = tomllib.loads(read(root / "website/catalog.toml"))["project"]
+        key = folder.relative_to(root / "Projects").as_posix()
+    return next(item for item in projects if item["folder"] == key)
+
+
+def fill(template, **values):
+    # Substitute once so project data and third-party scripts are opaque to the template.
+    return re.sub(r"__([A-Z_]+)__", lambda m: values[m[1]], template)
+
+
+def inline_json(text):
+    # Preserve the precision and compact encoding supplied by the geometry builder.
+    return text.replace("<", "\\u003c")
 
 
 def downloads(folder):
@@ -24,26 +68,70 @@ def downloads(folder):
     return "\n".join(links)
 
 
-def build_pages(folder, title, badge, viewer, notes, *, credit=False):
-    """Use one header and two independent documents. Only Render embeds WebGL."""
-    shell = read("shell.html").replace("__TITLE__", escape(title)).replace("__BADGE__", escape(badge))
+def build_pages(folder, controls, script, data, notes, *, title=None, badge=None, credit=False,
+                reset="Reset view", overlay="", label=None, alt=None, **options):
+    """Render a family adapter and its data through the shared stage."""
+    item = metadata(folder)
+    title = title or item["title"]
+    badge = badge or item["revision"]
     attribution = ('<div class="origin">Original idea by Craig Quat '
                    '(<a href="https://www.quatprops.net/">Quatprops</a>)</div>') if credit else ""
-    shell = shell.replace("__CREDIT__", attribution)
-    controls = read("lighting.html")
-    if "__DISPLAY__" in viewer:
-        viewer = viewer.replace("__DISPLAY__", controls + "\n" + read("display.html"))
-    elif "__LIGHTING__" in viewer:
-        viewer = viewer.replace("__LIGHTING__", controls)
-    else:
-        raise ValueError(f"{title} needs lighting controls")
+    if not (folder / item["image"]).is_file():
+        raise FileNotFoundError(folder / item["image"])
+    viewer = fill(
+        read("stage.html"), LABEL=escape((label or f"3D {title}.") + " " + KEYBOARD),
+        POSTER=quote(item["image"]), ALT=escape(alt or f"{title} model"),
+        RESET=escape(reset), OVERLAY=overlay, GUIDE=GUIDE, CONTROLS=controls,
+        LIGHTING=read("lighting.html"), DISPLAY=read("display.html"),
+        LICENSE=read("package/LICENSE"), THREE=embedded_three(),
+        NAVIGATION=read("navigation.js"), RUNTIME=read("stage.js"), PROJECT=script,
+        DATA=inline_json(data.strip()), OPTIONS=inline_json(json.dumps(dict(title=title, **options))),
+    )
     notes = notes.replace("__DOWNLOADS__", downloads(folder))
     for label, name, css, body in (
         ("Render", "Review.html", "render.css", viewer),
         ("Design notes", "Notes.html", "notes.css", notes),
     ):
-        html = shell.replace("__PAGE__", label).replace("__STYLE__", read(css))
         current = ' aria-current="page"'
-        html = html.replace("__RENDER__", current if label == "Render" else "")
-        html = html.replace("__NOTES__", current if label == "Design notes" else "")
-        (folder / name).write_bytes((html.replace("__CONTENT__", body.strip()) + "\n").encode())
+        html = fill(
+            read("shell.html"), TITLE=escape(title), BADGE=escape(badge), CREDIT=attribution,
+            PAGE=label, STYLE=read(css), CONTENT=body.strip(),
+            RENDER=current if label == "Render" else "", NOTES=current if label == "Design notes" else "",
+        )
+        path = folder / name
+        content = (html + "\n").encode()
+        if not path.exists() or path.read_bytes() != content:
+            path.write_bytes(content)
+
+
+def assembly_pages(src, **options):
+    build_pages(src.parent, read(src / "viewer.template"), read(src / "viewer.js"),
+                read(src.parent / "assembly.json"), read(src / "notes.html"), **options)
+
+
+def static_pages(folder):
+    """Inspect an assembly without project-specific Python, HTML or JavaScript."""
+    meta = metadata(folder)
+    summary = escape(meta["summary"])
+    notes = folder / "source/notes.html"
+    controls = f'<aside><h2>{escape(meta["title"])}</h2><p>{summary}</p><a href="Notes.html">Design notes and files</a></aside>'
+    body = read(notes) if notes.exists() else (
+        f'<section><article><p>{summary}</p><a href="README.md">Project notes</a></article>'
+        '<aside class="drawings" id="files"><h2>Files</h2>__DOWNLOADS__</aside></section>'
+    )
+    data = read(folder / "assembly.json")
+    model = json.loads(data)
+    if not model.get("parts") or not model.get("meshes"):
+        raise ValueError(f"{folder} needs meshes and parts")
+    for key, color, matrix in model["parts"]:
+        if not isinstance(color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+            raise ValueError(f"{folder} needs a #RRGGBB colour for {key}")
+        if key not in model["meshes"] or len(matrix) != 4 or any(len(row) != 4 for row in matrix):
+            raise ValueError(f"{folder} has an invalid part {key}")
+    build_pages(folder, controls, read("static.js"), data, body)
+
+
+if __name__ == "__main__":
+    for entry in json.loads(read("viewer.json")):
+        if entry.get("viewer") == "static":
+            static_pages(HERE.parent.parent / entry["folder"])

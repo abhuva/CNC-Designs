@@ -3,7 +3,6 @@
 import math
 from pathlib import Path
 
-import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 SIZES = {"Compact": (300, 80, 364, -268, 12), "Large": (600, 300, 440, -304, 16)}
@@ -63,6 +62,8 @@ def curve(t, L, p):
 
 
 def lines(L, p, step):
+    import numpy as np
+
     low = []
     high = []
     for t in [-8, *np.linspace(0, L, int(L / step) + 1), L + 8]:

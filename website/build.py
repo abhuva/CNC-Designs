@@ -20,6 +20,10 @@ DOCS = WEB / "generated"
 SITE = ROOT / "site"
 REPO = "https://github.com/abhuva/CNC-Designs"
 PROJECTS = ROOT / "Projects"
+sys.path.insert(0, str(ROOT / "Tools/Rendering"))
+from rebuild import rebuild
+from viewer_pages import BUILDER_FILES
+
 data = tomllib.loads((WEB / "catalog.toml").read_text(encoding="utf-8"))
 catalog = data["project"]
 categories = data["categories"]
@@ -124,22 +128,42 @@ def generate():
     write_page("credits", "Licence and credits", credits, kind="credits")
 
 
+def viewer_sources(bundle, family, entries):
+    """Include just the dependencies needed to rebuild this family's offline pages."""
+    dest = f"{family}/source/"
+    for name in BUILDER_FILES:
+        bundle.write(ROOT / "Tools/Rendering" / name, dest + name)
+    fields = ("folder", "title", "image", "revision", "summary", "archive", "viewer", "viewer_args")
+    manifest = [{k: entry[k] for k in fields if k in entry} for entry in entries]
+    bundle.writestr(dest + "viewer.json", json.dumps(manifest, indent=2))
+    if any(entry.get("viewer") == "automata" for entry in entries):
+        shared = ROOT / "Tools/Automata"
+        for name in ("workshop.py", "automata_studio.py", "automata_view.py", "automata.template",
+                     "automata.js", "drive.py"):
+            bundle.write(shared / name, dest + name)
+    originals = [entry for entry in entries if entry["archive"]]
+    if originals:
+        shared = ROOT / "Tools/Originals"
+        names = ["viewer.py", "viewer.template", "viewer.js", "juggleboard.template", "juggleboard.js"]
+        names.extend(Path(item["folder"]).name + "-notes.html" for item in originals)
+        for name in names:
+            bundle.write(shared / name, dest + "originals/" + name)
+
+
 def bundle():
-    controls = ROOT / "Tools/Rendering/display.html"
-    display = read(controls).encode()
-    lighting = read(controls.with_name("lighting.html")).encode()
-    render_css = read(controls.with_name("render.css")).encode()
-    board = read(ROOT / "Tools/Originals/juggleboard.js").encode()
-    for family in sorted({i["family"] for i in catalog}):
-        controller = board if family in {"Juggleboard", "Tracks"} else display
-        required = (render_css, lighting, controller)
+    families = {}
+    for item in catalog:
+        families.setdefault(item["family"], []).append(item)
+    files = {family: [] for family in families}
+    for path in tracked:
+        relative = path.relative_to(PROJECTS)
+        if relative.parts[0] in files:
+            files[relative.parts[0]].append((path, relative))
+    for family, entries in families.items():
         target = DOCS / "files" / family
         target.mkdir(parents=True, exist_ok=True)
         with ZipFile(target / (family + ".zip"), "w", ZIP_DEFLATED) as bundle:
-            for path in tracked:
-                relative = path.relative_to(PROJECTS)
-                if relative.parts[0] != family:
-                    continue
+            for path, relative in files[family]:
                 bundle.write(path, relative.as_posix())
                 if "source" not in relative.parts and path.suffix.lower() in (
                     ".step", ".stl", ".dxf", ".csv", ".html", ".png", ".svg", ".jpg", ".webp", ".txt"
@@ -151,10 +175,6 @@ def bundle():
                         home = Path(os.path.relpath(DOCS, out.parent)).as_posix() + "/"
                         link = b'class="viewer-home" href="https://abhuva.github.io/CNC-Designs/"'
                         viewer = path.read_bytes()
-                        if path.name == "Review.html":
-                            normalized = viewer.replace(b"\r\n", b"\n")
-                            if any(snippet not in normalized for snippet in required):
-                                raise ValueError(f"Rebuild {relative} with the current styles and display controls")
                         if viewer.count(link) != 1:
                             raise ValueError(f"{relative} needs a single link to the home page")
                         if path.name == "Notes.html":
@@ -163,17 +183,7 @@ def bundle():
                         out.write_bytes(viewer.replace(link, f'class="viewer-home" href="{home}"'.encode()))
                     else:
                         shutil.copyfile(path, out)
-            if PROJECTS / family / "source/viewer.py" in tracked:
-                for name in ("viewer_pages.py", "shell.html", "render.css", "notes.css", "lighting.html", "display.html"):
-                    bundle.write(controls.with_name(name), family + "/source/" + name)
-            if family in {"Three-Gear-Cascade", "Crossweave", "Twin-Tides", "Step-Key"}:
-                shared = ROOT / "Tools/Automata"
-                for name in ("workshop.py", "automata_studio.py", "automata_view.py", "automata.template"):
-                    bundle.write(shared / name, family + "/source/" + name)
-                if family != "Step-Key":
-                    bundle.write(shared / "drive.py", family + "/source/drive.py")
-                for name in ("build/three.min.js", "LICENSE"):
-                    bundle.write(ROOT / "Tools/Originals/package" / name, family + "/source/package/" + name)
+            viewer_sources(bundle, family, entries)
             for name in ("LICENSE", "CREDITS.md"):
                 bundle.write(ROOT / name, family + "/" + name)
     studio = DOCS / "studio"
@@ -301,6 +311,7 @@ def verify():
 
 if __name__ == "__main__":
     os.chdir(ROOT)
+    rebuild(catalog)
     generate()
     bundle()
     subprocess.run([sys.executable, "-m", "zensical", "build", "--clean", "--strict"], check=True)
