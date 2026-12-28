@@ -45,6 +45,10 @@ Projects/Step-Key/assembly.json -diff linguist-generated=true
 Projects/Step-Key/Review.html -diff linguist-generated=true
 Projects/Step-Key/Notes.html linguist-generated=true
 
+Projects/Step-Key-Puzzle/Review.html -diff linguist-generated=true
+Projects/Step-Key-Puzzle/Notes.html linguist-generated=true
+Projects/Step-Key-Puzzle/Handbook.html linguist-generated=true
+
 # Shared viewer inputs
 Tools/Rendering/package/build/three.min.js -diff linguist-vendored=true
 Projects/Domino-Board/source/assembly.json -diff linguist-generated=true

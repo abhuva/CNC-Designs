@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Step Key · The puzzle handbook</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e8ebe6;color:#183737;font:16px/1.45 "Segoe UI",sans-serif}
+nav,section{max-width:820px;margin:20px auto}
+nav,header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a{color:#006658;font-weight:600;text-underline-offset:4px}button{background:#145349;color:white;padding:10px 20px;border:0;border-radius:6px;cursor:pointer;font:inherit}
+section{padding:42px 50px;background:#fffefa;box-shadow:0 6px 18px #2b312d15}
+header,footer{font-weight:600;font-size:13px;letter-spacing:.07em;color:#35655b}
+header{border-bottom:2px solid;padding-bottom:12px;text-transform:uppercase}
+footer{padding-top:13px;border-top:1px solid #8eaca3;margin-top:auto}
+h1,h2{font:normal 43px/1.05 Georgia,serif;letter-spacing:-.03em;margin:19px 0 12px}
+h2{font-size:31px}p{margin:9px 0}
+.legend{font-size:14px;padding:10px 0;display:flex;align-items:center;flex-wrap:wrap;gap:15px}
+.legend b{border-bottom:3px solid var(--ink);padding-bottom:3px}
+.card{display:grid;grid-template-columns:46% 1fr;gap:26px;align-items:center;border-top:1px dashed #91a79f;padding:14px 0 19px}
+.card strong{color:#99621d;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:15px repeat(4,1fr) 32px;grid-template-rows:17px repeat(4,1fr);gap:4px;align-items:center;text-align:center;font-weight:650;font-size:13px}
+.cell{background:#dceee1;color:#154c44;border:1px solid #226358;aspect-ratio:1;border-radius:5px;font:700 29px/1 "Segoe UI Symbol",sans-serif;position:relative;display:grid;place-items:center}
+.round{color:var(--ink);background:var(--tint);border-radius:50%;border-color:currentColor}
+.cell i,.cell em{font:600 11px/1 "Segoe UI",sans-serif;position:absolute;top:3px}
+.cell i{top:3px;left:calc(50% - 4px)}
+.cell em{right:3px;border-radius:50%;width:17px;height:17px;background:#262829;color:white;padding:3px}
+.goal{color:#87551e;font-size:10px;display:grid;justify-items:center;gap:2px}
+.goal::before{content:"";width:13px;height:13px;border:4px solid #bb8625;background:#163d34;border-radius:50%}
+.write{font-size:14px;margin:16px 0;color:#44665f}
+.answer{border-top:1px solid #b5c5bd;padding:11px 0}
+.steps{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.steps span{min-width:40px;padding:5px 8px;border-radius:5px;text-align:center;background:#e1eee6;font-weight:700;font-size:14px}
+.steps small{display:block;color:#56766c;font-size:11px}
+@media screen and (max-width:700px){section,nav{padding:15px;margin:0 auto 15px}.card{grid-template-columns:1fr;gap:9px}.grid{max-width:345px;width:100%;margin:auto}h1{font-size:35px}}
+@page{size:A4;margin:13mm}
+@media print{
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body{background:white;font-size:11pt}nav,.play{display:none}
+ section{margin:0;padding:0;box-shadow:none;display:flex;flex-direction:column;min-height:267mm;break-after:page}
+ section:last-child{break-after:auto}.card{padding:4mm 0 6mm}.grid{max-width:81mm}.steps span{font-size:13px;padding:4px 6px}
+}
+</style>
+<nav><a id="back" href="Review.html">← Play Step Key</a><a href="Notes.html">Design notes</a><button onclick="print()">Print cards</button></nav>
+<main id="pages"></main>
+<script>
+__MECHANISM__
+const P={...Puzzle,...paperRoutes(Puzzle)},code=location.hash.slice(1),mine=P.decode(code);
+const cards=mine?[mine]:P.cards,pages=document.getElementById('pages');
+if(mine)document.getElementById('back').href+='#'+code;
+const colours=['#77548d','#a84028','#285e86','#895819'],tints=['#ede5f4','#f8e3d9','#dcecf6','#fbecc7'];
+const styles=n=>'style="--ink:'+colours[n]+';--tint:'+tints[n]+'"';
+const legend='<div class="legend">'+P.lines.map((l,n)=>'<b '+styles(n)+'>'+l.key.toUpperCase()+' · '+l.cells.map(P.name).join(' + ')+'</b>').join('')+'</div>';
+function grid(card){
+  const cells=['','A','B','C','D',''].map(c=>'<div>'+c+'</div>');
+  card.home.forEach((d,i)=>{
+    const n=P.lines.findIndex(l=>l.cells.includes(i)),ball=card.balls.indexOf(i);
+    if(i%4===0)cells.push('<div>'+(1+(i>>2))+'</div>');
+    const key=n<0?'':'<i>'+P.lines[n].key.toUpperCase()+'</i>';
+    const badge=ball<0?'':'<em>'+(ball+1)+'</em>';
+    cells.push('<div class="cell '+(n<0?'':'round')+'" '+(n<0?'':styles(n))+'>'+key+P.arrows[d]+badge+'</div>');
+    if(i%4===3)cells.push(i===15?'<div class="goal">GOAL</div>':'<div></div>');
+  });
+  return '<div class="grid">'+cells.join('')+'</div>';
+}
+const tips=[
+  'Watch the pair on F. Can you reach the square beside the exit in one press?',
+  'Both marbles start in column D. Make room for one before bringing the other home.',
+  'Follow marble 3 first. Which key changes its first round top?',
+  'Watch for two routes meeting on the same square. Try to make one ball wait.',
+  'Watch the tens wheel as you pass nine. Can you clear six marbles in a dozen steps?',
+  'Only one green square is empty. Follow the empty spaces as well as the marbles.'
+];
+// Try exactly one clockwise quarter-turn before play, keeping the starts.
+function shortcut(card){
+  const best={count:P.solve(card.home,card.balls).length,tops:[]};
+  for(let i=0;i<16;i++){
+    const home=card.home.slice();home[i]=(home[i]+1)%4;
+    const path=P.solve(home,card.balls);
+    if(!path||path.length>best.count)continue;
+    if(path.length<best.count){best.count=path.length;best.tops=[]}
+    best.tops.push(P.name(i));
+  }
+  return best;
+}
+const bonuses=mine?[]:cards.map(shortcut);
+const answers=mine?[]:cards.map(c=>P.solve(c.home,c.balls));
+const total=mine?1:Math.ceil(cards.length/2)+1;
+function page(n,title,content){
+  const s=document.createElement('section');
+  s.innerHTML='<header><span>Step Key &nbsp; / &nbsp; 4 × 4</span><span>Puzzle handbook &nbsp; · &nbsp; '+n+' / '+total+'</span></header><h1>'+title+'</h1>'+content+
+    '<footer><span>EigenArts · Marc Bielert · CC BY-SA 4.0</span><span>Adult workshop study</span></footer>';
+  pages.append(s);
+}
+for(let n=0;n<cards.length;n+=2){
+  let body='<p><b>Start with every key off.</b> Face row 4. Lift, quarter-turn and reseat each cap to match its arrow. Put the numbered marbles on the marked squares.</p>'+
+    '<p><b>Try the physical model.</b> Press Step and watch the marbles roll. D F J K turn pairs. Can you reach the pocket beside D4? Paper scores assume one transfer per half stroke. Real contacts can cause rebounds, collisions and stalls.</p>'+legend;
+  cards.slice(n,n+2).forEach((card,j)=>{
+    const i=n+j;
+    body+='<article class="card">'+grid(card)+'<div><strong>'+(mine?'Custom layout':'Puzzle 0'+(i+1)+' &nbsp; / &nbsp; Paper par '+answers[i].length)+'</strong><h2>'+card.title+'</h2>'+
+      '<p><b>Start</b> &nbsp;'+card.balls.map(P.name).join(' · ')+'</p><p>'+(mine?'Record the surface finish and lift time. Repeat the press with one change and compare the paths.':tips[i])+'</p>'+
+      ((!mine&&i)?'<p><b>Remix</b> · Turn one cap 90° clockwise before play. Can you finish in '+bonuses[i].count+' Steps?</p>':'')+
+      '<p class="write">Steps ______ &nbsp; Best ______</p><a class="play" href="Review.html#'+(mine?code:'p'+(i+1))+'">Play this layout →</a></div></article>';
+  });
+  if(mine)body+='<p><b>My notes</b></p><hr><br><hr>';
+  page(1+n/2,mine?'A puzzle to share':['Find the pocket','Plan the next landing','Beat the counter'][n/2],body);
+}
+if(!mine){
+let answersHTML='<p><b>Predictions for the arrow puzzle only.</b> Each box gives the keys to leave on for one Step. All others stay off. Follow two arrows per Step. The physics model can give a different result.</p>'+legend;
+cards.forEach((c,i)=>{
+  answersHTML+='<div class="answer"><b>'+c.title+'</b> · '+answers[i].length+' presses<div class="steps">'+answers[i].map((set,k)=>'<span><small>'+(k+1)+'</small>'+P.describe(set)+'</span>').join('')+'</div></div>';
+});
+  answersHTML+='<h2>Remix answers</h2><p>Keep the starts and all other arrows. Use one of the listed caps. The key sequence can change. Try the layout at two lift speeds.</p>';
+  answersHTML+='<p>'+bonuses.slice(1).map((b,j)=>'<b>0'+(j+2)+'</b> '+b.tops.join(' or ')+' · '+b.count+' Steps').join(' &nbsp; / &nbsp; ')+'</p>';
+page(total,'Shortest routes on paper',answersHTML);
+}
+</script></html>

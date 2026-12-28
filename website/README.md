@@ -58,6 +58,8 @@ python -m pip install bpy==5.3.1
 python website/render_previews.py newton
 ```
 
+Step Key Puzzle renders directly from its Three.js viewer. For this card install Node.js, Playwright and its Chromium browser, or set `CHROMIUM_PATH` to an installed Chromium executable. From `Projects/Step-Key-Puzzle`, run `node source/previews.cjs --card ../../website/assets/previews/step-key-puzzle.webp` to render it without Blender.
+
 Omit the slug to render all cards. The [renderer](render_previews.py) reuses the project geometry, materials and lighting. It fits the perspective camera to the projected model at each card’s aspect ratio. For a new geometry format, adapt `studio()` to load the assembly. Commit the updated WebP files with the design.
 
 ## Local preview
