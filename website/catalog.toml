@@ -20,7 +20,7 @@ summary = "One push tips a whole row of hinged cards. How would you time the nex
 [[project]]
 slug = "marble-plate"
 categories = ["fidgets", "movement"]
-label = "Five-track version"
+label = "Five tracks"
 title = "Marble Plate"
 folder = "Marble-Plate"
 image = "Marble-Plate.png"
@@ -162,19 +162,40 @@ revision = "R01"
 size = "Ø200 × 25 mm"
 summary = "Three fingers follow three marbles. The distance from the first groove to the third is 40 mm."
 parent = "marble-plate"
-label = "Three-track version"
+relation = "variant"
+label = "Three tracks"
 
 [[project]]
 slug = "juggleboard"
 categories = ["juggling", "movement"]
-released = true
+permalink = "juggleboard-v2"
+edition = "v2.0"
+label = "v2.0 · Current"
 title = "Juggleboard"
 folder = "Juggleboard"
 image = "Overview.png"
-revision = "Compact v1.0"
-status = "Final design"
+revision = "Compact v2.0"
+status = "Curved lanes · Physical test pending"
 size = "600 × 960 × 36 mm"
 summary = "Roll the balls back and forth across a table. Five lanes keep them in line so you can play with the timing."
+viewer = "originals"
+drawings_dir = "Curved"
+
+[[project]]
+slug = "juggleboard-v1"
+parent = "juggleboard"
+relation = "version"
+edition = "v1.0"
+label = "v1.0 · Original 2021"
+title = "Juggleboard"
+folder = "Juggleboard/v1.0"
+image = "Overview.png"
+revision = "Compact v1.0"
+status = "Published 12 January 2021"
+size = "600 × 960 × 24 mm"
+summary = "My original five-lane board has straight tapers and two sheets of plywood. The balls need room underneath the board to settle in the pockets."
+released = true
+notes_file = "Juggleboard-v1-notes.html"
 archive = true
 
 [[project]]
@@ -223,5 +244,6 @@ revision = "Studies"
 size = "600 × 960 mm deck"
 summary = "These early drawings show the slots in the board and the separate plates and rails."
 parent = "domino-board"
+relation = "study"
 label = "Early drawings"
 archive = true

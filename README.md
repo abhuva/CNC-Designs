@@ -29,7 +29,7 @@ You’ll find the drawings, CNC files and workshop notes in [Projects](Projects/
 
 [![Five-lane Domino Board with a removable frame](Projects/Domino-Board/Domino.png)](Projects/Domino-Board/README.md)
 
-Open the HTML viewer locally in a browser. Use **Render** for the perspective model and **Design notes** for the movement, construction and files. **Studio** casts shadows between pieces. **Flat** turns shadows off. The browser remembers your lighting choice when local storage is available.
+Open the HTML viewer locally in a browser. Use **Render** for the perspective model and **Design notes** for the movement, construction and files. Tap the sun in the top right to switch between **Studio** with shadows and **Flat** without them. The browser remembers your lighting choice when local storage is available.
 
 Keep the whole project folder together so the viewer, drawings, source files and instructions travel together.
 
@@ -37,7 +37,7 @@ Keep the whole project folder together so the viewer, drawings, source files and
 
 | Project | Contents | Open |
 | --- | --- | --- |
-| [Juggleboard](Projects/Juggleboard/README.md) | Compact v1.0 · Five lanes · Three layers | [Render](Projects/Juggleboard/Review.html) · [Design notes](Projects/Juggleboard/Notes.html) · [DXF](Projects/Juggleboard/DXF/) |
+| [Juggleboard](Projects/Juggleboard/README.md) | [v2.0 · Curved lanes](Projects/Juggleboard/Review.html) · Physical test pending | [Design notes](Projects/Juggleboard/Notes.html) · [v2.0 DXFs](Projects/Juggleboard/Curved/) · [v1.0 · Original 2021](Projects/Juggleboard/v1.0/README.md) |
 | [Tracks](Projects/Tracks/README.md) | Modular v1.0 · One, three or five lanes | [3D viewer](Projects/Tracks/Review.html) · [DXF](Projects/Tracks/DXF/) |
 | [Newton](Projects/Newton/README.md) | V01 · Reconstructed mechanism and eight part sheets | [3D viewer](Projects/Newton/Review.html) · [DXF](Projects/Newton/DXF/) |
 | [Puzzle](Projects/Puzzle/README.md) | Four pieces · Four cutting layouts | [3D viewer](Projects/Puzzle/Review.html) · [DXF](Projects/Puzzle/DXF/) |

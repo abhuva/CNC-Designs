@@ -10,7 +10,9 @@ Tracks is my modular version of Craig Quat’s Juggleboard from Functional Juggl
 
 ## Juggleboard Modular v1.0
 
-Use one straight lane on its own or join three or five with removable bars. In the viewer, tap a ball to roll it to the opposite pocket. Tap it again once it settles to send it back. **Play pattern** starts with red and sends the balls off in turn. You can also focus the viewer and press a lane number.
+Use one straight lane on its own or join three or five with removable bars. In the viewer, tap a ball to roll it to the opposite pocket. Tap it again once it settles to send it back. You can also focus the viewer and press a lane number.
+
+Tap the ball icon at the top left to hide or show the balls. **Play** starts with red and sends the balls off in turn. **Stop** lets them finish their rolls.
 
 Choose **Separate layers** to see how the connector plates, dowels and tracks fit together. These lanes come from the 2021 Modular drawings. [Curved Tracks](../Curved-Tracks/README.md) is a separate gravity-driven design.
 

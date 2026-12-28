@@ -56,13 +56,43 @@ figcaption{font-size:13px;color:var(--muted);margin:10px 0}
 .tiny{font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 footer{display:flex;justify-content:space-between;font-size:13px;gap:16px;margin-top:28px}
 @media(max-width:850px){#study{grid-template-columns:1fr}#study figure:nth-child(3){order:1}#study article:last-child{order:2}}
+.related{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;font-size:13px;margin-top:5px}
+.related span{color:var(--muted)}
+.related a,.related strong{padding:3px 0}
+.related strong{border-bottom:2px solid var(--accent)}
+header:has(.related) .pages{flex-shrink:0;white-space:nowrap}
+@media(max-width:940px){.identity:has(.related) small{display:none}}
+@media(max-width:680px){
+ header:has(.related){flex-direction:column;align-items:stretch;gap:8px}
+ header:has(.related) .pages a{flex:1}
+ .related{gap:2px 9px}
+ .related span{display:none}
+}
+.edition{position:relative;flex:none;z-index:6}
+.edition summary{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--edge);border-radius:999px;background:#edf3ef;color:var(--accent);font-size:13px;font-weight:650;cursor:pointer;white-space:nowrap;list-style:none}
+.edition summary::-webkit-details-marker{display:none}
+.edition summary:hover,.edition[open] summary{border-color:var(--accent);background:#e2eee8}
+.edition[open] summary svg{transform:rotate(180deg)}
+.edition .related{display:grid;gap:2px;position:absolute;top:100%;left:0;min-width:212px;background:#fffefa;border:1px solid var(--edge);border-radius:14px;padding:6px;box-shadow:0 8px 26px #16373424}
+.edition .related span{display:block;padding:6px 10px 3px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.edition .related :is(a,strong){padding:11px 10px;border-radius:9px;border:0;text-decoration:none}
+.edition .related strong{background:#e2eee8;display:flex;justify-content:space-between}
+.edition .related strong::after{content:"✓";color:var(--accent)}
+.edition .related a:hover{background:#f0f3ef}
+@media(max-width:580px){
+ .identity:has(.edition){display:grid;grid-template-columns:38px auto 1fr;gap:4px 8px}
+ .identity:has(.edition)>div{display:contents}
+ .identity:has(.edition) .origin{grid-column:1/-1}
+ .identity:has(.edition) h1{font-size:clamp(20px,6.1vw,24px)}
+ .edition summary{padding:0 8px;gap:3px;font-size:12px;min-height:38px}
+}
 </style></head>
 <body id="page">
 <header>
 <div class="identity">
 <a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/" aria-label="CNC Designs home"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Home</span></a>
 <small>R02</small>
-<div><h1>Marble Plate</h1></div>
+<div><h1>Marble Plate</h1><div class="related" role="navigation" aria-label="Variants"><span>Variants</span><strong aria-current="true">Five tracks</strong><a href="Three-Track/Notes.html">Three tracks</a></div></div>
 </div>
 <nav class="pages" aria-label="Marble Plate pages">
 <a href="Review.html">Render</a>

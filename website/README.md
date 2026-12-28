@@ -11,9 +11,23 @@ Edit [about.md](about.md) for Marc’s introduction and [CREDITS.md](../CREDITS.
 Follow the [public writing guide](../WRITING.md) for project descriptions, captions and notes.
 
 1. Put the complete design in `Projects/Design-Name/` with its README, cover render, offline `Review.html` and `Notes.html`. Use relative links within the project. Keep the third-party licences with the files. Each card image opens the viewer and the link below it opens the project page. Include the top-left Home link from the existing viewer templates. The site builder makes this link relative for local previews and keeps the public URL in ZIP downloads.
-2. Add a `[[project]]` entry in [catalog.toml](catalog.toml) and a row to the [repository catalogue](../README.md). For a variant, set `parent` to the main entry’s slug and put the files inside the same project folder. Use the Marble Plate as an example. Set `label` for the short link between versions. For an original drawing set, use `archive = true` and include an `Originals.json` inventory. The build checks the list of DXFs and their SHA-256 digests before packaging.
+2. Add a `[[project]]` entry in [catalog.toml](catalog.toml) and a row to the [repository catalogue](../README.md). For an original drawing set, use `archive = true` and include an `Originals.json` inventory. The build checks the list of DXFs and their SHA-256 digests before packaging.
 3. Render the new home page card as described below. Stage the new files with Git before previewing. The builder reads the Git file list to package each project with its source and credits. Both Marble Plate versions travel in the same archive.
 4. Preview the site and extracted ZIP. Commit and push your feature branch, then open a pull request against `main`. See [the workflow guide](../AGENTS.md).
+
+## Versions, variants and studies
+
+Keep the current design at the project root. Add each related design in a subfolder with its own catalogue record, README, model, Render and Design notes. Set `parent` to the main slug and give every member a short `label`. The top-level entry supplies the categories and the one catalogue card. Set `relation` on each child.
+
+| Relation | When to use it | Example |
+| --- | --- | --- |
+| `version` | One published design succeeds another | Juggleboard v2.0 and the original v1.0 |
+| `variant` | Different configurations coexist | Marble Plate with three or five tracks |
+| `study` | Earlier explorations document how a design developed | Domino Board’s early drawings |
+
+For versions, give each edition a unique `edition` such as `v2.0`. Keep the main slug stable and give the current edition a distinct `permalink`. For example, `juggleboard/` opens the current design and `juggleboard-v2/` identifies v2.0. When a new edition takes over, move the previous edition to its own subfolder, use its old permalink as its slug and keep its edition ID. Keep old drawing links working. Set `released` only for editions built in wood. A finished version keeps the shared card in Finished builds while a newer draft carries its own status.
+
+Each version gets a ZIP with its own drawings, instructions, viewer and rebuild sources. The other edition opens online from that ZIP. The family ZIP keeps every edition together and all selectors relative for offline use. Variants and studies share a family ZIP. Test all paths with `python Tools/Rendering/test_exports.py` after building the site.
 
 ## Companion pages
 

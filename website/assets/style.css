@@ -86,7 +86,10 @@ footer{border-top:1px solid var(--line);color:var(--muted);margin:80px 0 0;paddi
 .intro h1{font-size:clamp(40px,4.2vw,58px)}
 .photo img{width:100%}
 .actions{margin-top:28px;gap:12px;flex-wrap:wrap}
-.variant{display:inline-block;margin-top:20px;font-size:16px}
+.intro .related{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;margin:18px 0;font-size:15px}
+.related span{color:var(--muted)}
+.related a{padding:5px 0;font-weight:600}
+.related [aria-current]{color:var(--ink);border-bottom:3px solid var(--accent);text-decoration:none}
 .book{display:grid;grid-template-columns:24% minmax(0,1fr);gap:6%;border-top:1px solid var(--line);padding-top:46px}
 .notes{max-width:790px;overflow-wrap:anywhere;line-height:1.7}
 .sticky{position:sticky;top:24px;display:grid;gap:13px;font-size:15px;line-height:1.4}

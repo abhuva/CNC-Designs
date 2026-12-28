@@ -12,7 +12,7 @@ def rebuild(projects):
     for project in projects:
         folder = project["folder"]
         print(f"Building {folder}", flush=True)
-        if project.get("archive"):
+        if project.get("archive") or project.get("viewer") == "originals":
             command = ["Tools/Originals/viewer.py", folder]
         elif project.get("viewer") == "static":
             static_pages(ROOT / "Projects" / folder)

@@ -86,10 +86,14 @@ b.ops.mesh.primitive_plane_add(size=20000,location=(0,0,-.2))
 ground=b.context.object
 ground.data.materials.append(materials['Ground'])
 cache={}
+
+def has_stamp(data, key):
+    return key == 'lane1' or (key == 'Top' and any(v[2] == 9 for v in data['meshes'][key][0]))
+
 def model(data,choice):
     objs=[]
     for key,color,transform,*_ in data["models"][choice]:
-        engraved = (key == 'Top' and choice == 'compact') or key == 'lane1'
+        engraved = choice in ('compact', 'trio', 'five', 'single') and has_stamp(data, key)
         if (key,color) not in cache:
             verts,tris=data['meshes'][key]
             mesh=b.data.meshes.new(key+color)
@@ -110,6 +114,9 @@ def model(data,choice):
         if key.startswith(('rod','sphere')):
             for face in o.data.polygons: face.use_smooth=True
             continue
+        if key == 'Top' and engraved:
+            # A bevel crosses the tapered lettering and leaves hairlines on the top face.
+            continue
         mod=o.modifiers.new('Soft edge','BEVEL');mod.width=.20
         if engraved:
             mod.width = .035  # keep the fine tips of the recessed mark
@@ -126,13 +133,14 @@ def juggleboard(data, fast):
     cam.data.lens = 45
     cam.location = Vector(direction).normalized() * 2000
     point(cam, (0, 0, 0))
-    ground.location.z = -.18
     scene.render.resolution_x = width
     scene.render.resolution_y = height
     scene.render.resolution_percentage = 50 if fast else 100
     scene.cycles.samples = 4 if fast else 24
     b.context.view_layer.update()
     vertices = [o.matrix_world @ v.co for o in objects for v in o.data.vertices]
+    # In the original two-sheet assembly the balls extend below the board.
+    ground.location.z = min(v.z for v in vertices) - .18
     fit, _ = cam.camera_fit_coords(b.context.evaluated_depsgraph_get(),
                                    [c for vertex in vertices for c in vertex])
     axis = Vector(direction).normalized()
@@ -140,21 +148,28 @@ def juggleboard(data, fast):
     suffix = '_proof.png' if fast else '.png'
     scene.render.filepath = str(out / ('Overview' + suffix))
     b.ops.render.render(write_still=True)
+    if any(has_stamp(data, part[0]) for part in data['models'][choice]):
+        stamp_detail(choice, suffix)
+    for o in objects:
+        b.data.objects.remove(o, do_unlink=True)
+    cam.data.type = 'ORTHO'
+    scene.render.resolution_percentage = 100
 
+def stamp_detail(choice, suffix):
     # Show the mark at its actual scale next to the mouth of a lane.
-    focus = Vector((-451, 0, 48)) if choice == 'trio' else Vector((-440, -60, 36))
-    cam.location = focus + Vector((-35, -86, 159))
+    if choice == 'trio':
+        focus = Vector((-451, 0, 48))
+        cam.location = focus + Vector((-35, -86, 159))
+    else:
+        # Look down the centre lane from the player's end so the signature reads upright.
+        focus = Vector((-438, 0, 36))
+        cam.location = focus + Vector((-100, 0, 371))
     cam.data.lens = 52
     point(cam, focus)
     scene.render.resolution_x = 1120
     scene.render.resolution_y = 700
     scene.render.filepath = str(out / ('Stamp' + suffix))
     b.ops.render.render(write_still=True)
-    for o in objects:
-        b.data.objects.remove(o, do_unlink=True)
-    cam.data.type = 'ORTHO'
-    scene.render.resolution_percentage = 100
-
 def render(data,choice,direction,w,h,margin,filename,fast):
     objs=model(data,choice)
     cam.location=Vector(direction).normalized()*2600
@@ -176,12 +191,12 @@ def render(data,choice,direction,w,h,margin,filename,fast):
     b.ops.render.render(write_still=True)
     for o in objs: b.data.objects.remove(o,do_unlink=True)
 if __name__=='__main__':
-    for folder in ['Juggleboard','Tracks','Puzzle','Newton','Domino-Board/Originals']:
+    for folder in ['Juggleboard','Juggleboard/v1.0','Tracks','Puzzle','Newton','Domino-Board/Originals']:
         if folder not in sys.argv and 'all' not in sys.argv:continue
         out=projects/folder
         cache.clear()
         data=json.loads((out/'view.json').read_bytes())
-        if folder in ('Juggleboard', 'Tracks'):
+        if folder in ('Juggleboard', 'Juggleboard/v1.0', 'Tracks'):
             juggleboard(data, 'fast' in sys.argv)
             continue
         key=next(iter(data['views']))

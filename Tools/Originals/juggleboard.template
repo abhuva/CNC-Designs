@@ -1,14 +1,12 @@
 <aside class="juggleboard">
-<small>Original DXF &nbsp; / &nbsp; mm</small>
-<h2>{{ 'Modular' if tracks else 'Compact' }} v1.0</h2>
+<small>{{ 'Original DXF' if original else 'Physical test pending' }}</small>
+<h2>{{ revision }}</h2>
 <div id="controls">
 {% if tracks %}<label for="mode">View</label>
 <select id="mode"></select>
 {% endif %}
 <p>Tap a ball to roll it to the opposite pocket. Tap it again to send it back.</p>
-<div class="row"><button id="play">Play pattern</button></div>
 <p id="pattern"></p>
-<label><input id="show" type="checkbox" checked> Show Ø80 stageballs</label>
 <label for="amount">Separate layers <output id="gap" for="amount">0 mm</output></label>
 <input id="amount" type="range" min="0" max="{{ 100 if tracks else 300 }}" step="1" value="0">
 {% if tracks %}<p id="note"></p>
@@ -17,9 +15,13 @@
 {% if tracks %}<hr><small>Lane dimensions</small>
 <p>118 × 960 × 24 mm<br>120 mm between lane centres</p>
 <p>The original drawings include 360 and 600 mm connectors.</p>
+{% elif original %}
+<hr><small>Board dimensions</small>
+<p>600 × 960 × 24 mm<br>Five lanes on 120 mm centres</p>
+<p>The original board has two sheets. The balls extend below the board as they settle into the pockets.</p>
 {% else %}
 <hr><small>Board dimensions</small>
 <p>600 × 960 × 36 mm<br>Five lanes on 120 mm centres</p>
-<p>Two Bottom sheets support one Top sheet. The gap is for inspection. The three sheets are glued together in the finished board.</p>
+<p>Separate the layers to see three magnets along each edge. To join boards side by side or end to end, keep the logos facing the same way.</p>
 {% endif %}
 </aside>

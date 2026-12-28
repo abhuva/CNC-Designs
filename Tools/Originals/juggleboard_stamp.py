@@ -1,10 +1,43 @@
-"""Recess the original EigenArts figure in Compact and Modular boards, in millimetres."""
+"""Recess the EigenArts signature on Juggleboard and the earlier figure on Tracks."""
 import math
+from pathlib import Path
 
 from ezdxf.math import Bezier4P, Vec2
 import numpy as np
 import shapely as sh
 import trimesh as tr
+
+
+def signature(centre, height):
+    """Read the master outlines, including the rotated head and the holes in g, e and A."""
+    import svgelements as svg
+
+    artwork = Path(__file__).resolve().parents[2] / "Branding/EigenArts.svg"
+    strokes = []
+    for shape in svg.SVG.parse(str(artwork)).elements():
+        if not isinstance(shape, svg.Shape):
+            continue
+        path = svg.Path(shape)
+        path.reify()  # Apply the SVG transforms before sampling each curve.
+        ink = sh.Polygon()
+        for segment in path:
+            if isinstance(segment, svg.Move):
+                points = [tuple(segment.end)]
+            elif isinstance(segment, svg.Close):
+                ink = ink.symmetric_difference(sh.Polygon(points))
+            else:
+                count = 1 if isinstance(segment, svg.Line) else 48
+                points.extend(segment.npoint(np.linspace(0, 1, count + 1)[1:]))
+        strokes.append(ink)
+    mark = sh.union_all(strokes)
+    x0, y0, x1, y1 = mark.bounds
+    scale = height / (y1 - y0)
+    # From the left end of the board the reader looks along +X, with -Y to their right.
+    origin = ((x0 + x1) / 2, (y0 + y1) / 2)
+    mark = sh.transform(mark, lambda xy: centre - (xy - origin)[:, ::-1] * scale)
+    mark = mark.simplify(.01)
+    assert mark.is_valid and sum(len(s.interiors) for s in mark.geoms) == 3
+    return mark
 
 
 def figure(centre, height):
@@ -47,16 +80,17 @@ def figure(centre, height):
     return sh.transform(mark, lambda xy: (xy - (335, 329)) * (factor, -factor) + centre)
 
 
-def engraved_top(profile, thickness, centre=(-447, -60), height=50):
+def engraved_top(profile, thickness, mark):
     """Keep the original underside and replace the top face with a pocketed one."""
-    mark = figure(centre, height)
     depth = 3
     assert profile.contains(mark) and profile.boundary.distance(mark) > 3
     board = tr.creation.extrude_polygon(profile, thickness, engine='earcut')
     board.update_faces(board.face_normals[:, 2] < .5)
-    verts, faces = tr.creation.triangulate_polygon(profile.difference(mark), engine='earcut')
-    surface = tr.Trimesh(np.column_stack([verts, np.full(len(verts), thickness)]), faces)
-    pieces = [board, surface]
+    pieces = [board]
+    # The centres of enclosed letters remain level with the rest of the top face.
+    for face in sh.get_parts(profile.difference(mark)):
+        verts, faces = tr.creation.triangulate_polygon(face, engine='earcut')
+        pieces.append(tr.Trimesh(np.column_stack([verts, np.full(len(verts), thickness)]), faces))
     for stroke in mark.geoms:
         pocket = tr.creation.extrude_polygon(stroke, depth, engine='earcut')
         pocket.update_faces(pocket.face_normals[:, 2] < .5)

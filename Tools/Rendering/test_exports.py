@@ -11,10 +11,19 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def check_family(family, projects):
-    with TemporaryDirectory() as temp, ZipFile(ROOT / f"site/files/{family}/{family}.zip") as archive:
+def check_family(family, projects, edition=None):
+    name = f"{family}-{edition}" if edition else family
+    with TemporaryDirectory() as temp, ZipFile(ROOT / f"site/files/{family}/{name}.zip") as archive:
         pages = [f"{item['folder']}/{page}" for item in projects for page in ("Review.html", "Notes.html")]
         assert len(archive.namelist()) == len(set(archive.namelist())), family
+        assert {f for f in archive.namelist() if f.endswith(("/Notes.html", "/Review.html"))} == set(pages)
+        if edition:
+            item = projects[0]
+            drawings = Path(item["folder"]) / item.get("drawings_dir", "DXF")
+            expected = {p.relative_to(ROOT / "Projects").as_posix()
+                        for p in (ROOT / "Projects" / drawings).rglob("*.dxf")}
+            assert {f for f in archive.namelist() if f.lower().endswith(".dxf")} == expected
+            assert all(archive.read(f) == (ROOT / "Projects" / f).read_bytes() for f in expected)
         license_text = archive.read(f"{family}/source/package/LICENSE")
         assert license_text == (ROOT / "Tools/Rendering/package/LICENSE").read_bytes()
         # Generate from scratch, even when a previous export would have been available.
@@ -26,6 +35,7 @@ def check_family(family, projects):
                 base = Path(temp) / item["folder"]
                 for entry in json.loads((base / "Originals.json").read_bytes()):
                     assert sha256((base / entry["file"]).read_bytes()).hexdigest() == entry["sha256"]
+            if item.get("archive") or item.get("viewer") == "originals":
                 commands.add(("source/originals/viewer.py",))
             elif item.get("viewer") == "static":
                 commands.add(("source/viewer_pages.py",))
@@ -35,7 +45,11 @@ def check_family(family, projects):
             subprocess.run([sys.executable, *command], cwd=folder, check=True)
         for page in pages:
             generated = (Path(temp) / page).read_bytes()
-            assert generated == archive.read(page) == (ROOT / "Projects" / page).read_bytes(), page
+            assert generated == archive.read(page), page
+            if edition:
+                assert b'class="related"' in generated and ' ↗</a>'.encode() in generated, page
+            else:
+                assert generated == (ROOT / "Projects" / page).read_bytes(), page
             if page.endswith("/Review.html"):
                 assert license_text.replace(b"\r\n", b"\n").strip() in generated, page
                 assert b'console.warn(\'Scripts "build/three.js"' not in generated, page
@@ -48,9 +62,14 @@ def main():
     families = {}
     for item in projects:
         families.setdefault(item["folder"].split("/")[0], []).append(item)
+    downloads = len(families)
     for family, entries in families.items():
         check_family(family, entries)
-    print(f"Rebuilt {len(projects)} viewers and notes from {len(families)} independent ZIPs.")
+        for item in entries:
+            if item.get("edition"):
+                check_family(family, [item], item["edition"])
+                downloads += 1
+    print(f"Rebuilt {len(projects)} viewers and notes from {downloads} independent ZIPs.")
 
 
 if __name__ == "__main__":

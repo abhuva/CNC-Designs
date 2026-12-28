@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-55 -59 267 118">
+  <title>Top sheet · Original taper and rounded pocket entrance</title>
+  <rect x="-55" y="-59" width="267" height="118" fill="#eddbbf"/>
+  <path d="M215 -40.0 H150.0 C112.8709 -40.0 75.7417 -40.0 38.6126 -28.6912
+           A15 15 0 0 1 24.9033 -31.3021 A40 40 0 1 0 24.9033 31.3021
+           A15 15 0 0 1 38.6126 28.6912 C75.7417 40.0 112.8709 40.0 150.0 40.0 H215"
+        fill="#fffcf6" stroke="#170950" stroke-width="1.25" stroke-linejoin="round"/>
+  <path d="M150.0 -40.0 L30.3974 -26.0 A40 40 0 0 0 24.9033 -31.3021
+           M150.0 40.0 L30.3974 26.0 A40 40 0 0 1 24.9033 31.3021"
+        fill="none" stroke="#c45411" stroke-dasharray="4 2" stroke-width="1.15"/>
+</svg>

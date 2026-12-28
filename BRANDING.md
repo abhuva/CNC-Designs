@@ -29,7 +29,7 @@ In German, *Eigenart* means a distinctive quality or character. The orange **Art
 
 ## Workshop
 
-The existing Juggleboard and Tracks engravings still use the earlier figure. Changing the toolpaths and checking a physical impression are separate workshop tasks. The artwork above describes the visual design.
+The [Juggleboard model](Projects/Juggleboard/Stamp.png) uses the full signature along one short edge. [Tracks](Projects/Tracks/Stamp.png) still uses the earlier figure on each lane. The original drawings stay unchanged. The fine lettering needs a trial cut.
 
 ## Rebuilding the exports
 
