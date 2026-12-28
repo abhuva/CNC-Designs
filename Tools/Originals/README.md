@@ -18,17 +18,35 @@ The first script verifies the manifests and generates each project's `view.json`
 
 ## Juggleboard
 
-The Compact model adds a 3 mm recess for the [EigenArts figure](juggleboard_stamp.py) to the top sheet. The generator checks the distance to the edges, the enclosed volume and the pocket centres. Run `python Tools/Originals/build.py Juggleboard` after a geometry change. Then run the viewer command below, `python Tools/Originals/render.py Juggleboard` for the perspective overview and stamp detail, and `python website/render_previews.py juggleboard` for the catalogue card. The 2021 machining drawings stay unchanged.
+[Compact v2.0](../../Projects/Juggleboard/README.md) is the default. [Compact v1.0](../../Projects/Juggleboard/v1.0/README.md) keeps the 2021 files, including the SHA-256 inventory, the straight tapers and the two-sheet instructions. Both builders verify the same originals. Run the build, viewer and render commands with `Juggleboard/v1.0` for the historical model or `Juggleboard` for v2.0. Rebuild both viewers after a shared change. The archived model shows the clearance needed below the board and has no engraving.
+
+The [lane generator](juggleboard_lanes.py) writes three draft DXFs and a comparison drawing to [Curved](../../Projects/Juggleboard/Curved/). Each cubic spline starts where the original straight run ends. Its first three control points lie on the straight rail, so the slope and curvature match there. A 15 mm arc joins the spline to the circular pocket, tangent to both. The pocket centres and radii stay fixed. Check spline support in CAM before cutting.
+
+Middle uses the Bottom outline with 14 additional through slots. Each long edge shares the 240 mm spacing of Tracks. The three blocks along each short edge turn 90° so their pole faces point towards the adjoining board. The builder reads the DXFs back and checks the magnet footprints, remaining edge walls and coverage by both outer sheets. Keep the [joint section](../../Projects/Juggleboard/Curved/Joint.svg) and workshop instructions in sync with any change to the magnet size or setback.
+
+The shared underside generator writes separate 2 mm cuts for ten foot recesses and the [magnetic v2.0 lettering](Juggleboard-label.svg). The two extra recesses sit 24 mm from the short ends to clear the centre pockets. The viewer shows the empty cuts. The renderer turns the board over for `Underside.png`.
+
+The viewer takes the ball height from the two sheet profiles. The builder samples the distance to each rail every 0.25 mm through the transition and uses whichever sheet supports the ball higher. The animation shows that path at a set pace. It doesn’t predict changes in speed.
+
+The [engraving generator](juggleboard_stamp.py) reads the [EigenArts signature](../../Branding/EigenArts.svg) and cuts it 3 mm into the top sheet of the Compact model. The E and A sit on either side of the middle pocket. The generator checks the 6 mm minimum clearance around the letter outlines, the enclosed volume and the pocket centres. Run `python Tools/Originals/build.py Juggleboard` after a geometry or artwork change. Then run the viewer command below, `python Tools/Originals/render.py Juggleboard` for the perspective overview and engraving detail, and `python website/render_previews.py juggleboard` for the catalogue card. The 2021 machining drawings stay unchanged.
 
 Run `python Tools/Originals/viewer.py Juggleboard` to rebuild only [Render](../../Projects/Juggleboard/Review.html) and [Design notes](../../Projects/Juggleboard/Notes.html). The [template](juggleboard.template) uses the [shared header](../Rendering/shell.html) and links to the [design notes](Juggleboard-notes.html). The [viewer](juggleboard.js) uses one perspective camera and [lighting controls](../Rendering/lighting.html) in the upper right of the canvas. Vertex positions and indices are packed as little-endian Float32 and Uint16 arrays in the viewer. Keep the original JSON and DXFs unchanged for viewer-only work.
 
 ## Tracks
 
-Tracks shares the Compact viewer, rolling profile and stamp outlines. Each lane uses the same top mesh with a 36 mm tall mark centred between the dowel holes at one end. Rebuild with the same commands as above, using `Tracks` for the project and `tracks` for the catalogue slug. After a shared viewer change, regenerate both projects and check single, three-lane and five-lane rolls, including a change of view during playback.
+Tracks v2.0 takes one lane and its dowel positions from the 2021 Modular layouts. The shared generator gives it the Compact curves and a 120 mm outline. Each long edge has four slots at 240 mm centres, starting 120 mm from the end. Each short end has one centred slot. The 30 mm E comes from [the standalone master](../../Branding/EigenArts-mark.svg). The model and separate engraving DXF use the same outlines. The staggered view offsets one row by 480 mm and records each track’s midpoint for the ball animation.
+
+The underside uses the full signature and [custom version lettering](Tracks-label.svg). The two engraving drawings and the eight foot recesses share the same setup, with the underside up, the E end at Y = 0 and a depth of 2 mm. The generator reads back each drawing, checks the lettering and islands, and builds the foot recesses from the DXF circles. The non-magnetic build uses the Bottom profile twice and omits the magnet label. Only the outer sheet gets the recesses.
+
+Use the Compact commands above with `Tracks` for v2.0, `Tracks/v1.0` for the original connector model and `tracks` for the catalogue slug. The v2.0 renderer also writes the three-track view to `Joined.png` and the underside close-up to `Underside.png`. Regenerate all four viewers after shared changes and check both editions, including lane changes during playback.
+
+## Juggleboard and Tracks together
+
+The magnetic v2.0 notes share [a layout comparison](lane-sets.html). After rebuilding both models, run `python Tools/Originals/render.py sets` to recreate the one-, three-, six- and eight-lane views. The renderer puts a copy in each folder so both downloads work offline. The darker wood distinguishes the individual tracks in these illustrations. Rebuild both notes pages with `python Tools/Originals/viewer.py` and check the lane selectors and links in both exports.
 
 ## Reading the previews
 
-The builder selects the relevant layers, tessellates lines, circles and arcs, and extrudes closed outlines. It logs leftover line lengths. It omits construction lines, duplicate edges and loose ends from the solids. The original drawings retain those details. These meshes are intended for visual checks. Use the DXF files and the original notes for machining decisions.
+The builder selects the relevant layers, tessellates lines, circles, arcs and splines, and extrudes closed outlines. It logs leftover line lengths. It omits construction lines, duplicate edges and loose ends from the solids. The original drawings retain those details. These meshes are intended for visual checks. Use the DXF files and the project notes for machining decisions.
 
 The builder checks the modular connector centres, puzzle overlap, sheet profile counts and source inventories. Newton renders only the V2 assembly. The builder still checks all eight V01 cutting sheets and the downloads keep the original DXFs. Dimensions inferred for visualisation are recorded in each project's README.
 

@@ -1,5 +1,5 @@
 """Blender Cycles studio views, using the tessellated CAD solids and their assembly transforms."""
-import bpy as b, sys, json
+import bpy as b, sys, json, shutil
 from mathutils import Matrix,Vector
 from pathlib import Path
 projects=Path(__file__).resolve().parents[2]/"Projects"
@@ -86,10 +86,16 @@ b.ops.mesh.primitive_plane_add(size=20000,location=(0,0,-.2))
 ground=b.context.object
 ground.data.materials.append(materials['Ground'])
 cache={}
+
+def has_stamp(data, key):
+    if key == 'Bottom':
+        return any(v[2] == 2 for v in data['meshes'][key][0])
+    return key == 'lane1' or (key == 'Top' and any(v[2] == 9 for v in data['meshes'][key][0]))
+
 def model(data,choice):
     objs=[]
     for key,color,transform,*_ in data["models"][choice]:
-        engraved = (key == 'Top' and choice == 'compact') or key == 'lane1'
+        engraved = choice in ('compact', 'trio', 'five', 'single') and has_stamp(data, key)
         if (key,color) not in cache:
             verts,tris=data['meshes'][key]
             mesh=b.data.meshes.new(key+color)
@@ -99,7 +105,7 @@ def model(data,choice):
             if color in ['Maple','Honey','Teal','Coral','Gold'] and not key.startswith(('sphere','rod')):
                 mesh.materials.append(materials['Edge'])
                 if engraved:
-                    mesh.materials.append(materials['Honey'])
+                    mesh.materials.append(materials['Walnut' if key == 'Bottom' else 'Honey'])
                 for f in mesh.polygons:
                     if abs(f.normal.z)<.1: f.material_index=1
                     elif engraved and 0 < f.center.z < 12:
@@ -110,6 +116,9 @@ def model(data,choice):
         if key.startswith(('rod','sphere')):
             for face in o.data.polygons: face.use_smooth=True
             continue
+        if key in ('Top', 'Bottom') and engraved:
+            # A bevel crosses the tapered lettering and leaves hairlines on the top face.
+            continue
         mod=o.modifiers.new('Soft edge','BEVEL');mod.width=.20
         if engraved:
             mod.width = .035  # keep the fine tips of the recessed mark
@@ -118,43 +127,129 @@ def model(data,choice):
         o.modifiers.new('Weighted normals','WEIGHTED_NORMAL')
     return objs
 
-def juggleboard(data, fast):
-    choice = 'trio' if data['name'] == 'Tracks' else 'compact'
+def juggleboard(data, fast, *, joined=False):
+    choice = 'trio' if joined else next(iter(data['views']))
     objects = model(data, choice)
     direction, width, height, margin = data['views'][choice][:4]
     cam.data.type = 'PERSP'
     cam.data.lens = 45
     cam.location = Vector(direction).normalized() * 2000
     point(cam, (0, 0, 0))
-    ground.location.z = -.18
     scene.render.resolution_x = width
     scene.render.resolution_y = height
     scene.render.resolution_percentage = 50 if fast else 100
     scene.cycles.samples = 4 if fast else 24
     b.context.view_layer.update()
     vertices = [o.matrix_world @ v.co for o in objects for v in o.data.vertices]
+    # In the original two-sheet assembly the balls extend below the board.
+    ground.location.z = min(v.z for v in vertices) - .18
     fit, _ = cam.camera_fit_coords(b.context.evaluated_depsgraph_get(),
                                    [c for vertex in vertices for c in vertex])
     axis = Vector(direction).normalized()
     cam.location = fit + axis * fit.dot(axis) * (margin - 1)
     suffix = '_proof.png' if fast else '.png'
-    scene.render.filepath = str(out / ('Overview' + suffix))
+    scene.render.filepath = str(out / (('Joined' if joined else 'Overview') + suffix))
+    b.ops.render.render(write_still=True)
+    if not joined and any(has_stamp(data, part[0]) for part in data['models'][choice]):
+        stamp_detail(choice, suffix)
+    if not joined and 'Bottom' in data['meshes'] and has_stamp(data, 'Bottom'):
+        underside_detail(objects, suffix, compact=choice == 'compact')
+    for o in objects:
+        b.data.objects.remove(o, do_unlink=True)
+    cam.data.type = 'ORTHO'
+    scene.render.resolution_percentage = 100
+
+
+def lane_sets():
+    """Use the two complete magnetic assemblies, keeping the E ends together."""
+    board = projects / 'Juggleboard'
+    tracks = projects / 'Tracks'
+    compact = json.loads((board / 'view.json').read_bytes())
+    modular = json.loads((tracks / 'view.json').read_bytes())
+    scene.render.image_settings.file_format = 'WEBP'
+    scene.render.image_settings.quality = 92
+    scene.render.resolution_x = 1200
+    scene.render.resolution_y = 900
+    scene.cycles.samples = 12
+    cam.data.type = 'PERSP'
+    cam.data.lens = 60
+    ground.location.z = -.18
+    # A slightly darker wood tone distinguishes the individual tracks in the set.
+    track_wood = mat('Track maple', (.66, .35, .145), True)
+    for lanes in (8, 6, 3, 1):
+        count = lanes - 5 if lanes > 5 else lanes
+        # Both drawings call their panels Top, Middle and Bottom.
+        cache.clear()
+        objects = model(modular, 'trio' if count == 3 else 'single')
+        for obj in objects:
+            if obj.name.startswith('Top'):
+                obj.data.materials[0] = track_wood
+            if lanes > 5:
+                obj.location.y -= 300
+        if lanes > 5:
+            cache.clear()
+            panels = model(compact, 'compact')
+            for obj in panels:
+                obj.location.y += 60 * count
+            objects.extend(panels)
+        axis = Vector((-1.15, -.62, 1.65)).normalized()
+        cam.location = axis * 2500
+        point(cam, (0, 0, 0))
+        b.context.view_layer.update()
+        coords = [c for obj in objects for v in obj.data.vertices for c in obj.matrix_world @ v.co]
+        fit, _ = cam.camera_fit_coords(b.context.evaluated_depsgraph_get(), coords)
+        cam.location = fit + axis * fit.dot(axis) * .10
+        filename = f'Lanes-{lanes}.webp'
+        scene.render.filepath = str(board / filename)
+        b.ops.render.render(write_still=True)
+        # Each project must also work as a stand-alone download.
+        shutil.copyfile(board / filename, tracks / filename)
+        for obj in objects:
+            b.data.objects.remove(obj, do_unlink=True)
+
+
+def underside_detail(objects, suffix, *, compact):
+    # Turn the assembly over lengthwise with the balls removed.
+    flip = Matrix.Diagonal((1, -1, -1, 1))
+    flip.translation = (0, 0, 36)
+    for obj in objects:
+        obj.hide_render = obj.name.startswith('sphere')
+        obj.matrix_world = flip @ obj.matrix_world
+    cam.data.type = 'PERSP'
+    cam.data.lens = 58
+    if compact:
+        # Include the additional feet in the middle of the short ends.
+        cam.location = (0, -490, 1700)
+        scene.render.resolution_x = 2160
+        scene.render.resolution_y = 1440
+    else:
+        # Frame the inner pairs of foot recesses on either side of the lettering.
+        cam.location = (0, -110, 594)
+        scene.render.resolution_x = 1800
+        scene.render.resolution_y = 900
+    point(cam, (0, 0, 36))
+    scene.render.filepath = str(out / ('Underside' + suffix))
     b.ops.render.render(write_still=True)
 
+
+def stamp_detail(choice, suffix):
     # Show the mark at its actual scale next to the mouth of a lane.
-    focus = Vector((-451, 0, 48)) if choice == 'trio' else Vector((-440, -60, 36))
-    cam.location = focus + Vector((-35, -86, 159))
+    if choice == 'single':
+        focus = Vector((-454, 0, 36))
+        cam.location = focus + Vector((-40, -8, 166))
+    elif choice == 'trio':
+        focus = Vector((-451, 0, 48))
+        cam.location = focus + Vector((-35, -86, 159))
+    else:
+        # Look down the centre lane from the player's end so the signature reads upright.
+        focus = Vector((-438, 0, 36))
+        cam.location = focus + Vector((-100, 0, 371))
     cam.data.lens = 52
     point(cam, focus)
     scene.render.resolution_x = 1120
     scene.render.resolution_y = 700
     scene.render.filepath = str(out / ('Stamp' + suffix))
     b.ops.render.render(write_still=True)
-    for o in objects:
-        b.data.objects.remove(o, do_unlink=True)
-    cam.data.type = 'ORTHO'
-    scene.render.resolution_percentage = 100
-
 def render(data,choice,direction,w,h,margin,filename,fast):
     objs=model(data,choice)
     cam.location=Vector(direction).normalized()*2600
@@ -176,13 +271,17 @@ def render(data,choice,direction,w,h,margin,filename,fast):
     b.ops.render.render(write_still=True)
     for o in objs: b.data.objects.remove(o,do_unlink=True)
 if __name__=='__main__':
-    for folder in ['Juggleboard','Tracks','Puzzle','Newton','Domino-Board/Originals']:
+    for folder in ['Juggleboard','Juggleboard/v1.0','Tracks','Tracks/v1.0','Puzzle','Newton','Domino-Board/Originals']:
         if folder not in sys.argv and 'all' not in sys.argv:continue
         out=projects/folder
         cache.clear()
         data=json.loads((out/'view.json').read_bytes())
-        if folder in ('Juggleboard', 'Tracks'):
+        if data['name'] in ('Juggleboard', 'Tracks'):
             juggleboard(data, 'fast' in sys.argv)
+            if folder == 'Tracks':
+                juggleboard(data, 'fast' in sys.argv, joined=True)
             continue
         key=next(iter(data['views']))
         render(data,key,*data['views'][key][:4],'Overview','fast' in sys.argv)
+    if 'sets' in sys.argv or 'all' in sys.argv:
+        lane_sets()

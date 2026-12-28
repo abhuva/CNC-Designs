@@ -1,7 +1,7 @@
 """Assemble the public catalogue from the versioned project files."""
 from pathlib import Path
 from html.parser import HTMLParser
-from urllib.parse import urlsplit, unquote
+from urllib.parse import urlsplit, quote, unquote
 from zipfile import ZipFile, ZIP_DEFLATED
 import hashlib
 import json
@@ -22,7 +22,7 @@ REPO = "https://github.com/abhuva/CNC-Designs"
 PROJECTS = ROOT / "Projects"
 sys.path.insert(0, str(ROOT / "Tools/Rendering"))
 from rebuild import rebuild
-from viewer_pages import BUILDER_FILES
+from viewer_pages import BUILDER_FILES, RELATIONS, SITE as PUBLIC_SITE, family_links, group_label, switcher
 
 data = tomllib.loads((WEB / "catalog.toml").read_text(encoding="utf-8"))
 catalog = data["project"]
@@ -56,7 +56,7 @@ def project_notes(folder):
             return "](" + re.sub("-+", "-", href) + ")"
         if url.scheme or not url.path:
             return match[0]
-        dest = (path / url.path).resolve()
+        dest = (path / unquote(url.path)).resolve()
         name = dest.relative_to(PROJECTS).as_posix()
         if not dest.exists():
             raise FileNotFoundError(name)
@@ -67,7 +67,7 @@ def project_notes(folder):
             kind = "tree" if dest.is_dir() else "blob"
             target = f"{REPO}/{kind}/main/Projects/{name}"
         else:
-            target = "../files/" + name
+            target = "../files/" + quote(name)
             if url.fragment:
                 target += "#" + url.fragment
         return "](" + target + ")"
@@ -76,14 +76,34 @@ def project_notes(folder):
 
 def generate():
     projects = [item for item in catalog if not item.get("parent")]
+    parents = {p["slug"]: p for p in projects}
+    slugs = [p[key] for p in catalog for key in ("slug", "permalink") if key in p]
+    if len(set(slugs)) != len(slugs) or len(routes) != len(catalog):
+        raise ValueError("Duplicate catalogue slug, permalink or project folder")
     for item in projects:
         tags = item.get("categories", [])
         if not tags or len(set(tags)) != len(tags) or not set(tags) <= categories.keys():
             raise ValueError(f"Check catalogue categories for {item['slug']}: {tags}")
         item["category_names"] = [categories[tag] for tag in tags]
+        # A new draft doesn't erase an earlier physical build.
+        versions = [v for v in catalog if v.get("parent") == item["slug"] and v.get("relation") == "version"]
+        item["built"] = any(v.get("released") for v in [item, *versions])
+        if versions or item.get("edition"):
+            ids = [v.get("edition") for v in [item, *versions]]
+            if (not versions or not item.get("permalink") or len(set(ids)) != len(ids)
+                    or not all(v and re.fullmatch(r"[a-zA-Z0-9._-]+", v) for v in ids)):
+                raise ValueError(f"Check edition IDs and permalink for {item['slug']}")
     for item in catalog:
         folder = item["folder"]
         item["family"] = folder.split("/")[0]
+        if item.get("parent"):
+            parent = parents.get(item["parent"])
+            if (not parent or parent["folder"] != item["family"] or "/" not in folder
+                    or item.get("relation") not in RELATIONS):
+                raise ValueError(f"Check parent, folder and relation for {folder}")
+        item["related"] = family_links(catalog, item)
+        if item["related"]:
+            item["group_label"] = group_label(item["related"])
         item["files"] = "files/" + folder
         item.setdefault("archive", False)
         item.setdefault("released", False)
@@ -100,15 +120,19 @@ def generate():
                 if hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
                     raise ValueError(f"Original DXF changed: {path.name}")
             item["drawings"] = [entry["file"] for entry in records]
-        item["versions"] = [
-            {"title": other.get("label", other["title"]), "slug": other["slug"]}
-            for other in catalog if other.get("parent") == item["slug"]
-        ]
+        elif "drawings_dir" in item:
+            root = PROJECTS / folder
+            item["drawings"] = sorted(p.relative_to(root).as_posix() for p in tracked
+                                      if p.parent == root / item["drawings_dir"] and p.suffix.lower() == ".dxf")
+            if not item["drawings"]:
+                raise ValueError(f"No drawings for {folder}")
+        if "drawings" in item:
+            item["drawings"] = [{"href": quote(f), "name": Path(f).name} for f in item["drawings"]]
         for asset in (item["image"], "Review.html", "Notes.html", "README.md"):
             if PROJECTS / folder / asset not in tracked:
                 raise ValueError(f"{folder}/{asset} is missing from Git")
     groups = [
-        dict(stage=stage, title=title, projects=[p for p in projects if p["released"] == released])
+        dict(stage=stage, title=title, projects=[p for p in projects if p["built"] == released])
         for stage, title, released in (("built", "Finished builds", True), ("draft", "Drafts", False))
     ]
     filters = [{"key": key, "name": label} for key, label in categories.items()]
@@ -116,10 +140,10 @@ def generate():
     write_page("", "EigenArts sketchbook", "", kind="home", groups=groups, categories=filters,
                featured=featured)
     for item in catalog:
-        alt = [v for v in catalog if v["family"] == item["family"] and v != item]
         body = project_notes(item["folder"])
         body = re.sub(r"^!\[.*?\]\(" + re.escape("../" + item["files"] + "/" + item["image"]) + r"\)$", "", body, flags=re.M)
-        write_page(item["slug"], item["title"], body, kind="project", design=item, related=alt)
+        title = item["title"] + (" " + item["edition"] if "edition" in item else "")
+        write_page(item["slug"], title, body, kind="project", design=item)
     # Drop the old generated page when rebuilding an existing checkout.
     (DOCS / "workshop/index.md").unlink(missing_ok=True)
     about = read(WEB / "about.md")
@@ -133,7 +157,8 @@ def viewer_sources(bundle, family, entries):
     dest = f"{family}/source/"
     for name in BUILDER_FILES:
         bundle.write(ROOT / "Tools/Rendering" / name, dest + name)
-    fields = ("folder", "title", "image", "revision", "summary", "archive", "viewer", "viewer_args")
+    fields = ("folder", "title", "image", "revision", "summary", "archive", "viewer", "viewer_args",
+              "related", "edition", "notes_file")
     manifest = [{k: entry[k] for k in fields if k in entry} for entry in entries]
     bundle.writestr(dest + "viewer.json", json.dumps(manifest, indent=2))
     if any(entry.get("viewer") == "automata" for entry in entries):
@@ -141,13 +166,38 @@ def viewer_sources(bundle, family, entries):
         for name in ("workshop.py", "automata_studio.py", "automata_view.py", "automata.template",
                      "automata.js", "drive.py"):
             bundle.write(shared / name, dest + name)
-    originals = [entry for entry in entries if entry["archive"]]
+    originals = [entry for entry in entries if entry["archive"] or entry.get("viewer") == "originals"]
     if originals:
         shared = ROOT / "Tools/Originals"
-        names = ["viewer.py", "viewer.template", "viewer.js", "juggleboard.template", "juggleboard.js"]
-        names.extend(Path(item["folder"]).name + "-notes.html" for item in originals)
+        names = ["viewer.py", "viewer.template", "viewer.js", "juggleboard.template", "juggleboard.js",
+                 "ball-controls.html"]
+        if any(item["folder"] in ("Juggleboard", "Tracks") for item in originals):
+            names.append("lane-sets.html")
+        names.extend(item.get("notes_file", Path(item["folder"]).name + "-notes.html") for item in originals)
         for name in names:
             bundle.write(shared / name, dest + "originals/" + name)
+
+
+def edition_zip(target, family, item, files, children):
+    """Include just one edition. Links to other editions open the hosted viewer."""
+    solo = dict(item, related=[dict(link, online=link["folder"] != item["folder"])
+                               for link in item["related"]])
+    with ZipFile(target / f"{family}-{item['edition']}.zip", "w", ZIP_DEFLATED) as bundle:
+        for path, relative in files:
+            if not relative.is_relative_to(item["folder"]) or any(relative.is_relative_to(c) for c in children):
+                continue
+            if path.name in ("Review.html", "Notes.html"):
+                old = switcher(item, path.name).encode()
+                new = switcher(solo, path.name).encode()
+                content = path.read_bytes()
+                if not old or content.count(old) != 1:
+                    raise ValueError(f"Missing edition selector in {path}")
+                bundle.writestr(relative.as_posix(), content.replace(old, new))
+            else:
+                bundle.write(path, relative.as_posix())
+        viewer_sources(bundle, family, [solo])
+        for name in ("LICENSE", "CREDITS.md"):
+            bundle.write(ROOT / name, family + "/" + name)
 
 
 def bundle():
@@ -162,6 +212,10 @@ def bundle():
     for family, entries in families.items():
         target = DOCS / "files" / family
         target.mkdir(parents=True, exist_ok=True)
+        for item in entries:
+            if item.get("edition"):
+                children = [v["folder"] for v in entries if v.get("parent") == item["slug"]]
+                edition_zip(target, family, item, files[family], children)
         with ZipFile(target / (family + ".zip"), "w", ZIP_DEFLATED) as bundle:
             for path, relative in files[family]:
                 bundle.write(path, relative.as_posix())
@@ -173,13 +227,15 @@ def bundle():
                     if path.name in ("Review.html", "Notes.html"):
                         # Downloads retain the public URL. Hosted viewers also work on local previews.
                         home = Path(os.path.relpath(DOCS, out.parent)).as_posix() + "/"
-                        link = b'class="viewer-home" href="https://abhuva.github.io/CNC-Designs/"'
+                        link = f'class="viewer-home" href="{PUBLIC_SITE}"'.encode()
                         viewer = path.read_bytes()
                         if viewer.count(link) != 1:
                             raise ValueError(f"{relative} needs a single link to the home page")
                         if path.name == "Notes.html":
                             route = routes[relative.parent.as_posix()]
                             viewer = viewer.replace(b'href="README.md"', f'href="{home}{route}/"'.encode())
+                            # Only the full site contains the companion project's notes.
+                            viewer = viewer.replace(f'href="{PUBLIC_SITE}files/'.encode(), f'href="{home}files/'.encode())
                         out.write_bytes(viewer.replace(link, f'class="viewer-home" href="{home}"'.encode()))
                     else:
                         shutil.copyfile(path, out)
@@ -234,6 +290,16 @@ def hexa_redirects():
 
 def renamed_projects():
     """Keep earlier project bookmarks and downloads working on GitHub Pages."""
+    for item in catalog:
+        if item.get("permalink"):
+            target = SITE / item["permalink"]
+            target.mkdir(exist_ok=True)
+            shutil.copyfile(SITE / item["slug"] / "index.html", target / "index.html")
+    # Previously published direct links to the original Compact and Modular drawings.
+    for family in ("Juggleboard", "Tracks"):
+        board = SITE / "files" / family
+        shutil.copytree(board / "v1.0/DXF", board / "DXF", dirs_exist_ok=True)
+        shutil.copyfile(board / "v1.0/Read Me.txt", board / "Read Me.txt")
     for old, new, title in (("Cascade", "Tower", "Tower"),
                             ("Pole-Flip", "Three-Gear-Cascade", "Three-Gear Cascade")):
         source, target = SITE / "files" / new, SITE / "files" / old
@@ -291,7 +357,7 @@ def verify():
         if page.name in ("Review.html", "Notes.html"):
             if tags.current != [page.name] or not {"Review.html", "Notes.html"}.issubset(tags.refs):
                 errors.append(f"Check the page navigation in {page}")
-            if page.name == "Review.html" and tags.lights != ["studio", "flat"]:
+            if page.name == "Review.html" and tags.lights != ["studio"]:
                 errors.append(f"Check lighting controls in {page}")
         for ref in tags.refs:
             url = urlsplit(ref)

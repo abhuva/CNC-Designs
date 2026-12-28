@@ -6,7 +6,9 @@ Read the [viewer architecture and interaction rules](ARCHITECTURE.md) before cha
 
 Drag to rotate. Hold Shift and drag to move the model across the screen. Scroll to zoom. With the model in focus, use the arrow keys to rotate, Shift + arrow keys to pan and plus or minus to zoom. Reset or Fit view brings the model back.
 
-All projects use [shared navigation](navigation.js) and the [display helper](display.html) with one Three.js perspective camera. The [lighting controls](lighting.html) sit inside the top-right of the stage. Studio enables shadows and Flat turns them off. The viewer remembers this choice when local storage is available. Juggleboard and Tracks share a [script](../Originals/juggleboard.js) for the rolling balls and the board controls.
+All projects use [shared navigation](navigation.js) and the [display helper](display.html) with one Three.js perspective camera. The [sun button](lighting.html) at the top right switches between Studio with shadows and Flat without them. The viewer remembers this choice when local storage is available.
+
+Projects with multiple editions use the [version menu](edition.html) beside Home on both pages. Juggleboard and Tracks share [ball controls](../Originals/ball-controls.html) at the top left and a [script](../Originals/juggleboard.js) for the rolling balls. Hiding the balls stops the pattern and hides Play. Showing the balls again leaves the pattern stopped.
 
 ## Rebuild
 

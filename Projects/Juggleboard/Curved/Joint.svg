@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="name description">
+  <title id="name">Two boards seen from the engraved end</title>
+  <desc id="description">Section through a pair of magnets at the join. The south pole on the right edge of the first board faces the north pole on the left edge of the second. Each magnet sits behind 3 mm of plywood.</desc>
+  <defs>
+    <!-- Section 360 mm from the engraved end, 16 drawing units per mm before scaling. -->
+    <g id="edge" stroke="#995f36" stroke-width="1.5">
+      <path d="M0 0H320V192H0" fill="#eddbbf"/>
+      <path d="M0 192H320V384H0" fill="#dca96d"/>
+      <path d="M0 384H320V576H0" fill="#eddbbf"/>
+      <path d="M185.6 192H272V384H185.6Z" fill="#fffdf7"/>
+      <rect x="192" y="208" width="80" height="160" fill="#294f54" rx="3" stroke="#163734"/>
+    </g>
+  </defs>
+  <rect width="640" height="480" fill="#fbf8f1"/>
+  <g transform="translate(0 60) scale(.625)">
+    <use href="#edge" x="191"/>
+    <use href="#edge" transform="translate(833 0) scale(-1 1)"/>
+  </g>
+  <g font-family="system-ui,sans-serif" text-anchor="middle" fill="#163734" font-size="22" font-weight="600">
+    <text x="213" y="40">Right edge</text>
+    <text x="427" y="40">Left edge</text>
+    <path d="M289 184V125M351 184V125M216 136H289M351 136H424" stroke="#163734" stroke-width="2" fill="none"/>
+    <path d="M289 136l-13 -6v12ZM351 136l13 -6v12Z"/>
+    <text x="320" y="113">6 mm</text>
+    <g fill="#fff" font-size="30">
+      <text x="264" y="251">S</text>
+      <text x="376" y="251">N</text>
+    </g>
+    <g font-size="21" font-weight="500">
+      <text x="56" y="118">Top</text>
+      <text x="56" y="248">Middle</text>
+      <text x="56" y="368">Base</text>
+      <text x="320" y="459">3 mm of wood on each side</text>
+    </g>
+  </g>
+</svg>

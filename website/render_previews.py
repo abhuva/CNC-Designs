@@ -19,7 +19,7 @@ def studio(item):
     """Reuse the project's assembly, lights and materials without rendering its drawings."""
     folder = ROOT / "Projects" / item["folder"]
     source = folder / "source"
-    if item.get("archive") or item.get("viewer") == "static":
+    if item.get("archive") or item.get("viewer") in ("originals", "static"):
         source = ROOT / "Tools" / "Originals"
     sys.path.insert(0, str(source))
     try:
@@ -38,7 +38,7 @@ def studio(item):
     if item["slug"] == "marble-plate":
         return renderer["populate"](renderer["data"], "Marble-Plate"), (-.44, -1, .84)
 
-    if item.get("archive"):
+    if item.get("archive") or item.get("viewer") == "originals":
         data = json.loads((folder / "view.json").read_bytes())
         choice = next(iter(data["views"]))
     else:

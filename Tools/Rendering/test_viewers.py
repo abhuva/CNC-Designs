@@ -9,14 +9,16 @@ import tempfile
 import tomllib
 
 from playwright.sync_api import sync_playwright
-from viewer_pages import BUILDER_FILES
+from viewer_pages import BUILDER_FILES, SITE
 
 
 PROJECTS = Path(__file__).resolve().parents[2] / "Projects"
 with (PROJECTS.parent / "website/catalog.toml").open("rb") as source:
     CATALOG = tomllib.load(source)["project"]
 
-ORIGINALS = ("Juggleboard", "Tracks", "Newton", "Puzzle", "Domino-Board/Originals")
+TRACKS = ("Tracks", "Tracks/v1.0")
+BOARDS = ("Juggleboard", "Juggleboard/v1.0", *TRACKS)
+ORIGINALS = (*BOARDS, "Newton", "Puzzle", "Domino-Board/Originals")
 
 
 def check_static(browser):
@@ -52,6 +54,16 @@ def check_static(browser):
         page.close()
 
 
+def set_lighting(page, mode):
+    button = page.locator("#stage [data-lighting]")
+    assert button.count() == 1 and button.inner_text() == ""
+    if button.get_attribute("data-lighting") != mode:
+        button.click()
+    studio = mode == "studio"
+    assert button.get_attribute("aria-pressed") == str(studio).lower()
+    assert page.evaluate("viewer.renderer.shadowMap.enabled") == studio
+
+
 def check_navigation(browser):
     """Measure the projection actually sent to Three.js in each catalogue entry."""
     page = browser.new_page(viewport={"width": 1080, "height": 750})
@@ -73,7 +85,7 @@ def check_navigation(browser):
                                      zoom:camera.projectionMatrix.elements[5]};
             };
         }""")
-        page.locator('[data-lighting="flat"]').click()
+        set_lighting(page, "flat")
         start = page.evaluate("window.projection")
         box = canvas.bounding_box()
         x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
@@ -87,7 +99,7 @@ def check_navigation(browser):
         assert abs(moved["x"] - start["x"] - 48) < .01, folder
         assert abs(moved["y"] - start["y"] + 25) < .01, folder
         assert moved["angle"] == start["angle"] and isclose(moved["zoom"], start["zoom"]), folder
-        page.locator('[data-lighting="studio"]').click()
+        set_lighting(page, "studio")
         lit = page.evaluate("window.projection")
         for key in ("x", "y", "zoom"):
             assert isclose(lit[key], moved[key], abs_tol=1e-8), folder
@@ -114,7 +126,7 @@ def check_navigation(browser):
 def check_board_picking(browser):
     """Shift-dragging a ball pans the board. A tap at its new position rolls it."""
     page = browser.new_page(viewport={"width": 1180, "height": 755})
-    for folder in ("Juggleboard", "Tracks"):
+    for folder in BOARDS:
         page.goto((PROJECTS / folder / "Review.html").as_uri())
         page.evaluate("""() => {
             const render = viewer.renderer.render.bind(viewer.renderer);
@@ -129,12 +141,16 @@ def check_board_picking(browser):
                 };
             };
         }""")
-        for mode in (("single", "trio", "five") if folder == "Tracks" else ("compact",)):
-            if folder == "Tracks":
+        modes = ("single", "trio", "five") if folder in TRACKS else ("compact",)
+        if folder == "Tracks":
+            modes += ("staggered",)
+        for mode in modes:
+            if folder in TRACKS:
                 page.select_option("#mode", mode)
             page.locator("#reset").click()
             ball = page.evaluate("window.ballPosition")
-            assert abs(ball["along"]) == 400, mode
+            centre = -720 if mode == "staggered" else 0
+            assert abs(ball["along"] - centre) == 400, mode
             page.mouse.move(ball["x"], ball["y"])
             page.keyboard.down("Shift")
             page.mouse.down()
@@ -146,7 +162,108 @@ def check_board_picking(browser):
             assert abs(moved["y"] - ball["y"] + 20) < .5, mode
             assert moved["along"] == ball["along"], mode
             page.mouse.click(moved["x"], moved["y"])
-            page.wait_for_function("x => window.ballPosition.along === -x", arg=ball["along"], timeout=8000)
+            page.wait_for_function("x => window.ballPosition.along === x", arg=2*centre - ball["along"], timeout=8000)
+    page.close()
+
+
+def check_lane_sets(browser):
+    """Compare the actual V2 assemblies and the layouts in both offline galleries."""
+    for folder, mode, width in (("Juggleboard", "compact", 600), ("Tracks", "single", 120)):
+        model = json.loads((PROJECTS / folder / "view.json").read_bytes())
+        parts = model["models"][mode]
+        for side in (-1, 1):
+            magnets = [pose for _, _, pose, _, role, _ in parts
+                       if role == "magnet" and pose[1][3] == side * (width / 2 - 5.5)]
+            assert sorted((m[0][3], m[2][3], m[1][1]) for m in magnets) == [
+                (x, 18, 1) for x in (-360, -120, 120, 360)]
+        assert sorted(p[2][1][3] for p in parts if p[4] == "ball") == list(range(60-width//2, width//2, 120))
+
+    page = browser.new_page(viewport={"width": 375, "height": 812})
+    for folder, initial in (("Juggleboard", 6), ("Tracks", 8)):
+        page.goto((PROJECTS / folder / "Notes.html").as_uri() + "#lanes")
+        gallery = page.locator("#lanes")
+        image = gallery.locator("img:visible")
+        assert image.get_attribute("src") == f"Lanes-{initial}.webp"
+        for count in (1, 3, 6, 8):
+            button = gallery.locator(f'[aria-controls="lanes-{count}"]')
+            button.press("Enter")
+            assert button.get_attribute("aria-pressed") == "true"
+            assert gallery.locator('[aria-pressed="true"]').count() == 1
+            assert image.get_attribute("src") == f"Lanes-{count}.webp"
+            image.evaluate("img => img.decode()")
+            assert gallery.locator("figcaption").inner_text() == image.get_attribute("alt")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        # A standalone ZIP can also be served over HTTP with no sibling project.
+        preview = f"http://standalone.test/{folder}/Notes.html"
+        page.route(preview, lambda route: route.fulfill(path=PROJECTS / folder / "Notes.html"), times=1)
+        page.goto(preview)
+        other = "Tracks" if folder == "Juggleboard" else "Juggleboard"
+        assert gallery.locator("[data-companion]").get_attribute("href") == f"{SITE}files/{other}/Notes.html#lanes"
+        page.goto((PROJECTS / folder / "v1.0/Notes.html").as_uri())
+        assert not gallery.count()
+    page.close()
+
+
+def check_related(browser):
+    """Switch between family members offline without changing the open tab."""
+    page = browser.new_page(viewport={"width": 375, "height": 812})
+    for folder, child, label in (("Juggleboard", "v1.0", "Versions"),
+                                 ("Tracks", "v1.0", "Versions"),
+                                 ("Marble-Plate", "Three-Track", "Variants"),
+                                 ("Domino-Board", "Originals", "Studies")):
+        for name in ("Review.html", "Notes.html"):
+            current = (PROJECTS / folder / name).as_uri()
+            page.goto(current)
+            for url in ((PROJECTS / folder / child / name).as_uri(), current):
+                group = page.locator(f'.related[aria-label="{label}"]')
+                if label == "Versions":
+                    badge = page.locator(".edition summary")
+                    assert badge.inner_text() == ("Draft V2.0" if page.url == current else "Original V1.0")
+                    assert group.is_hidden()
+                    badge.press("Enter")
+                    assert group.is_visible()
+                    page.keyboard.press("Escape")
+                    assert group.is_hidden()
+                    badge.click()
+                    page.locator("h1").click()
+                    assert group.is_hidden()
+                    badge.click()
+                assert group.locator('[aria-current="true"]').is_visible()
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+                group.locator("a").click()
+                page.wait_for_url(url)
+                if label == "Versions":
+                    historic = url != current
+                    track = folder == "Tracks"
+                    if name == "Review.html":
+                        if track:
+                            assert page.locator("#mode").input_value() == ("trio" if historic else "single")
+                            page.select_option("#mode", "single")
+                        assert page.evaluate("""viewer.scene.children.filter(
+                            c => c.userData.role === 'wood').length""") == (2 if historic else 3)
+                        magnets = """viewer.scene.children.filter(c => c.userData.role === 'magnet')
+                                     .map(c => c.position.z)"""
+                        magnet_count = 10 if track else 14
+                        assert page.evaluate(magnets) == ([] if historic else [18] * magnet_count)
+                        if not historic:
+                            positions = page.evaluate("""viewer.scene.children
+                                .filter(c => c.userData.role === 'magnet')
+                                .map(c => [c.position.x, c.position.y,
+                                           Math.round(Math.sin(c.rotation.z))])""")
+                            side = 54.5 if track else 294.5
+                            stations = (-360, -120, 120, 360)
+                            ends = (0,) if track else (-200, 0, 200)
+                            assert sorted(positions) == sorted(
+                                [[x, y, 0] for x in stations for y in (-side, side)] +
+                                [[x, y, 1] for x in (-474.5, 474.5) for y in ends])
+                            page.locator("#amount").press("End")
+                            assert page.evaluate(magnets) == [198] * magnet_count
+                            page.locator("#reset").click()
+                            assert page.evaluate(magnets) == [18] * magnet_count
+                    else:
+                        assert page.locator('a[download][href$=".dxf"]').count() == (3 if historic else 7 if track else 5)
+                        assert page.locator('a[download][href^="Curved/Underside-"]').count() == (0 if historic else 3 if track else 2)
+                        assert page.locator('a[download][href="Curved/Middle.dxf"]').count() == int(not historic)
     page.close()
 
 
@@ -191,26 +308,61 @@ def check_originals(browser):
         assert page.locator("#fallback").is_hidden(), folder
         assert not page.locator("#cord,#height,#level,#pos,#pullControls").count(), folder
         for mode in ("flat", "studio"):
-            button = page.locator(f'[data-lighting="{mode}"]')
-            button.click()
-            assert button.get_attribute("aria-pressed") == "true"
-        if folder in ("Juggleboard", "Tracks"):
+            set_lighting(page, mode)
+        if folder in BOARDS:
             assert not page.locator("#top,#side,#persp").count()
-            page.locator("#play").click()
-            assert page.locator("#play").inner_text() == "Stop pattern"
-            if folder == "Tracks":
-                for view in ("single", "five", "trio"):
+            play = page.locator("#stage #play")
+            show = page.locator("#stage #show")
+            assert show.get_attribute("aria-pressed") == "true"
+            assert play.get_attribute("aria-label") == "Play pattern"
+            play.click()
+            assert play.get_attribute("aria-label") == "Stop pattern"
+            assert play.locator("rect").is_visible() and play.locator("path").is_hidden()
+            page.wait_for_function("""viewer.scene.children.some(
+                o => o.userData.role === 'ball' && Math.abs(o.position.x) < 400)""")
+            play.click()
+            assert play.locator("path").is_visible() and play.locator("rect").is_hidden()
+            play.click()
+            show.click()
+            assert show.get_attribute("aria-pressed") == "false" and play.is_hidden()
+            assert not page.evaluate("viewer.scene.children.some(o => o.userData.role === 'ball' && o.visible)")
+            show.press("Space")
+            assert play.is_visible() and play.get_attribute("aria-label") == "Play pattern"
+            assert page.evaluate("viewer.scene.children.every(o => o.userData.role !== 'ball' || o.visible)")
+            show.click()
+            page.locator("#reset").click()
+            assert play.is_visible() and show.get_attribute("aria-pressed") == "true"
+            if folder in TRACKS:
+                layouts = {"single": 1, "five": 5, "trio": 3}
+                if folder == "Tracks":
+                    layouts["staggered"] = 4
+                for view, count in layouts.items():
+                    play.click()
                     page.select_option("#mode", view)
-                    assert page.locator("#play").inner_text() == "Play pattern"
-            page.locator("#show").uncheck()
-            assert page.locator("#play").is_disabled()
+                    assert play.get_attribute("aria-label") == "Play pattern"
+                    if folder == "Tracks":
+                        assert page.evaluate("""() => {
+                            const parts = viewer.scene.children.filter(c => c.userData.role);
+                            return ['wood','magnet','ball','dowel'].map(role =>
+                                parts.filter(c => c.userData.role === role).length);
+                        }""") == [3*count, 10*count, count, 4*count]
+                        if view == "staggered":
+                            rows = page.evaluate("""() => [-5.5, 5.5].map(y => viewer.scene.children
+                                .filter(c => c.userData.role === 'magnet' && c.position.y === y)
+                                .map(c => c.position.x).sort((a,b) => a-b))""")
+                            assert rows == [list(range(-1080, 601, 240)), list(range(-600, 1081, 240))]
+                            assert rows[0][2:] == rows[1][:-2]
+                        assert page.evaluate("""() => viewer.scene.children
+                            .filter(c => c.userData.role === 'wood')
+                            .every(c => c.material.vertexColors === c.geometry.hasAttribute('color'))
+                        """), f"Wood material and engraving colours disagree in {view}"
         elif folder == "Newton":
             assert not page.locator("#mode,#top,#side,#persp").count()
             assert page.locator("#assembly option").all_text_contents() == [
                 "Whole frame", "Top panel", "Side panel A", "Side panel B"
             ]
             for mode in ("studio", "flat"):
-                page.locator(f'[data-lighting="{mode}"]').click()
+                set_lighting(page, mode)
                 before = page.evaluate("""() => ({
                     frame: viewer.renderer.info.render.frame,
                     heights: viewer.project.pairs.map(pair => pair.positive.mesh.position.z)
@@ -344,6 +496,8 @@ if __name__ == "__main__":
         check_static(browser)
         check_navigation(browser)
         check_board_picking(browser)
+        check_lane_sets(browser)
+        check_related(browser)
         check_previews(browser)
         check_originals(browser)
         check_automata(browser)

@@ -1,35 +1,101 @@
-# Tracks
+# Tracks · Modular v2.0
 
-Tracks is my modular version of Craig Quat’s Juggleboard from Functional Juggling. Roll the balls on your own or with someone else to experience juggling without throwing or catching.
+Roll a ball along one track and let someone sitting opposite you roll it back. With a second track beside it, try sending a ball with each hand. You can move the tracks further apart or bring them together again.
 
-**Original idea and measurements** by Craig Quat ([Quatprops](https://www.quatprops.net/)). **CNC design** by Marc Bielert.
+Tracks is my single-lane version of [Craig Quat’s](https://www.quatprops.net/) Juggleboard from Functional Juggling. It lets you experience juggling without throwing or catching.
 
-![Three modular lanes on a pair of connectors](Overview.png)
+![One track with an 80 mm ball in the pocket beside the E](Overview.png)
 
-[Open the 3D viewer](Review.html) · [Design notes](Notes.html) · [Original drawings](DXF/) · [File checks](Originals.json)
+[Render](Review.html) · [Design notes](Notes.html) · [Three tracks together](Joined.png)
 
-## Juggleboard Modular v1.0
+## One track
 
-Use one straight lane on its own or join three or five with removable bars. In the viewer, tap a ball to roll it to the opposite pocket. Tap it again once it settles to send it back. **Play pattern** starts with red and sends the balls off in turn. You can also focus the viewer and press a lane number.
+My 2021 design used wooden bars to join three or five tracks. This time I wanted to be able to add one track at a time. Each track has its own base and magnets inside all four edges.
 
-Choose **Separate layers** to see how the connector plates, dowels and tracks fit together. These lanes come from the 2021 Modular drawings. [Curved Tracks](../Curved-Tracks/README.md) is a separate gravity-driven design.
+One track measures **120 × 960 × 36 mm**. The old tracks were 118 mm wide with a 2 mm gap. I’ve kept the lanes 120 mm apart and used the extra 2 mm so the edges can touch.
 
-Each 118 × 960 mm lane has two 12 mm layers. The 120 mm pitch leaves 2 mm between lanes. The three-lane connectors span 360 mm and the five-lane connectors span 600 mm.
+In the viewer, tap the ball or press **1** with the track in focus. **Play** rolls it back and forth. Choose three or five tracks to see the same part repeated and send the balls off in turn. Use **Separate layers** to see where the magnets sit.
 
-## How the connectors work
+## Adding a Juggleboard
 
-The 8 mm alignment dowels used while gluing a lane must come back out. The same holes accept the projecting dowels on the connectors. Each connector consists of two matching plates glued together with the dowels fixed in them. The viewer places the connectors underneath, giving 48 mm overall height. The 16 mm projection shown is illustrative.
+Start with one track and add two more when you want to play across three lanes. If you add a five-lane Juggleboard later, the same three tracks give you eight lanes. You can also leave one beside the board and take the other two to another table.
 
-Fit both plates of each connector with the **rounded corners facing the end of the lanes** and the straight edge facing the centre of the board. The 20 mm corner radii follow the outer lane corners. The dowel centres sit 20 mm from the outer end and 15 mm from the straight inner edge. The original connector extends 1 mm beyond the outermost lane on each side.
+![A five-lane Juggleboard with three separate tracks on the right](Lanes-8.webp)
 
-For a single lane resting on a table, check the clearance under an 80 mm ball. With no table underneath, the model puts the bottom of the ball 1.54 mm below the lower sheet on the straight run and 8.64 mm below it in a pocket. The [Compact Juggleboard](../Juggleboard/README.md) uses a second Bottom sheet to raise its rails.
+On the magnetic v2.0 models, line up the long edges with the E and the EigenArts signature at the same end. All four magnet pairs line up and the lane centres stay 120 mm apart. [Compare the four layouts in the design notes](Notes.html#lanes). I still need to try the join in wood with matching feet fitted.
 
-## Maker’s mark
+## Three sheets of plywood
 
-Each lane in the model carries my [EigenArts mark](Stamp.png) between two dowel holes. The figure is 36 mm tall and recessed 3 mm into the top sheet. The original DXFs don’t include it. The fine tips still need a trial cut.
+The ball rests deeper in a pocket. On a table, two sheets of 12 mm plywood leave too little room underneath. With the third sheet, a rigid 80 mm ball clears the table by about 3.4 mm in the pocket and 10.5 mm on the straight in the model.
 
-## Original sheets
+For a magnetic track, cut one of each sheet. Four 8 mm wooden dowels line up the layers while the glue sets. They can stay in the track, flush with the outside faces.
 
-The combined drawing includes the short connectors. Each separate Top or Bottom layout contains three lane profiles and one long connector layer. The viewer repeats matching parts to show the assembled configurations. Some short line ends do not form closed contours and are omitted from the preview.
+| Drawing | Stock | Operation |
+| --- | --- | --- |
+| [Top](Curved/Top.dxf) | 12 mm | Cut the 80 mm lane and dowel holes |
+| [Middle](Curved/Middle.dxf) | 12 mm | Cut the 60 mm lane, dowel holes and 10 magnet slots |
+| [Bottom](Curved/Bottom.dxf) | 12 mm | Cut the 60 mm lane and dowel holes |
+| [E engraving](Curved/E-engrave-3mm.dxf) | On the Top | Recess 3 mm from the upper face |
 
-Marc Bielert published Modular v1.0 on 12 January 2021 under CC BY-SA 4.0. The original `Read Me.txt` travels with the ZIP.
+The rails curve in towards the pockets. I’ve rounded the two points at each entrance with a 15 mm radius, just as on the Compact Juggleboard. Check that the splines and arcs form closed contours in your CAM software. Try rolling an actual ball out of the pocket after sanding.
+
+On the straight, a centred 80 mm ball rests on the two edges of the Middle. At the top surface there’s about 2.7 mm of room on either side of the ball. The curved entrance narrows enough for the Top to carry the ball briefly. Those measurements assume a rigid ball and square edges.
+
+![The original taper shown as a dashed line beside the curved rail](Curved/Lane.svg)
+
+## Joining tracks
+
+![Three identical tracks together with the E marks at the same end](Joined.png)
+
+Keep the E marks facing the same way. You can join long edges side by side or put the tracks end to end. Each ball still comes to rest in its own pocket.
+
+Put two tracks end to end and make a second row alongside them. Slide one row forward by half a track (480 mm). The end of one track now sits beside the middle of another. Choose **Half-track offset** in the viewer to see this arrangement.
+
+The magnets along each long edge are 240 mm apart. The first and last sit 120 mm from the ends, so the spacing stays the same across a joint. With a half-track offset, six pairs line up along the shared edge of the two rows. Each short end still has one magnet in the middle.
+
+Each magnetic track takes ten [N42 neodymium blocks](https://www.supermagnete.de/eng/data_sheet_Q-20-10-05-N.pdf). Each one is 20 mm along the edge, 10 mm tall and magnetised through the 5 mm thickness. Check the poles before gluing. Stand at the E looking along the track.
+
+| Edge | Slot centres | Pole facing out |
+| --- | --- | --- |
+| Left | 120, 360, 600 and 840 mm from the E | North |
+| Right | 120, 360, 600 and 840 mm from the E | South |
+| End with the E | 60 mm from the left | North |
+| Opposite end | 60 mm from the left | South |
+
+### Workshop trial
+
+1. Try a short end in scrap first. The 24 × 5.4 mm through slots have 1.8 mm corner radii for a 3.175 mm cutter. There’s 3 mm of plywood between each slot and the outside edge. Check for voids and splitting.
+2. Seat each magnet against the outer wall, centred along the slot and halfway up the sheet. Allow for the measured plywood thickness. Secure the blocks with adhesive suitable for nickel and wood, fill the remaining space and keep the glue faces flat. Glue on the top and base to close the slots.
+3. Test two enclosed samples with the intended finish, then two complete tracks. The model leaves 6 mm between facing magnets. Check the pull, sideways slip and repeated separation on both long and short edges. Inspect the wood and glue lines after each trial.
+
+**Adult workshop trial only.** Keep loose magnets away from children. [Swallowed magnets can cause severe internal injuries](https://www.cpsc.gov/Safety-Education/Safety-Education-Centers/Magnets). Stop using a track if an edge cracks, a seam opens or anything rattles. I still need to test the fit, pull and magnet retention in wood.
+
+## The E
+
+![The EigenArts E between the two dowels at one end](Stamp.png)
+
+I put the E at one end so I can tell which way round the track goes. The mark is 30 mm tall. Import the engraving drawing at the same origin and scale as the Top. Keep it as a separate shallow operation. The fine tips need a trial cut.
+
+## Underneath the track
+
+![The two inner pairs of foot recesses flank the EigenArts and Magnets V2.0 engravings](Underside.png)
+
+The magnets disappear inside the track when I glue it together. I want you to be able to tell which version you have just by turning it over.
+
+The [EigenArts signature](Curved/Underside-EigenArts-2mm.dxf) and [Magnets V2.0](Curved/Underside-Magnets-V2.0-2mm.dxf) are separate engravings. Each sits halfway along a 30 mm rail. Both are 2 mm deep, leaving 10 mm of the bottom sheet beneath the cuts.
+
+Cut the Bottom **underside up**. The outline and dowel holes are symmetrical, so you can drill the holes and cut all three underside drawings in one setup. Use the Bottom drawing’s origin, with the E end at Y = 0. Import at full scale without mirroring. Keep the centres of the letters and numbers intact. Try the fine strokes on scrap first.
+
+**For a track without magnets**, use one Top and two copies of the Bottom. The second Bottom replaces the slotted Middle. Skip the magnets and the “Magnets V2.0” engraving. You can still add the signature to the outer face. The tracks can sit alongside each other without clicking together.
+
+### Grip on the table
+
+I want the track to stay put when you roll the ball. There’s room for four self-adhesive feet along each rail, with the lettering between the two inner ones.
+
+Pocket all eight circles in the [feet drawing](Curved/Underside-Feet-2mm.dxf) to **2 mm deep** on the outer face of the Bottom only. Each recess is 16.4 mm across. The centres are 16 mm in from either long edge, at 40, 333⅓, 626⅔ and 920 mm from the E end.
+
+I’ve allowed for eight [3M Bumpon SJ6115 feet](https://www.3mdeutschland.de/3M/de_DE/p/d/v000057481/). At 15.9 mm across and 4.75 mm high, they would stand 2.75 mm proud before compression. The viewer shows the empty recesses.
+
+Try a recess on a finished offcut first. Check that the foot sits flat and stays attached when pushed sideways. With all eight fitted, check for rocking and see whether two tracks line up end to end. Then put a second pair alongside them and check whether the ends stay aligned as you play.
+
+Original idea and measurements by Craig Quat. CNC design by Marc Bielert · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

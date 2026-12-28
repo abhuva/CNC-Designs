@@ -1,6 +1,7 @@
 """Build the same pair of self-contained pages in a checkout or an extracted ZIP."""
 from html import escape
 import json
+import posixpath
 from pathlib import Path
 import re
 import tomllib
@@ -10,10 +11,48 @@ HERE = Path(__file__).resolve().parent
 BUILDER_FILES = (
     "viewer_pages.py", "shell.html", "render.css", "notes.css", "stage.html", "stage.js",
     "lighting.html", "navigation.js", "display.html", "package/build/three.min.js", "package/LICENSE",
-    "static.js",
+    "static.js", "related.css", "edition.html",
 )
 GUIDE = "Drag to rotate · Shift + drag to pan · Scroll to zoom"
 KEYBOARD = "Arrow keys rotate. Shift + arrow keys pan. Plus and minus zoom."
+SITE = "https://abhuva.github.io/CNC-Designs/"
+RELATIONS = {"version": "Versions", "variant": "Variants", "study": "Studies"}
+
+
+def family_links(projects, item):
+    """Keep family order and labels identical on cards, project pages and viewers."""
+    root = item.get("parent", item.get("slug"))
+    members = [p for p in projects if p.get("parent", p.get("slug")) == root]
+    if len(members) < 2:
+        return []
+    return [dict(folder=p["folder"], slug=p.get("permalink", p["slug"]),
+                 relation=p.get("relation", "main"), label=p["label"], released=p.get("released", False))
+            for p in sorted(members, key=lambda p: bool(p.get("parent")))]
+
+
+def group_label(links):
+    kinds = {RELATIONS[p["relation"]] for p in links if p["relation"] != "main"}
+    return next(iter(kinds)) if len(kinds) == 1 else "Related designs"
+
+
+def switcher(item, page):
+    links = item.get("related", [])
+    if not links:
+        return ""
+    title = group_label(links)
+    parts = [f'<div class="related" role="navigation" aria-label="{title}"><span>{title}</span>']
+    for link in links:
+        text = escape(link["label"])
+        if link["folder"] == item["folder"]:
+            parts.append(f'<strong aria-current="true">{text}</strong>')
+        else:
+            if link.get("online"):
+                base = SITE + "files/" + quote(link["folder"])
+                text += " ↗"
+            else:
+                base = quote(posixpath.relpath(link["folder"], item["folder"]))
+            parts.append(f'<a href="{base}/{page}">{text}</a>')
+    return "".join(parts) + "</div>"
 
 
 def read(name):
@@ -41,7 +80,10 @@ def metadata(folder):
         root = HERE.parents[1]
         projects = tomllib.loads(read(root / "website/catalog.toml"))["project"]
         key = folder.relative_to(root / "Projects").as_posix()
-    return next(item for item in projects if item["folder"] == key)
+    item = next(item for item in projects if item["folder"] == key)
+    if not local.is_file():
+        item["related"] = family_links(projects, item)
+    return item
 
 
 def fill(template, **values):
@@ -93,9 +135,19 @@ def build_pages(folder, controls, script, data, notes, *, title=None, badge=None
         ("Design notes", "Notes.html", "notes.css", notes),
     ):
         current = ' aria-current="page"'
+        extra_style = "\n" + read("related.css") if item.get("related") else ""
+        related = switcher(item, name)
+        if item.get("edition"):
+            marker = fill(read("edition.html"), BADGE=escape(badge),
+                          EDITION=escape(item["edition"].upper()), LINKS=related)
+            related = ""
+        else:
+            marker = f"<small>{escape(badge)}</small>"
         html = fill(
-            read("shell.html"), TITLE=escape(title), BADGE=escape(badge), CREDIT=attribution,
-            PAGE=label, STYLE=read(css), CONTENT=body.strip(),
+            read("shell.html"), TITLE=escape(title), BADGE=marker,
+            PAGE=label, STYLE=read(css) + extra_style, CONTENT=body.strip(),
+            DOCUMENT=escape(f"{title} {item['edition']}" if item.get("edition") else title),
+            DETAILS=attribution + related,
             RENDER=current if label == "Render" else "", NOTES=current if label == "Design notes" else "",
         )
         path = folder / name

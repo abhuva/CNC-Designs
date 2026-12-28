@@ -20,11 +20,12 @@ This is Marc Bielert’s EigenArts sketchbook for movement and play. Read and fo
 ## Design and viewer conventions
 
 - Before changing a viewer or adding a project, read and follow the [viewer architecture and interaction rules](Tools/Rendering/ARCHITECTURE.md). Put common controls in the shared viewer. Shift-drag pans in every model, including over interactive parts. After a shared change run `python Tools/Rendering/rebuild.py` and `python Tools/Rendering/test_viewers.py`.
-- Follow [BRANDING.md](BRANDING.md) when choosing EigenArts artwork. Use the same E on its own and in the signature. The existing toy engravings still use the earlier figure.
+- Follow [BRANDING.md](BRANDING.md) when choosing EigenArts artwork. Use the same E on its own and in the signature. The Juggleboard model uses the full signature. Tracks still uses the earlier figure.
 - Keep dimensions in millimetres. Document stock, hardware, secondary operations, clearances and remaining bench tests. Ask when a missing design decision materially changes the mechanism. Avoid claiming safety, therapeutic benefit or successful physical use from a model.
 - Preserve original DXFs byte for byte and check their inventory hashes. For generated projects edit the project source, rebuild only affected outputs, and check that the README, CAD, render and viewer agree.
 - Use Three.js for interactive models. Keep `Review.html` usable offline, with a top-left link to the catalogue and [shared controls](Tools/Rendering/README.md). Use a single perspective camera and [Studio / Flat lighting](Tools/Rendering/lighting.html) in the top-right of the viewport, as in Juggleboard. Use the shared Render and Design notes header on both pages, with project controls in the right sidebar. Use the active camera for picking. Check both pages and both lighting modes. Keep companion pages and downloads relative within the exported folder.
 - Use Zensical for the static site. Add the README row, catalogue entry and perspective WebP preview for a new project. The image opens the 3D viewer and the link below opens the project page. Keep Draft until there is a working physical build. Only then set `released = true`.
+- Follow the [versioning guide](website/README.md#versions-variants-and-studies). Keep one catalogue card per project. Set the build status for each edition separately. Preserve the published files, version URLs and download links when a new edition becomes current.
 
 ## Verify and hand off
 

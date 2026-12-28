@@ -53,7 +53,16 @@ hr{border:none;border-top:1px solid var(--edge);margin:18px 0}
  footer{padding:6px 14px;font-size:12px}
 }
 
-#stage .display-tools{z-index:4}
+.stage-tools{position:absolute;z-index:4;top:14px;left:14px;display:flex;gap:6px}
+.stage-tools.display-tools{left:auto;right:14px}
+.stage-tools button{width:42px;height:42px;padding:0;box-shadow:0 2px 6px #16373412;touch-action:manipulation}
+.stage-tools button:hover{border-color:var(--accent);box-shadow:0 2px 8px #16373430}
+.stage-tools button[aria-pressed=true]:hover{background:#005750}
+.stage-tools svg{width:21px;height:21px}
+@media(max-width:550px){
+ .stage-tools{top:9px;left:9px}
+ .stage-tools.display-tools{right:9px}
+}
 aside nav{flex-wrap:wrap;gap:6px;margin-bottom:16px}
 aside button,footer button{padding:7px 12px;font-size:13px;min-height:36px}
 aside button.on,aside #play,aside #go{background:var(--accent);border-color:var(--accent);color:white}
@@ -97,25 +106,15 @@ footer button{flex-shrink:0}
   <canvas id="canvas" tabindex="0" aria-label="3D Flip-Flop. Arrow keys rotate. Shift + arrow keys pan. Plus and minus zoom."></canvas>
   <img id="fallback" hidden src="Flip-Flop.png" alt="Flip-Flop model">
 
-  <style>
-.display-tools{position:absolute;top:14px;right:14px;display:flex;align-items:center;gap:2px;background:#e4ebe6;border:1px solid #cddbd3;border-radius:12px;padding:3px}
-.display-tools svg{margin:0 6px;color:#3e645d}
-.display-tools button{border:0;border-radius:8px;min-height:34px;padding:7px 12px;font:600 13px/1.35 system-ui,sans-serif;background:transparent;color:#365952}
-.display-tools button:hover{background:#fff}
-.display-tools button[aria-pressed=true]{background:#105e55;color:#fff}
-@media(max-width:550px){.display-tools{top:9px;right:9px}.display-tools button{padding:7px 10px}}
-</style>
-<div class="display-tools" role="group" aria-label="Lighting" hidden>
-<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 1V4M12 20V23M1 12H4M20 12H23M4 4 6 6M18 18 20 20M4 20 6 18M18 6 20 4"/></svg>
-<button data-lighting="studio" title="Directional light and soft shadows">Studio</button>
-<button data-lighting="flat" title="Even lighting without shadows">Flat</button>
+  <div class="stage-tools display-tools" hidden>
+<button type="button" data-lighting="studio" aria-label="Studio lighting" aria-pressed="true">
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><circle cx="12" cy="12" r="4.5"/><path d="M12 1V4M12 20V23M1 12H4M20 12H23M4 4 6 6M18 18 20 20M4 20 6 18M18 6 20 4"/></svg>
+</button>
 </div>
 <script>
 function createLighting(T, renderer, scene, redraw) {
   const panel = document.querySelector('.display-tools');
-  // Controls overlay a draggable stage. Keep pointer capture and keyboard input local.
-  for (const event of ['pointerdown','pointermove','pointerup','wheel','keydown'])
-    panel.addEventListener(event, e => e.stopPropagation());
+  const button = panel.querySelector('button');
   // Three.js restores its resources first. These viewers draw only on demand.
   renderer.domElement.addEventListener('webglcontextrestored', () => redraw());
   const storageKey = 'cnc-designs.lighting';
@@ -132,20 +131,18 @@ function createLighting(T, renderer, scene, redraw) {
     renderer.shadowMap.enabled = key.castShadow = studio;
     fill.intensity = studio ? .70 : 1.14;
     key.intensity = studio ? 3.05 : 1.82;
-    for (const button of panel.querySelectorAll('button'))
-      button.setAttribute('aria-pressed', String((button.dataset.lighting === 'studio') === studio));
+    button.dataset.lighting = studio ? 'studio' : 'flat';
+    button.setAttribute('aria-pressed', String(studio));
+    button.title = studio ? 'Studio lighting · Switch to Flat' : 'Flat lighting · Switch to Studio';
   }
   let mode = 'studio';
   try { mode = localStorage.getItem(storageKey) } catch {}
   apply(mode);
-  for (const button of panel.querySelectorAll('button')) {
-    button.onclick = () => {
-      const value = button.dataset.lighting;
-      try { localStorage.setItem(storageKey, value) } catch {}
-      apply(value);
-      redraw();
-    };
-  }
+  button.onclick = () => {
+    apply(button.dataset.lighting === 'studio' ? 'flat' : 'studio');
+    try { localStorage.setItem(storageKey, button.dataset.lighting) } catch {}
+    redraw();
+  };
   panel.hidden = false;
   return (camera, target, extent = 1300) => {
     if (key.shadow.camera.far !== 4 * extent) {

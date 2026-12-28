@@ -13,7 +13,7 @@ When Marc supplies a draft, keep his point of view and the order of his ideas. F
 - Describe what someone can do with the toy. Use a question when it names something Marc is genuinely trying to find out.
 - Let ordinary words do the work. Prefer “turn the handle” to “activate the mechanism”. Keep the technical name when a maker needs it to identify a part.
 
-For a sample of Marc’s voice, read the [original Juggleboard notes](Projects/Juggleboard/Read%20Me.txt). He explains why the dowels help, then mentions when he likes to paint the board. Keep that distinction between a useful instruction and a personal preference. Check dimensions against the current revision.
+For a sample of Marc’s voice, read the [original Juggleboard notes](Projects/Juggleboard/v1.0/Read%20Me.txt). He explains why the dowels help, then mentions when he likes to paint the board. Keep that distinction between a useful instruction and a personal preference. Check dimensions against the current revision.
 
 ## Say how far the idea got
 

@@ -14,7 +14,9 @@ Someone who has explored Juggleboard should already know how to move around Newt
 | What every page contains | [viewer_pages.py](viewer_pages.py), [shell.html](shell.html), [render.css](render.css) and [notes.css](notes.css) | Header, tabs, stage, sidebar, common instructions and downloads |
 | What gets published | [website/build.py](../../website/build.py) | Local links, archives, source files and licences |
 
-Keep the drawings and optional STEP, STL and other manufacturing files in the project folder. Use the existing catalogue entry for filtering. A viewer can have several layouts without adding a card for every layout. Give a separately documented variant its own folder and a parent entry.
+Keep the drawings and optional STEP, STL and other manufacturing files in the project folder. Use the existing catalogue entry for filtering. A viewer can have several layouts without adding a card for every layout.
+
+Use the [catalogue relationships](../../website/README.md#versions-variants-and-studies) for separately documented versions, variants and studies. The shared header switches to the matching Render or Design notes page. Keep those links relative inside a family. A single-edition export points to the other edition online. Its manifest records that choice so rebuilding offline reproduces the same links. Use `viewer = "originals"` for a new design using this viewer family without an original drawing inventory, and `notes_file` to give the edition a distinct notes template.
 
 ## Interaction rules
 
@@ -75,4 +77,4 @@ Use the supplied `camera` for picking. Change `orbit.yaw`, `orbit.pitch` and `or
 
 The 2026 review found twelve implementations of pointer input. Nine of the nineteen viewers lacked Shift-drag. Renderer startup and error handling also varied. The repository had ten identical copies of Three.js, and Domino Board could need an old page to recover its mesh.
 
-All nineteen models now use the same stage and navigation. The [Domino assembly](../../Projects/Domino-Board/source/assembly.json) is an independent input to both the viewer and the preview renderer. The remaining duplication in exported HTML is intentional. It lets people open a downloaded project without a server or a network connection. A shared change still updates each generated page, so review the shared source and run the catalogue checks before publishing.
+All models now use the same stage and navigation. The [Domino assembly](../../Projects/Domino-Board/source/assembly.json) is an independent input to both the viewer and the preview renderer. The remaining duplication in exported HTML is intentional. It lets people open a downloaded project without a server or a network connection. A shared change still updates each generated page, so review the shared source and run the catalogue checks before publishing.

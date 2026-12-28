@@ -63,14 +63,14 @@
       <a class="cardlink" href="{{ p.files }}/Review.html" aria-label="View {{ p.title | e }} in 3D">
         <div class="cover">
           <img src="studio/previews/{{ p.slug }}.webp" alt="{{ p.title | e }} model">
-          {% if not p.released %}<span class="draft-label">Draft</span>{% endif %}
+          {% if not p.released %}<span class="draft-label">{% if p.edition %}{{ p.edition }} · {% endif %}Draft</span>{% endif %}
           <span class="viewer-label"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true"><path d="M8 1 14 4.5V11.5L8 15 2 11.5V4.5ZM2 4.5 8 8l6-3.5M8 8v7"/></svg>3D</span>
         </div>
       </a>
       <div class="tags">{{ p.category_names | join(' · ') | e }}</div>
       <h3><a href="{{ p.slug }}/">{{ p.title | e }} <span aria-hidden="true">→</span></a></h3>
       <p>{{ p.summary | e }}</p>
-      {% for other in p.versions %}<a class="more" href="{{ other.slug }}/">{{ other.title | e }}</a>{% endfor %}
+      {% for other in p.related if other.folder != p.folder %}<a class="more" href="{{ other.slug }}/">{{ other.label | e }}{% if other.relation == 'version' and other.released %} · Finished build{% endif %}</a>{% endfor %}
     </article>
   {% endfor %}
   </div>
@@ -86,26 +86,33 @@
   <section class="intro">
     <div>
       <div class="eyebrow"><span class="dot"></span>{% if p.released %}Finished build{% else %}Draft{% endif %} &nbsp; / &nbsp; {{ p.revision }}</div>
-      <h1>{{ p.title | e }}</h1><p>{{ p.summary | e }}</p>
+      <h1>{{ p.title | e }}</h1>
+      {% if p.related %}
+      <div class="related" role="navigation" aria-label="{{ p.group_label }}">
+        <span>{{ p.group_label }}</span>
+        {% for other in p.related %}<a href="../{{ other.slug }}/"{% if other.folder == p.folder %} aria-current="true"{% endif %}>{{ other.label | e }}</a>{% endfor %}
+      </div>
+      {% endif %}
+      <p>{{ p.summary | e }}</p>
       <div class="label">{{ p.size }} &nbsp; · &nbsp; {{ p.status | e }}</div>
       <div class="actions"><a class="btn" href="../{{ p.files }}/Review.html">Open 3D viewer <span aria-hidden="true">↗</span></a>
-      <a class="btn plain" download href="../files/{{ p.family }}/{{ p.family }}.zip">Download ZIP <span aria-hidden="true">↓</span></a></div>
-      {% for other in page.meta.related %}<a class="variant" href="../{{ other.slug }}/">{{ other.label | default(other.title) | e }} →</a>{% endfor %}
+      <a class="btn plain" download href="../files/{{ p.family }}/{{ p.family }}{% if p.edition %}-{{ p.edition }}{% endif %}.zip">Download {% if p.edition %}{{ p.edition }} {% endif %}ZIP <span aria-hidden="true">↓</span></a></div>
+      {% if p.edition %}<a class="more" download href="../files/{{ p.family }}/{{ p.family }}.zip">All versions for offline use ↓</a>{% endif %}
     </div>
     <a class="photo" href="../{{ p.files }}/Review.html"><img src="../{{ p.files }}/{{ p.image }}" alt="View {{ p.title | e }} in 3D"></a>
   </section>
   <div class="book">
     <aside><div class="sticky"><div class="label">On this page</div>
       {% for section in page.toc %}<a href="{{ section.url }}">{{ section.title }}</a>{% endfor %}
-      <a href="{{ config.repo_url }}/tree/main/Projects/{{ p.folder }}/DXF">DXF files ↗</a>
-      {% if p.archive %}<a href="{{ config.repo_url }}/tree/main/Tools/Originals">Viewer source ↗</a>
+      <a href="{{ config.repo_url }}/tree/main/Projects/{{ p.folder }}/{{ p.drawings_dir | default('DXF') }}">DXF files ↗</a>
+      {% if p.archive or p.viewer == 'originals' %}<a href="{{ config.repo_url }}/tree/main/Tools/Originals">Viewer source ↗</a>
       {% else %}<a href="{{ config.repo_url }}/tree/main/Projects/{{ p.family }}/source">Design source ↗</a>{% endif %}
     </div></aside>
     <article class="notes">
-      {% if p.archive %}
+      {% if p.drawings %}
       <details class="drawings">
-        <summary>Individual DXF downloads ({{ p.drawings | length }})</summary>
-        <ul>{% for file in p.drawings %}<li><a download href="../{{ p.files }}/{{ file | e }}">{{ file[4:] | e }}</a></li>{% endfor %}</ul>
+        <summary>{% if p.edition %}{{ p.edition }}{% else %}Original{% endif %} DXF downloads ({{ p.drawings | length }})</summary>
+        <ul>{% for file in p.drawings %}<li><a download href="../{{ p.files }}/{{ file.href | e }}">{{ file.name | e }}</a></li>{% endfor %}</ul>
       </details>
       {% endif %}
       {{ page.content | safe }}

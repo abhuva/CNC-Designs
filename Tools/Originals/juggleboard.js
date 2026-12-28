@@ -1,5 +1,5 @@
 function createProject({T, $, data, canvas, scene, camera, renderer, display, orbit}) {
-  const colors = {Maple:0xe9bd87,Honey:0xb77743,Walnut:0x804729,Red:0xd63927,Green:0x1b8c5a,Blue:0x2678b6,Teal:0x087b7c,Gold:0xf9ac27};
+  const colors = {Maple:0xe9bd87,Honey:0xb77743,Walnut:0x804729,Steel:0x8cabbc,Red:0xd63927,Green:0x1b8c5a,Blue:0x2678b6,Teal:0x087b7c,Gold:0xf9ac27};
   const geometries = {}, materials = {};
   function buffer(encoded, Type) {
     const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
@@ -7,27 +7,29 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
   }
   function makePart([key,color,mat,shift,role]) {
     const ball = role === 'ball';
-    const engraved = key === 'Top' || key === 'lane1';
+    const engraved = key === 'Top' || key === 'lane1' || key === 'Bottom';
     if (!geometries[key]) {
       const [verts, faces] = data.meshes[key];
       const geo = geometries[key] = new T.BufferGeometry();
       geo.setAttribute('position', new T.BufferAttribute(buffer(verts,Float32Array),3));
       geo.setIndex(new T.BufferAttribute(buffer(faces,Uint16Array),1));
       if (engraved) {
-        // The stamp exposes darker ply 3 mm below the face of the sheet.
+        // The top is recessed from Z=12. Underside lettering cuts up from Z=0.
         const points = geo.getAttribute('position');
         const tint = new T.BufferAttribute(new Float32Array(points.count * 3).fill(1), 3);
         for (let i = 0; i < points.count; i++) {
-          if (points.getZ(i) === 9) tint.setXYZ(i, .56, .34, .2);
+          if (key === 'Bottom' && points.getZ(i) === 2) tint.setXYZ(i, .34, .22, .14);
+          else if (points.getZ(i) === 9) tint.setXYZ(i, .56, .34, .2);
         }
         geo.setAttribute('color', tint);
       }
       if (ball) geo.computeVertexNormals();
       geo.computeBoundingBox();
     }
-    // The fifth ball and the modular connector plates are both teal.
-    const material = materials[role + color] ??= new T.MeshPhongMaterial({
-      color:colors[color], shininess:ball?52:14, specular:ball?0x888888:0x111111,
+    // The middle and bottom sheets share a wood colour, but only the engraved sheet supplies vertex colours.
+    const materialKey = `${role}:${color}:${engraved}`;
+    const material = materials[materialKey] ??= new T.MeshPhongMaterial({
+      color:colors[color], shininess:ball?52:14, specular:ball || role==='magnet' ? 0x888888 : 0x111111,
       vertexColors:engraved, flatShading:!ball, side:T.DoubleSide, shadowSide:T.BackSide,
       polygonOffset:role==='wood', polygonOffsetUnits:4
     });
@@ -46,6 +48,7 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
   const target = new T.Vector3(), bounds = new T.Box3();
   const mode = $('mode');
   const gap = $('amount'), balls = $('show'), play = $('play');
+  let visible = true;
   let parts, lanes, meshes = [], direction;
   const pocket = 400, radius = 40, rollTime = 1650, beat = 500;
   let navigation, frame, nextBeat, nextLane;
@@ -54,26 +57,20 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
   const circle = new T.EllipseCurve(0, 0, radius, radius);
   const ring = new T.BufferGeometry().setFromPoints(circle.getPoints(96));
   const line = new T.LineBasicMaterial({color:0x301916, transparent:true, opacity:.23, depthWrite:false});
-  // Half of a lane, mirrored at the centre. Find the closest point
-  // on the taper from the straight rail to the lip of the circular cutout.
-  function support(x, sheetZ, halfWidth, neck, pocketRadius) {
-    const end = pocket - Math.sqrt(pocketRadius ** 2 - neck ** 2);
-    const dx = end - 250, dy = neck - halfWidth;
-    const u = T.MathUtils.clamp(((x - 250) * dx - halfWidth * dy) / (dx * dx + dy * dy), 0, 1);
-    const taper = Math.hypot(x - 250 - u * dx, halfWidth + u * dy);
-    const distance = x < 250 ? Math.min(halfWidth, taper) : taper;
-    return sheetZ + Math.sqrt(Math.max(0, radius ** 2 - distance ** 2));
-  }
-  // Both designs have the same slots. Measure the rise from the starting
-  // pocket so it works at any stack height, with or without connectors.
+  // Both ends match. The builder measures the rise from the pocket using
+  // this board's two actual profiles, including the lip of each opening.
+  const {start, rise: heights} = data.roll;
+  const peak = Math.max(...heights);
   function rise(x) {
-    const centre = Math.max(support(Math.abs(x), 0, 30, 18, 35), support(Math.abs(x), 12, 40, 26, 40));
-    return centre - Math.sqrt(radius ** 2 - 35 ** 2);
+    const t = T.MathUtils.clamp((Math.abs(x) - start) / (pocket - start), 0, 1);
+    const index = t * (heights.length - 1);
+    const i = Math.floor(index);
+    return T.MathUtils.lerp(heights[i], heights[Math.ceil(index)], index - i);
   }
   function place(lane) {
-    const {mesh, origin, shift, position} = lane;
+    const {mesh, origin, shift, position, centre} = lane;
     mesh.position.copy(origin).addScaledVector(shift, gap.valueAsNumber / 100);
-    mesh.position.x = position;
+    mesh.position.x = centre + position;
     mesh.position.z += rise(position);
     mesh.rotation.y = position / radius;
   }
@@ -81,11 +78,14 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
   function pattern(on) {
     nextBeat = on ? performance.now() : null;
     nextLane = 0;
-    play.textContent = on ? 'Stop pattern' : 'Play pattern';
+    play.title = on ? 'Stop pattern' : 'Play pattern';
+    play.setAttribute('aria-label', play.title);
+    play.querySelector('path').style.display = on ? 'none' : '';
+    play.querySelector('rect').style.display = on ? '' : 'none';
     if (on && !frame) frame = requestAnimationFrame(animate);
   }
   function roll(lane, now) {
-    if (!balls.checked || lane.start != null) return;
+    if (!visible || lane.start != null) return;
     lane.start = now;
     lane.from = lane.position;
     if (!frame) frame = requestAnimationFrame(animate);
@@ -116,24 +116,30 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
   }
 
   function draw() {
-    display.renderBounds(bounds, target, 1300);
+    display.renderBounds(bounds, target, Math.max(1300, bounds.max.x - bounds.min.x));
   }
   function update() {
     const t = gap.valueAsNumber/100;
-    $('gap').textContent = mode ? gap.value+'%' : Number((40*t).toFixed(1))+' mm';
+    $('gap').textContent = gap.hasAttribute('data-connectors') ? gap.value+'%' : Number((40*t).toFixed(1))+' mm';
     gap.setAttribute('aria-valuetext',$('gap').textContent);
-    play.disabled = !balls.checked;
     bounds.makeEmpty();
     for (const {mesh,ball,origin,shift} of parts) {
-      mesh.visible = !ball || balls.checked;
+      mesh.visible = !ball || visible;
       mesh.position.copy(origin).addScaledVector(shift,t);
       // Frame the full range of motion once, independent of ball rotation.
-      if (ball) mesh.position.z += rise(pocket - Math.sqrt(40 ** 2 - 26 ** 2));
+      if (ball) mesh.position.z += peak;
       bounds.union(mesh.geometry.boundingBox.clone().translate(mesh.position));
     }
     lanes.forEach(place);
     bounds.getCenter(target);
     draw();
+  }
+  function showBalls(show) {
+    visible = show;
+    balls.setAttribute('aria-pressed', String(show));
+    balls.title = show ? 'Hide balls' : 'Show balls';
+    play.hidden = !show;
+    if (!show) pattern(false);
   }
   function reset() {
     pattern(false);
@@ -144,9 +150,9 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
     gap.value = 0;
     for (const lane of lanes) {
       lane.start = null;
-      lane.position = lane.origin.x;
+      lane.position = lane.origin.x - lane.centre;
     }
-    balls.checked = true;
+    showBalls(true);
     const [x,y,z] = direction;
     orbit.yaw = Math.atan2(x,-y);
     orbit.pitch = Math.atan2(z,Math.hypot(x,y));
@@ -160,6 +166,8 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
     meshes = parts.map(part => part.mesh);
     scene.add(...meshes);
     lanes = parts.filter(part => part.ball);
+    // Measure travel from each track's midpoint, including rows shifted lengthwise.
+    lanes.forEach((lane, i) => { lane.centre = data.roll.centres?.[key]?.[i] ?? 0; });
     direction = data.views[key].direction;
     if (mode) $('note').textContent = data.views[key].note;
     $('pattern').textContent = lanes.length === 1
@@ -173,14 +181,14 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
   }
 
   play.onclick = () => pattern(nextBeat == null);
-  balls.onchange = () => {
-    if (!balls.checked) pattern(false);
+  balls.onclick = () => {
+    showBalls(!visible);
     update();
   };
   gap.oninput = update;
   const ray = new T.Raycaster(), pointer = new T.Vector2();
   function pick(e) {
-    if (!balls.checked) return;
+    if (!visible) return;
     const rect = canvas.getBoundingClientRect();
     pointer.set(2 * (e.clientX - rect.left) / rect.width - 1, 1 - 2 * (e.clientY - rect.top) / rect.height);
     ray.setFromCamera(pointer,camera);

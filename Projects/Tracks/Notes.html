@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tracks · Design notes</title>
+<title>Tracks v2.0 · Design notes</title>
 <style>
 :root{--ink:#163734;--accent:#006862;--muted:#48635e;--edge:#c9d4ce}
 *{box-sizing:border-box}
@@ -56,12 +56,61 @@ figcaption{font-size:13px;color:var(--muted);margin:10px 0}
 .tiny{font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 footer{display:flex;justify-content:space-between;font-size:13px;gap:16px;margin-top:28px}
 @media(max-width:850px){#study{grid-template-columns:1fr}#study figure:nth-child(3){order:1}#study article:last-child{order:2}}
+.related{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;font-size:13px;margin-top:5px}
+.related span{color:var(--muted)}
+.related a,.related strong{padding:3px 0}
+.related strong{border-bottom:2px solid var(--accent)}
+header:has(.related) .pages{flex-shrink:0;white-space:nowrap}
+@media(max-width:940px){.identity:has(.related) small{display:none}}
+@media(max-width:680px){
+ header:has(.related){flex-direction:column;align-items:stretch;gap:8px}
+ header:has(.related) .pages a{flex:1}
+ .related{gap:2px 9px}
+ .related span{display:none}
+}
+.edition{position:relative;flex:none;z-index:6}
+.edition summary{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--edge);border-radius:999px;background:#edf3ef;color:var(--accent);font-size:13px;font-weight:650;cursor:pointer;white-space:nowrap;list-style:none}
+.edition summary::-webkit-details-marker{display:none}
+.edition summary:hover,.edition[open] summary{border-color:var(--accent);background:#e2eee8}
+.edition[open] summary svg{transform:rotate(180deg)}
+.edition .related{display:grid;gap:2px;position:absolute;top:100%;left:0;min-width:212px;background:#fffefa;border:1px solid var(--edge);border-radius:14px;padding:6px;box-shadow:0 8px 26px #16373424}
+.edition .related span{display:block;padding:6px 10px 3px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.edition .related :is(a,strong){padding:11px 10px;border-radius:9px;border:0;text-decoration:none}
+.edition .related strong{background:#e2eee8;display:flex;justify-content:space-between}
+.edition .related strong::after{content:"✓";color:var(--accent)}
+.edition .related a:hover{background:#f0f3ef}
+@media(max-width:580px){
+ .identity:has(.edition){display:grid;grid-template-columns:38px auto 1fr;gap:4px 8px}
+ .identity:has(.edition)>div{display:contents}
+ .identity:has(.edition) .origin{grid-column:1/-1}
+ .identity:has(.edition) h1{font-size:clamp(20px,6.1vw,24px)}
+ .edition summary{padding:0 8px;gap:3px;font-size:12px;min-height:38px}
+}
 </style></head>
 <body id="page">
 <header>
 <div class="identity">
 <a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/" aria-label="CNC Designs home"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Home</span></a>
-<small>Originals</small>
+<details class="edition">
+  <summary title="Switch version">Draft V2.0<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></summary>
+  <div class="related" role="navigation" aria-label="Versions"><span>Versions</span><strong aria-current="true">v2.0 · Current</strong><a href="v1.0/Notes.html">v1.0 · Original 2021</a></div>
+</details>
+<script>
+{
+  const menu = document.querySelector('.edition');
+  function dismiss(event) {
+    if (menu.open && !menu.contains(event.target)) menu.open = false;
+  }
+  document.addEventListener('click', dismiss);
+  document.addEventListener('focusin', dismiss);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.open) {
+      menu.open = false;
+      menu.querySelector('summary').focus();
+    }
+  });
+}
+</script>
 <div><h1>Tracks</h1><div class="origin">Original idea by Craig Quat (<a href="https://www.quatprops.net/">Quatprops</a>)</div></div>
 </div>
 <nav class="pages" aria-label="Tracks pages">
@@ -73,42 +122,128 @@ footer{display:flex;justify-content:space-between;font-size:13px;gap:16px;margin
 <section>
 <div>
 <small>01 &nbsp; / &nbsp; Movement</small>
-<h2>Choose the distance between hands</h2>
-<p>Tracks is my modular version of <a href="https://www.quatprops.net/">Craig Quat’s Juggleboard</a> from Functional Juggling. You can juggle on your own or with someone else without having to throw or catch.</p>
-<p>Roll a ball along one lane and let a partner roll it back. Add lanes to work with both hands. Try sending two balls together, then let one hand wait for the other.</p>
-<p>A single lane gives you one straight path. Connecting three or five gives each hand a choice of where to meet the next ball.</p>
+<h2>One track at a time</h2>
+<p>Roll a ball along the track and let a partner roll it back. Put a second track beside it and try sending a ball with each hand. How far apart do you want your hands to be?</p>
+<p>Tracks is my single-lane version of <a href="https://www.quatprops.net/">Craig Quat’s Juggleboard</a> from Functional Juggling. You can experience juggling without throwing or catching.</p>
 </div>
-<figure><a href="Review.html"><img src="Overview.png" alt="Open the 3D view of three tracks with the balls in alternating end pockets"></a>
-<figcaption>Three straight lanes on removable connectors</figcaption></figure>
+<figure><a href="Review.html"><img src="Overview.png" alt="Open the single-track viewer with a red ball in the pocket beside the E"></a>
+<figcaption>One track · 120 × 960 × 36 mm · Physical test pending</figcaption></figure>
 </section>
+<section id="lanes">
+<div>
+<small>02 &nbsp; / &nbsp; Juggleboard + Tracks</small>
+
+<h2>Keep the first track</h2>
+<p>Start with one track. Add two more and you can roll a ball down the middle while someone else plays the outside lanes.</p>
+<p>If you get a five-lane Juggleboard later, those same three tracks give you eight lanes. You can also leave one on the board and take the other two over to another table.</p>
+
+<p>I made each track exactly one lane wide and hid the magnets inside the plywood. Line up the E with the EigenArts signature at the same end. The lane centres stay 120 mm apart, even across the join.</p>
+<p>All four pairs of magnets line up in the v2.0 models. I still need to try the join in wood with the same feet on both pieces.</p>
+<a href="https://abhuva.github.io/CNC-Designs/files/Juggleboard/Notes.html#lanes" data-companion="Juggleboard">Juggleboard design notes online ↗</a>
+</div>
+<figure>
+<div role="group" aria-label="Compare lane layouts" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+
+<button type="button" aria-pressed="false" aria-controls="lanes-1" style="flex:1 0 auto;padding-inline:10px">1 lane</button>
+
+<button type="button" aria-pressed="false" aria-controls="lanes-3" style="flex:1 0 auto;padding-inline:10px">3 lanes</button>
+
+<button type="button" aria-pressed="false" aria-controls="lanes-6" style="flex:1 0 auto;padding-inline:10px">6 lanes</button>
+
+<button type="button" aria-pressed="true" aria-controls="lanes-8" style="flex:1 0 auto;padding-inline:10px">8 lanes</button>
+
+</div>
+
+<div id="lanes-1" hidden>
+<a href="Lanes-1.webp"><img src="Lanes-1.webp" loading="lazy" alt="One track on its own." style="aspect-ratio:4/3"></a>
+</div>
+
+<div id="lanes-3" hidden>
+<a href="Lanes-3.webp"><img src="Lanes-3.webp" loading="lazy" alt="Three separate tracks side by side." style="aspect-ratio:4/3"></a>
+</div>
+
+<div id="lanes-6" hidden>
+<a href="Lanes-6.webp"><img src="Lanes-6.webp" loading="lazy" alt="The five-lane Juggleboard with one track alongside it." style="aspect-ratio:4/3"></a>
+</div>
+
+<div id="lanes-8">
+<a href="Lanes-8.webp"><img src="Lanes-8.webp" loading="lazy" alt="The Juggleboard with all three tracks alongside it." style="aspect-ratio:4/3"></a>
+</div>
+
+<figcaption aria-live="polite">The Juggleboard with all three tracks alongside it.</figcaption>
+</figure>
+</section>
+<script>
+{
+  const gallery = document.querySelector('#lanes figure');
+  const buttons = gallery.querySelectorAll('button');
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      for (const option of buttons) {
+        const panel = document.getElementById(option.getAttribute('aria-controls'));
+        option.setAttribute('aria-pressed', String(option === button));
+        panel.hidden = option !== button;
+        if (!panel.hidden) gallery.querySelector('figcaption').textContent = panel.querySelector('img').alt;
+      }
+    });
+  }
+}
+</script>
 <section>
 <div>
-<small>02 &nbsp; / &nbsp; Construction</small>
-<h2>Matching the rounded ends</h2>
-<p>Each 118 × 960 mm lane has two 12 mm layers. The removable bars set the lane centres 120 mm apart. Their rounded corners face outwards under the matching ends.</p>
-<p>Use the layer slider to see how the bars, dowels and rails line up. The original Modular drawings date from 2021.</p>
-<p>The connectors lift the lanes off the table. On a single lane without connectors, check how the ball sits in the pocket. The model shows where it would rest with space underneath.</p>
+<small>03 &nbsp; / &nbsp; Construction</small>
+<h2>Room under the ball</h2>
+<p>The original connector bars lifted the tracks off the table. I wanted a single track to work on its own, so I added a third sheet of plywood underneath.</p>
+<p>In the model an 80 mm ball clears the table by about 10.5 mm on the straight and 3.4 mm in the pocket. The rails curve in gradually, with a 15 mm radius where they meet the pocket.</p>
+<p>Four 8 mm dowels line up the sheets. Fit the magnets before gluing the stack together.</p>
 </div>
 <div class="drawings">
-<small>Original drawings &nbsp; / &nbsp; mm</small>
-
-<details><summary>3 DXF drawings</summary>
-<a download href="DXF/Juggleboard_Modular.dxf">Juggleboard_Modular <span>DXF ↓</span></a>
-<a download href="DXF/Juggleboard_Modular_Bottom.dxf">Juggleboard_Modular_Bottom <span>DXF ↓</span></a>
-<a download href="DXF/Juggleboard_Modular_Top.dxf">Juggleboard_Modular_Top <span>DXF ↓</span></a>
-</details>
-<a href="README.md">Workshop notes and files →</a>
+<small>One track &nbsp; / &nbsp; 12 mm plywood</small>
+<a download href="Curved/Top.dxf">Top · Cut once <span>DXF ↓</span></a>
+<a download href="Curved/Middle.dxf">Middle · Cut once <span>DXF ↓</span></a>
+<a download href="Curved/Bottom.dxf">Bottom · Cut once <span>DXF ↓</span></a>
+<a download href="Curved/E-engrave-3mm.dxf">E · Engrave 3 mm <span>DXF ↓</span></a>
+<a href="README.md">Workshop notes and checks →</a>
 <p>CNC design by Marc Bielert · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
 </div>
 </section>
 <section>
 <div>
-<small>03 &nbsp; / &nbsp; EigenArts</small>
-<h2>One mark on each track</h2>
-<p>You can take the lanes apart and use them separately, so I’ve put my maker’s mark on each one. The figure fits between the two dowel holes at one end.</p>
-<p>In the model it’s 36 mm tall and cut 3 mm into the top sheet. The original drawings don’t include the mark.</p>
+<small>04 &nbsp; / &nbsp; Magnets</small>
+<h2>Joining tracks</h2>
+<p>Put two tracks end to end. Make a second row alongside them and shift it by half a track. The magnets along the long edges still line up. They’re 240 mm apart, even across a joint.</p>
+<p>Choose <strong>Half-track offset</strong> in the viewer to see all four tracks. Each short end has one magnet in the middle.</p>
+<p>Keep the E marks facing the same way. Looking from the E, north faces out on the left and at the near end. South faces out on the right and at the far end.</p>
+<p><strong>Adult workshop trial only.</strong> I still need to check how well the wood holds the magnets and whether the ends line up with the feet fitted. Swallowed magnets can cause serious injuries.</p>
 </div>
-<figure><a href="Stamp.png"><img src="Stamp.png" loading="lazy" alt="The EigenArts figure carved between two dowel holes beside the ball pocket"></a></figure>
+<figure><a href="Joined.png"><img src="Joined.png" loading="lazy" alt="Three matching tracks side by side with their marks facing the same way"></a>
+<figcaption>Three tracks side by side. Each takes ten 20 × 10 × 5 mm N42 magnets.</figcaption></figure>
+</section>
+<section>
+<div>
+<small>05 &nbsp; / &nbsp; EigenArts</small>
+<h2>Which way round?</h2>
+<p>The E sits between the dowels at one end. It’s a quick way to check the orientation before putting two tracks together.</p>
+<p>The engraving drawing lines up with the Top drawing. The E is 30 mm tall and recessed 3 mm into the upper face. I still need to try cutting the fine tips.</p>
+</div>
+<figure><a href="Stamp.png"><img src="Stamp.png" loading="lazy" alt="The EigenArts E engraved between the two dowels at one end"></a></figure>
+</section>
+<section>
+<div>
+<small>06 &nbsp; / &nbsp; Underside</small>
+<h2>Does this track have magnets?</h2>
+<p>Once I’ve glued the layers together, you can’t see the magnets. I’ve put “Magnets V2.0” on the underside so you can check which track you have. My full signature sits on the other rail.</p>
+<p>For a track without magnets, cut the Bottom twice and use the second copy in place of the Middle. Leave off the “Magnets V2.0” engraving.</p>
+<div class="drawings">
+<small>Bottom sheet &nbsp; / &nbsp; Underside up</small>
+<a download href="Curved/Underside-EigenArts-2mm.dxf">EigenArts · 2 mm <span>DXF ↓</span></a>
+<a download href="Curved/Underside-Magnets-V2.0-2mm.dxf">Magnets V2.0 · 2 mm <span>DXF ↓</span></a>
+<a download href="Curved/Underside-Feet-2mm.dxf">Eight foot recesses · 2 mm <span>DXF ↓</span></a>
+<p>Drill the dowel holes and make all three cuts with the underside facing up. Keep the E end at Y = 0. Use the drawings without mirroring.</p>
+</div>
+</div>
+<figure><a href="Underside.png"><img src="Underside.png" loading="lazy" alt="The inner pairs of round recesses on either side of the two engravings"></a>
+<figcaption>I’ve left space for four feet along each rail to help the track stay put. Each recess is 16.4 mm across. You can see the two inner pairs here.</figcaption></figure>
 </section>
 </main>
 </body></html>
