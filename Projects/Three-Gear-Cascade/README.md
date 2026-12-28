@@ -4,7 +4,7 @@
 
 ![Three travelling gears and a longer handle on a rectangular tabletop case](Three-Gear-Cascade.png)
 
-[Render](Review.html) · [Design notes](Notes.html) · [STEP](Three-Gear-Cascade.step) · [Setup sheet](Setup.svg) · [Parts](Parts.csv) · [DXF sheets](DXF/)
+[Inspect](Review.html) · [Design notes](Notes.html) · [STEP](Three-Gear-Cascade.step) · [Setup sheet](Setup.svg) · [Parts](Parts.csv) · [DXF sheets](DXF/)
 
 Three-Gear Cascade is a hand-cranked juggling toy. Three coloured gears take turns crossing the middle, tracing the pattern of a three-ball cascade. It’s a little mechanical curiosity for jugglers and for kids who like figuring out how things work.
 

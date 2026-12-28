@@ -1,6 +1,6 @@
 # Rendering and offline viewing
 
-Read the [viewer architecture and interaction rules](ARCHITECTURE.md) before changing a viewer. Each catalogue entry has two offline pages. [The shared builder](viewer_pages.py) uses [one header](shell.html) with Home, Render and Design notes. [Render](render.css) places the model beside a scrollable control panel and moves that panel below the model on small screens. [Design notes](notes.css) opens without WebGL. Start the notes with the movement a person can make and why the device might help.
+Read the [viewer architecture and interaction rules](ARCHITECTURE.md) before changing a viewer. Each catalogue entry has two offline pages. [The shared builder](viewer_pages.py) uses [one header](shell.html) with Home, Inspect and Design notes. Models with a finish preview also have a [Render tab](ARCHITECTURE.md#inspect-and-render). [The viewer](render.css) places the model beside a scrollable control panel and moves that panel below the model on small screens. [Design notes](notes.css) opens without WebGL. Start the notes with the movement a person can make and why the device might help.
 
 ## Interactive display
 
@@ -8,7 +8,7 @@ Drag to rotate. Hold Shift and drag to move the model across the screen. Scroll 
 
 All projects use [shared navigation](navigation.js) and the [display helper](display.html) with one Three.js perspective camera. The [sun button](lighting.html) at the top right switches between Studio with shadows and Flat without them. The viewer remembers this choice when local storage is available.
 
-Projects with multiple editions use the [version menu](edition.html) beside Home on both pages. Juggleboard and Tracks share [ball controls](../Originals/ball-controls.html) at the top left and a [script](../Originals/juggleboard.js) for the rolling balls. Hiding the balls stops the pattern and hides Play. Showing the balls again leaves the pattern stopped.
+Projects with multiple editions use the [version menu](edition.html) beside Home on both pages. Juggleboard and Tracks share [ball controls](../Originals/ball-controls.html) at the top left and a [script](../Originals/juggleboard.js) for the rolling balls. In Inspect, hiding the balls stops the pattern and hides Play. Showing the balls again leaves the pattern stopped.
 
 ## Rebuild
 

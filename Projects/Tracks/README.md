@@ -6,7 +6,7 @@ Tracks is my single-lane version of [Craig Quat’s](https://www.quatprops.net/)
 
 ![One track with an 80 mm ball in the pocket beside the E](Overview.png)
 
-[Render](Review.html) · [Design notes](Notes.html) · [Three tracks together](Joined.png)
+[Inspect](Review.html) · [Render](Review.html#render) · [Design notes](Notes.html) · [Three tracks together](Joined.png)
 
 ## One track
 
@@ -14,7 +14,9 @@ My 2021 design used wooden bars to join three or five tracks. This time I wanted
 
 One track measures **120 × 960 × 36 mm**. The old tracks were 118 mm wide with a 2 mm gap. I’ve kept the lanes 120 mm apart and used the extra 2 mm so the edges can touch.
 
-In the viewer, tap the ball or press **1** with the track in focus. **Play** rolls it back and forth. Choose three or five tracks to see the same part repeated and send the balls off in turn. Use **Separate layers** to see where the magnets sit.
+In the viewer, tap the ball or press **1** with the track in focus. **Play** rolls it back and forth. Choose three or five tracks to see the same part repeated and send the balls off in turn.
+
+In **Inspect**, hide the ball and separate the layers to see where the magnets sit. In **Render**, try different paint and ball colours. Turn the track over to see the signature and eight rubber feet. The colours and sheen are estimates.
 
 ## Adding a Juggleboard
 
@@ -94,7 +96,7 @@ I want the track to stay put when you roll the ball. There’s room for four sel
 
 Pocket all eight circles in the [feet drawing](Curved/Underside-Feet-2mm.dxf) to **2 mm deep** on the outer face of the Bottom only. Each recess is 16.4 mm across. The centres are 16 mm in from either long edge, at 40, 333⅓, 626⅔ and 920 mm from the E end.
 
-I’ve allowed for eight [3M Bumpon SJ6115 feet](https://www.3mdeutschland.de/3M/de_DE/p/d/v000057481/). At 15.9 mm across and 4.75 mm high, they would stand 2.75 mm proud before compression. The viewer shows the empty recesses.
+I’ve allowed for eight [3M Bumpon SJ6115 feet](https://www.3mdeutschland.de/3M/de_DE/p/d/v000057481/). At 15.9 mm across and 4.75 mm high, they would stand 2.75 mm proud before compression. Switch to **Inspect** to see the empty recesses.
 
 Try a recess on a finished offcut first. Check that the foot sits flat and stays attached when pushed sideways. With all eight fitted, check for rocking and see whether two tracks line up end to end. Then put a second pair alongside them and check whether the ends stay aligned as you play.
 

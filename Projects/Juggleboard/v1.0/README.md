@@ -4,7 +4,7 @@ Roll one ball away from you, then send another with your other hand. You can try
 
 ![Five balls on the original two-layer board](Overview.png)
 
-[Render](Review.html) · [Design notes](Notes.html) · [Original instructions](Read%20Me.txt) · [File checks](Originals.json)
+[Inspect](Review.html) · [Design notes](Notes.html) · [Original instructions](Read%20Me.txt) · [File checks](Originals.json)
 
 ## The 2021 drawings
 

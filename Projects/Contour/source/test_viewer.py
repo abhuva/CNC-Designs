@@ -51,7 +51,7 @@ def main():
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto((root / "Review.html").as_uri())
         page.wait_for_selector("#go1")
-        assert page.locator(".pages [aria-current=page]").inner_text() == "Render"
+        assert page.locator(".pages [aria-current=page]").inner_text() == "Inspect"
         grab(page, 1)
         page.select_option("#setup", "compact")
         assert page.evaluate("viewer.navigation.pointers.size === 0")

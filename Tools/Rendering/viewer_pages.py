@@ -111,7 +111,7 @@ def downloads(folder):
 
 
 def build_pages(folder, controls, script, data, notes, *, title=None, badge=None, credit=False,
-                reset="Reset view", overlay="", label=None, alt=None, **options):
+                reset="Reset view", overlay="", label=None, alt=None, styles="", **options):
     """Render a family adapter and its data through the shared stage."""
     item = metadata(folder)
     title = title or item["title"]
@@ -131,11 +131,16 @@ def build_pages(folder, controls, script, data, notes, *, title=None, badge=None
     )
     notes = notes.replace("__DOWNLOADS__", downloads(folder))
     for label, name, css, body in (
-        ("Render", "Review.html", "render.css", viewer),
+        ("Inspect", "Review.html", "render.css", viewer),
         ("Design notes", "Notes.html", "notes.css", notes),
     ):
         current = ' aria-current="page"'
         extra_style = "\n" + read("related.css") if item.get("related") else ""
+        if label == "Inspect" and styles:
+            extra_style += "\n" + styles
+        render_link = ""
+        if item.get("finished_view"):
+            render_link = '\n<a id="render" href="Review.html#render">Render</a>'
         related = switcher(item, name)
         if item.get("edition"):
             marker = fill(read("edition.html"), BADGE=escape(badge),
@@ -148,7 +153,8 @@ def build_pages(folder, controls, script, data, notes, *, title=None, badge=None
             PAGE=label, STYLE=read(css) + extra_style, CONTENT=body.strip(),
             DOCUMENT=escape(f"{title} {item['edition']}" if item.get("edition") else title),
             DETAILS=attribution + related,
-            RENDER=current if label == "Render" else "", NOTES=current if label == "Design notes" else "",
+            INSPECT=current if label == "Inspect" else "", RENDER=render_link,
+            NOTES=current if label == "Design notes" else "",
         )
         path = folder / name
         content = (html + "\n").encode()

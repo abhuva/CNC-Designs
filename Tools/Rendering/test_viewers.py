@@ -126,8 +126,8 @@ def check_navigation(browser):
 def check_board_picking(browser):
     """Shift-dragging a ball pans the board. A tap at its new position rolls it."""
     page = browser.new_page(viewport={"width": 1180, "height": 755})
-    for folder in BOARDS:
-        page.goto((PROJECTS / folder / "Review.html").as_uri())
+    for folder, fragment in [*((name, "") for name in BOARDS), ("Juggleboard", "#render"), ("Tracks", "#render")]:
+        page.goto((PROJECTS / folder / "Review.html").as_uri() + fragment)
         page.evaluate("""() => {
             const render = viewer.renderer.render.bind(viewer.renderer);
             viewer.renderer.render = (scene, camera) => {
@@ -163,6 +163,133 @@ def check_board_picking(browser):
             assert moved["along"] == ball["along"], mode
             page.mouse.click(moved["x"], moved["y"])
             page.wait_for_function("x => window.ballPosition.along === x", arg=2*centre - ball["along"], timeout=8000)
+    page.close()
+
+
+def check_engraving_ink(page):
+    """Recolour the signature and compare the actual pixels in the two engravings."""
+    def samples():
+        return page.evaluate("""() => {
+            const {scene, camera, renderer} = viewer;
+            const closeup = camera.clone();
+            closeup.near = 1;
+            closeup.far = 1000;
+            closeup.up.set(0, 1, 0);
+            closeup.updateProjectionMatrix();
+            function sample(code, side) {
+                const panel = scene.children.find(o =>
+                    o.geometry?.attributes.ink?.array.includes(code) &&
+                    (side < 0 || !o.geometry.attributes.ink.array.includes(3)));
+                const {position, ink} = panel.geometry.attributes;
+                const bounds = new THREE.Box3();
+                for (let i = 0; i < ink.count; i++) {
+                    if (ink.getX(i) === code)
+                        bounds.expandByPoint(new THREE.Vector3().fromBufferAttribute(position, i));
+                }
+                const centre = panel.localToWorld(bounds.getCenter(new THREE.Vector3()));
+                closeup.position.copy(centre);
+                closeup.position.z += 80 * side;
+                closeup.lookAt(centre);
+                renderer.render(scene, closeup);
+                return renderer.domElement.toDataURL();
+            }
+            const result = [sample(1, 1), sample(3, -1)];
+            renderer.render(scene, camera);
+            return result;
+        }""")
+
+    original = page.input_value("#ink")
+    page.select_option("#ink", "9005")
+    logo, version = samples()
+    page.select_option("#ink", "9010")
+    other_logo, other_version = samples()
+    assert logo != other_logo
+    assert version == other_version
+    page.select_option("#ink", original)
+
+
+def check_finish(browser):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+    for folder in BOARDS:
+        page.goto((PROJECTS / folder / "Review.html").as_uri())
+        assert page.locator(".pages [aria-current=page]").inner_text() == "Inspect"
+        assert page.locator("#amount").is_visible()
+        if folder.endswith("v1.0"):
+            assert not page.locator("#render, #coat").count()
+            continue
+        page.locator("#show").click()
+        top = page.locator('[data-part="Top"]')
+        top.uncheck()
+        top_visible = "viewer.scene.children.filter(c => c.userData.role === 'wood')[2].visible"
+        assert not page.evaluate(top_visible)
+        page.locator("#amount").press("End")
+        page.locator("#canvas").press("ArrowLeft")
+        page.evaluate("window.originalCamera = viewer.camera")
+        page.locator("#render").click()
+        page.locator("#coat").wait_for()
+        assert page.locator(".pages [aria-current=page]").inner_text() == "Render"
+        assert page.locator("#amount").is_hidden() and page.locator("#show").is_hidden()
+        assert top.is_hidden() and page.evaluate(top_visible)
+        assert page.locator("#play").is_visible()
+        assert page.evaluate("""originalCamera === viewer.camera &&
+            viewer.scene.children.filter(c => c.userData.role === 'ball').every(c => c.visible) &&
+            viewer.scene.children.filter(c => c.userData.role === 'magnet').every(c => c.position.z === 18)""")
+        assert page.locator("#coat option").count() == 28
+        page.select_option("#coat", "caipirinha-gruen")
+        page.select_option("#sheen", "gloss")
+        assert "8735513" in page.locator("#product").get_attribute("href")
+        page.locator("#compare").click()
+        assert page.locator("#list button").count() == 56
+        page.locator("#chart button").first.click()
+        page.locator("#mono").check()
+        page.locator(".pages a", has_text="Inspect").click()
+        page.locator("#amount").wait_for()
+        assert page.locator("#amount").input_value() == "300"
+        assert not top.is_checked() and not page.evaluate(top_visible)
+        assert page.locator("#play").is_hidden() and not page.locator("body.grey").count()
+        page.locator("#reset").click()
+        assert top.is_checked() and page.evaluate(top_visible)
+        page.locator("#render").click()
+        page.locator("#coat").wait_for()
+        assert page.locator("#coat").input_value() == "caipirinha-gruen"
+        assert page.locator("body.grey").count()
+        for lighting in ("flat", "studio"):
+            set_lighting(page, lighting)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        page.wait_for_function("""viewer.scene.children.some(o =>
+            o.userData.role === 'wood' && o.material.map?.image?.complete)""")
+        check_engraving_ink(page)
+        modes = {"single":8, "trio":24, "five":40, "staggered":32} if folder == "Tracks" else {"compact":10}
+        for mode, count in modes.items():
+            if folder == "Tracks":
+                page.select_option("#mode", mode)
+            assert page.locator("#dots span").count() == (count//8 if folder == "Tracks" else 5)
+            assert page.evaluate("""() => {
+                const feet = [];
+                viewer.scene.traverseVisible(o => {
+                    if (o.userData.role === 'foot') feet.push(o);
+                });
+                for (const foot of feet) {
+                    const box = new THREE.Box3().setFromObject(foot);
+                    if (Math.abs(box.min.z + 2.75) > .001 || box.max.z !== 2 ||
+                        Math.abs(box.max.x - box.min.x - 15.9) > .001) return -1;
+                }
+                return feet.length;
+            }""") == count, mode
+        page.locator("#play").click()
+        page.locator(".pages a", has_text="Inspect").click()
+        page.locator("#amount").wait_for()
+        assert page.locator("#amount").is_visible()
+        assert page.evaluate("""viewer.scene.getObjectsByProperty('isMesh',true)
+            .every(o => o.userData.role !== 'foot' || !o.visible)""")
+        page.locator("#render").click()
+        page.locator("#coat").wait_for()
+        assert page.locator("#play").get_attribute("aria-label") == "Stop pattern"
+        page.locator("#play").click()
+        assert not errors, errors
     page.close()
 
 
@@ -256,6 +383,7 @@ def check_related(browser):
                             assert sorted(positions) == sorted(
                                 [[x, y, 0] for x in stations for y in (-side, side)] +
                                 [[x, y, 1] for x in (-474.5, 474.5) for y in ends])
+                            assert page.locator("#amount").is_visible()
                             page.locator("#amount").press("End")
                             assert page.evaluate(magnets) == [198] * magnet_count
                             page.locator("#reset").click()
@@ -496,6 +624,7 @@ if __name__ == "__main__":
         check_static(browser)
         check_navigation(browser)
         check_board_picking(browser)
+        check_finish(browser)
         check_lane_sets(browser)
         check_related(browser)
         check_previews(browser)

@@ -6,11 +6,13 @@ This is my CNC version of Craig Quat’s classic Juggleboard from Functional Jug
 
 ![Compact Juggleboard with five stageballs](Overview.png)
 
-[Render](Review.html) · [Design notes](Notes.html) · [Top DXF](Curved/Top.dxf) · [Middle DXF](Curved/Middle.dxf) · [Bottom DXF](Curved/Bottom.dxf)
+[Inspect](Review.html) · [Render](Review.html#render) · [Design notes](Notes.html) · [Top DXF](Curved/Top.dxf) · [Middle DXF](Curved/Middle.dxf) · [Bottom DXF](Curved/Bottom.dxf)
 
-In the render, tap a ball to roll it to the opposite pocket. Once it settles, tap it again to send it back. You can also focus the board and press **1–5**, starting with red.
+Tap a ball to roll it to the opposite pocket. Once it settles, tap it again to send it back. You can also focus the board and press **1–5**.
 
-Tap the ball icon at the top left to hide or show the balls. **Play** sends them off in turn and repeats the sequence in the other direction. **Stop** lets the balls finish their rolls. To see the original board, open the version menu beside **Home**.
+**Play** sends the balls off in turn and repeats the sequence in the other direction. **Stop** lets the balls finish their rolls. To see the original board, open the version menu beside **Home**.
+
+In **Inspect**, hide the balls and separate the sheets to see the magnets. In **Render**, try different paint and ball colours while the balls roll. Turn the board over to see the ten rubber feet. The colours and sheen are estimates.
 
 ## A sixth lane
 

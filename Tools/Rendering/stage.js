@@ -4,6 +4,7 @@ function mountViewer(data, options, createProject) {
   const host = $('stage'), canvas = $('canvas');
   const fallback = $('fallback'), sidebar = document.querySelector('main > aside');
   const guide = $('guide'), reset = $('reset');
+  const renderLink = document.querySelector('.pages #render');
   let renderer;
   try {
     renderer = new T.WebGLRenderer({
@@ -11,6 +12,7 @@ function mountViewer(data, options, createProject) {
       preserveDrawingBuffer: !!options.preserveDrawingBuffer
     });
   } catch {
+    if (renderLink) renderLink.hidden = true;
     canvas.hidden = reset.hidden = true;
     for (const child of host.children) if (child !== fallback) child.hidden = true;
     fallback.hidden = false;
@@ -66,6 +68,26 @@ function mountViewer(data, options, createProject) {
     project.reset();
   };
   project.start(navigation);
+  if (renderLink) {
+    // Both views share this stage. Fragment links also work from Notes and offline.
+    const inspectLink = document.querySelector('.pages a[href="Review.html"]');
+    inspectLink.href = '#inspect';
+    renderLink.href = '#render';
+    const title = document.title;
+    function selectView() {
+      const render = location.hash === '#render';
+      const view = render ? 'render' : 'inspect';
+      navigation.cancel();
+      for (const element of document.querySelectorAll('[data-only]'))
+        element.hidden = element.dataset.only !== view;
+      (render ? inspectLink : renderLink).removeAttribute('aria-current');
+      (render ? renderLink : inspectLink).setAttribute('aria-current','page');
+      document.title = render ? title.replace(/Inspect$/, 'Render') : title;
+      project.setView(view);
+    }
+    window.addEventListener('hashchange', selectView);
+    selectView();
+  }
   new ResizeObserver(() => {
     if (size()) (project.resize ?? project.draw)();
   }).observe(host);

@@ -8,4 +8,6 @@ When sharing these files, credit Marc Bielert (abhuva), link to [CNC Designs](ht
 
 > Original idea by Craig Quat ([Quatprops](https://www.quatprops.net/)). CNC design by Marc Bielert ([CNC Designs](https://github.com/abhuva/CNC-Designs)), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
-The bundled Three.js library is © the Three.js authors and retains its MIT licence. The licence is embedded in every Render page and included in each project ZIP. Third-party dependencies and linked external resources retain their respective licences.
+The finish previews for Juggleboard and Tracks use the [Plywood texture](https://polyhaven.com/a/plywood) by Rob Tuytel, Poly Haven ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
+
+The bundled Three.js library is © the Three.js authors and retains its MIT licence. The licence is embedded in every viewer and included in each project ZIP. Third-party dependencies and linked external resources retain their respective licences.
