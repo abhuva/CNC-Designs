@@ -22,7 +22,7 @@ REPO = "https://github.com/abhuva/CNC-Designs"
 PROJECTS = ROOT / "Projects"
 sys.path.insert(0, str(ROOT / "Tools/Rendering"))
 from rebuild import rebuild
-from viewer_pages import BUILDER_FILES, RELATIONS, family_links, group_label, switcher
+from viewer_pages import BUILDER_FILES, RELATIONS, SITE as PUBLIC_SITE, family_links, group_label, switcher
 
 data = tomllib.loads((WEB / "catalog.toml").read_text(encoding="utf-8"))
 catalog = data["project"]
@@ -171,6 +171,8 @@ def viewer_sources(bundle, family, entries):
         shared = ROOT / "Tools/Originals"
         names = ["viewer.py", "viewer.template", "viewer.js", "juggleboard.template", "juggleboard.js",
                  "ball-controls.html"]
+        if any(item["folder"] in ("Juggleboard", "Tracks") for item in originals):
+            names.append("lane-sets.html")
         names.extend(item.get("notes_file", Path(item["folder"]).name + "-notes.html") for item in originals)
         for name in names:
             bundle.write(shared / name, dest + "originals/" + name)
@@ -225,13 +227,15 @@ def bundle():
                     if path.name in ("Review.html", "Notes.html"):
                         # Downloads retain the public URL. Hosted viewers also work on local previews.
                         home = Path(os.path.relpath(DOCS, out.parent)).as_posix() + "/"
-                        link = b'class="viewer-home" href="https://abhuva.github.io/CNC-Designs/"'
+                        link = f'class="viewer-home" href="{PUBLIC_SITE}"'.encode()
                         viewer = path.read_bytes()
                         if viewer.count(link) != 1:
                             raise ValueError(f"{relative} needs a single link to the home page")
                         if path.name == "Notes.html":
                             route = routes[relative.parent.as_posix()]
                             viewer = viewer.replace(b'href="README.md"', f'href="{home}{route}/"'.encode())
+                            # Only the full site contains the companion project's notes.
+                            viewer = viewer.replace(f'href="{PUBLIC_SITE}files/'.encode(), f'href="{home}files/'.encode())
                         out.write_bytes(viewer.replace(link, f'class="viewer-home" href="{home}"'.encode()))
                     else:
                         shutil.copyfile(path, out)
@@ -291,10 +295,11 @@ def renamed_projects():
             target = SITE / item["permalink"]
             target.mkdir(exist_ok=True)
             shutil.copyfile(SITE / item["slug"] / "index.html", target / "index.html")
-    # Previously published direct links to the original Compact drawings.
-    board = SITE / "files/Juggleboard"
-    shutil.copytree(board / "v1.0/DXF", board / "DXF", dirs_exist_ok=True)
-    shutil.copyfile(board / "v1.0/Read Me.txt", board / "Read Me.txt")
+    # Previously published direct links to the original Compact and Modular drawings.
+    for family in ("Juggleboard", "Tracks"):
+        board = SITE / "files" / family
+        shutil.copytree(board / "v1.0/DXF", board / "DXF", dirs_exist_ok=True)
+        shutil.copyfile(board / "v1.0/Read Me.txt", board / "Read Me.txt")
     for old, new, title in (("Cascade", "Tower", "Tower"),
                             ("Pole-Flip", "Three-Gear-Cascade", "Three-Gear Cascade")):
         source, target = SITE / "files" / new, SITE / "files" / old

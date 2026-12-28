@@ -29,7 +29,7 @@ In German, *Eigenart* means a distinctive quality or character. The orange **Art
 
 ## Workshop
 
-The [Juggleboard model](Projects/Juggleboard/Stamp.png) uses the full signature along one short edge. [Tracks](Projects/Tracks/Stamp.png) still uses the earlier figure on each lane. The original drawings stay unchanged. The fine lettering needs a trial cut.
+The [Juggleboard model](Projects/Juggleboard/Stamp.png) uses the full signature along one short edge. [Tracks v2.0](Projects/Tracks/Stamp.png) uses the standalone E between the dowels at one end. The [underside](Projects/Tracks/Underside.png) carries the signature on one rail and “Magnets V2.0” on the other. The [version lettering](Tools/Originals/Tracks-label.svg) keeps the lowercase strokes of the signature with smaller capitals. Only engrave that label on tracks containing magnets. The original drawings stay unchanged. The fine strokes need a trial cut.
 
 ## Rebuilding the exports
 

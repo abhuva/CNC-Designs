@@ -7,26 +7,28 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
   }
   function makePart([key,color,mat,shift,role]) {
     const ball = role === 'ball';
-    const engraved = key === 'Top' || key === 'lane1';
+    const engraved = key === 'Top' || key === 'lane1' || key === 'Bottom';
     if (!geometries[key]) {
       const [verts, faces] = data.meshes[key];
       const geo = geometries[key] = new T.BufferGeometry();
       geo.setAttribute('position', new T.BufferAttribute(buffer(verts,Float32Array),3));
       geo.setIndex(new T.BufferAttribute(buffer(faces,Uint16Array),1));
       if (engraved) {
-        // The stamp exposes darker ply 3 mm below the face of the sheet.
+        // The top is recessed from Z=12. Underside lettering cuts up from Z=0.
         const points = geo.getAttribute('position');
         const tint = new T.BufferAttribute(new Float32Array(points.count * 3).fill(1), 3);
         for (let i = 0; i < points.count; i++) {
-          if (points.getZ(i) === 9) tint.setXYZ(i, .56, .34, .2);
+          if (key === 'Bottom' && points.getZ(i) === 2) tint.setXYZ(i, .34, .22, .14);
+          else if (points.getZ(i) === 9) tint.setXYZ(i, .56, .34, .2);
         }
         geo.setAttribute('color', tint);
       }
       if (ball) geo.computeVertexNormals();
       geo.computeBoundingBox();
     }
-    // The fifth ball and the modular connector plates are both teal.
-    const material = materials[role + color] ??= new T.MeshPhongMaterial({
+    // The middle and bottom sheets share a wood colour, but only the engraved sheet supplies vertex colours.
+    const materialKey = `${role}:${color}:${engraved}`;
+    const material = materials[materialKey] ??= new T.MeshPhongMaterial({
       color:colors[color], shininess:ball?52:14, specular:ball || role==='magnet' ? 0x888888 : 0x111111,
       vertexColors:engraved, flatShading:!ball, side:T.DoubleSide, shadowSide:T.BackSide,
       polygonOffset:role==='wood', polygonOffsetUnits:4
@@ -66,9 +68,9 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
     return T.MathUtils.lerp(heights[i], heights[Math.ceil(index)], index - i);
   }
   function place(lane) {
-    const {mesh, origin, shift, position} = lane;
+    const {mesh, origin, shift, position, centre} = lane;
     mesh.position.copy(origin).addScaledVector(shift, gap.valueAsNumber / 100);
-    mesh.position.x = position;
+    mesh.position.x = centre + position;
     mesh.position.z += rise(position);
     mesh.rotation.y = position / radius;
   }
@@ -114,11 +116,11 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
   }
 
   function draw() {
-    display.renderBounds(bounds, target, 1300);
+    display.renderBounds(bounds, target, Math.max(1300, bounds.max.x - bounds.min.x));
   }
   function update() {
     const t = gap.valueAsNumber/100;
-    $('gap').textContent = mode ? gap.value+'%' : Number((40*t).toFixed(1))+' mm';
+    $('gap').textContent = gap.hasAttribute('data-connectors') ? gap.value+'%' : Number((40*t).toFixed(1))+' mm';
     gap.setAttribute('aria-valuetext',$('gap').textContent);
     bounds.makeEmpty();
     for (const {mesh,ball,origin,shift} of parts) {
@@ -148,7 +150,7 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
     gap.value = 0;
     for (const lane of lanes) {
       lane.start = null;
-      lane.position = lane.origin.x;
+      lane.position = lane.origin.x - lane.centre;
     }
     showBalls(true);
     const [x,y,z] = direction;
@@ -164,6 +166,8 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
     meshes = parts.map(part => part.mesh);
     scene.add(...meshes);
     lanes = parts.filter(part => part.ball);
+    // Measure travel from each track's midpoint, including rows shifted lengthwise.
+    lanes.forEach((lane, i) => { lane.centre = data.roll.centres?.[key]?.[i] ?? 0; });
     direction = data.views[key].direction;
     if (mode) $('note').textContent = data.views[key].note;
     $('pattern').textContent = lanes.length === 1

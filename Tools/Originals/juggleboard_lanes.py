@@ -1,4 +1,4 @@
-"""Derive the curved Compact profiles from the 2021 machining drawings."""
+"""Derive the curved Compact and Modular profiles from the 2021 drawings."""
 import math
 from pathlib import Path
 
@@ -8,9 +8,15 @@ from ezdxf.math import Vec3
 
 FILLET = 15  # mm, in the plane of the sheet
 MAGNET = (20, 5, 10)  # parallel to edge, through pole axis, vertical
-LONG_STATIONS = (150, 480, 810)  # from the engraved end
-SHORT_STATIONS = (100, 300, 500)  # from the left edge
 WALL = 3
+
+
+def magnet_stations(track):
+    """Centres from the E end and from the left edge, shared by DXF and assembly."""
+    # Half a pitch at either end makes a full pitch across any 960 mm joint.
+    pitch = 240
+    ends = (60,) if track else (100, 300, 500)
+    return range(pitch // 2, 960, pitch), ends
 
 
 def rounded_slot(sheet, x0, y0, x1, y1):
@@ -24,16 +30,18 @@ def rounded_slot(sheet, x0, y0, x1, y1):
         sheet.add_arc((x, y), r, angle, angle + 90)
 
 
-def magnet_slots(sheet):
+def magnet_slots(sheet, track):
     """Keep the same 3 mm wall and cutter clearance on all four edges."""
+    width = 120 if track else 600
+    sides, ends = magnet_stations(track)
     length, depth, _ = MAGNET
     half = length / 2 + 2  # 1.8 mm corner plus 0.2 mm end clearance
     inside = WALL + depth + .4
-    for x0, x1 in ((WALL, inside), (600 - inside, 600 - WALL)):
-        for y in LONG_STATIONS:
+    for x0, x1 in ((WALL, inside), (width - inside, width - WALL)):
+        for y in sides:
             rounded_slot(sheet, x0, y - half, x1, y + half)
     for y0, y1 in ((WALL, inside), (960 - inside, 960 - WALL)):
-        for x in SHORT_STATIONS:
+        for x in ends:
             rounded_slot(sheet, x - half, y0, x + half, y1)
 
 
@@ -63,25 +71,53 @@ def endpoint(point):
     return tuple(point.round(6))
 
 
-def curved_sheet(original: Path, output: Path):
+def curved_sheet(original: Path, output: Path, *, track=False):
     # Keep DXF timestamps and file IDs stable on repeated builds.
     fixed = ezdxf.options.write_fixed_meta_data_for_testing
     try:
         ezdxf.options.write_fixed_meta_data_for_testing = True
-        write_sheet(original, output)
+        write_sheet(original, output, track)
     finally:
         ezdxf.options.write_fixed_meta_data_for_testing = fixed
 
 
-def write_sheet(original, output):
+def single_track(source):
+    """Keep the first Modular lane and its dowels. Replace the nested stock outline."""
+    sheet = ezdxf.new("R2000").modelspace()
+    # The first Top and Bottom lanes sit 1 mm apart in their respective layouts.
+    origin = min(e.dxf.center.x for e in source.query("ARC") if e.dxf.radius >= 35)
+    dx = 60 - origin
+    for e in source:
+        d = e.dxf
+        if e.dxftype() == 'LINE':
+            if all(abs(p.x - origin) <= 41 and 100 < p.y < 860 for p in (d.start, d.end)):
+                sheet.add_line(d.start + Vec3(dx, 0), d.end + Vec3(dx, 0))
+        elif e.dxftype() in ('ARC', 'CIRCLE') and abs(d.center.x - origin) < 34 and 0 < d.center.y < 960:
+            c = d.center + Vec3(dx, 0)
+            if e.dxftype() == 'CIRCLE':
+                sheet.add_circle(c, d.radius)
+            elif d.radius >= 35:
+                sheet.add_arc(c, d.radius, d.start_angle, d.end_angle)
+    # Remove the old 2 mm gap while keeping the 120 mm lane pitch and R20 corners.
+    for x in (0, 120):
+        sheet.add_line((x, 20), (x, 940))
+    for y in (0, 960):
+        sheet.add_line((20, y), (100, y))
+    for x, y, angle in ((100, 940, 0), (20, 940, 90), (20, 20, 180), (100, 20, 270)):
+        sheet.add_arc((x, y), 20, angle, angle + 90)
+    return sheet
+
+
+def write_sheet(original, output, track):
     source = ezdxf.readfile(original)
+    layout = single_track(source.modelspace()) if track else source.modelspace()
     drawing = ezdxf.new("R2000", units=source.units)
     sheet = drawing.modelspace()
     seen = set()
     mouths = []
     # Index copies of the original arcs by both endpoints before trimming them.
     arcs = {}
-    for entity in source.modelspace().query("ARC"):
+    for entity in layout.query("ARC"):
         d = entity.dxf
         a, b = endpoint(entity.start_point), endpoint(entity.end_point)
         if a in arcs:  # Bottom repeats five pocket arcs.
@@ -89,7 +125,7 @@ def write_sheet(original, output):
             continue
         arc = sheet.add_arc(d.center, d.radius, d.start_angle, d.end_angle)
         arcs[a], arcs[b] = (arc, "start_angle"), (arc, "end_angle")
-    for entity in source.modelspace():
+    for entity in layout:
         d = entity.dxf
         kind = entity.dxftype()
         if kind == "LINE":
@@ -118,9 +154,10 @@ def write_sheet(original, output):
             sheet.add_circle(d.center, d.radius)
         elif kind != "ARC":
             raise ValueError(f"Unexpected {kind} in {original.name}")
-    assert len(mouths) == 20 and len(sheet) == 72
+    assert len(mouths) == (4 if track else 20)
+    assert len(sheet) == (24 if track else 72)
     if output.stem == "Middle":
-        magnet_slots(sheet)
+        magnet_slots(sheet, track)
     output.parent.mkdir(exist_ok=True)
     drawing.saveas(output)
     check = ezdxf.readfile(output)

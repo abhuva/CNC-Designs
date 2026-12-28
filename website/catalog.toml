@@ -201,13 +201,34 @@ archive = true
 [[project]]
 slug = "tracks"
 categories = ["juggling", "movement"]
-released = true
+permalink = "tracks-v2"
+edition = "v2.0"
+label = "v2.0 · Current"
 title = "Tracks"
 folder = "Tracks"
 image = "Overview.png"
+revision = "Modular v2.0"
+status = "Magnetic edges · Physical test pending"
+size = "120 × 960 × 36 mm per track"
+summary = "Roll a ball back and forth along one track. Put a second track beside it and try sending a ball with each hand."
+viewer = "originals"
+drawings_dir = "Curved"
+
+[[project]]
+slug = "tracks-v1"
+parent = "tracks"
+relation = "version"
+edition = "v1.0"
+label = "v1.0 · Original 2021"
+released = true
+title = "Tracks"
+folder = "Tracks/v1.0"
+image = "Overview.png"
 revision = "Modular v1.0"
-size = "118 × 960 mm per lane"
-summary = "Roll a ball along a single lane, or join three or five lanes to make a wider board."
+size = "118 × 960 × 24 mm per lane"
+status = "Published 12 January 2021"
+summary = "My original tracks have two layers. Wooden bars underneath join three or five tracks together."
+notes_file = "Tracks-v1-notes.html"
 archive = true
 
 [[project]]

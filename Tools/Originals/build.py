@@ -90,14 +90,16 @@ def ball_rise(bottom, top):
     return dict(start=stations[0], rise=(height - rest).round(5).tolist())
 
 
-def board_magnets(model, profiles, thickness):
+def board_magnets(model, profiles, thickness, track):
     """Check all four edges against the reimported sheets, then place the blocks."""
-    from juggleboard_lanes import MAGNET, LONG_STATIONS, SHORT_STATIONS, WALL
+    from juggleboard_lanes import MAGNET, WALL, magnet_stations
 
     length, depth, height = MAGNET
+    half_width = 60 if track else 300
+    sides, ends = magnet_stations(track)
     assert height < thickness
     cutouts = sh.get_parts(profiles['Bottom'].difference(profiles['Middle']))
-    assert len(cutouts) == 2 * (len(LONG_STATIONS) + len(SHORT_STATIONS))
+    assert len(cutouts) == 2 * (len(sides) + len(ends))
     assert profiles['Middle'].covered_by(profiles['Bottom'])
 
     def place(cx, cy, angle):
@@ -113,17 +115,18 @@ def board_magnets(model, profiles, thickness):
     # Local +Y is north. In the assembly it points left or towards the engraving.
     setback = WALL + depth / 2
     for side in (1, -1):
-        for station in LONG_STATIONS:
-            place(station - 480, side * (300 - setback), 0)
-        for station in SHORT_STATIONS:
-            place(side * (480 - setback), 300 - station, 90)
+        for station in sides:
+            place(station - 480, side * (half_width - setback), 0)
+        for station in ends:
+            place(side * (480 - setback), half_width - station, 90)
 
 
-def board(root, *, original=False):
+def board(root, *, original=False, track=False):
     from juggleboard_lanes import curved_sheet
-    from juggleboard_stamp import engraved_top, signature
+    from juggleboard_stamp import engraved_base, engraved_top, engraving, signature
 
-    model=Model('Juggleboard')
+    model=Model('Tracks' if track else 'Juggleboard')
+    half_width = 60 if track else 300
     archive = root if original else root / 'v1.0'
     dx = archive / 'DXF'
     thickness, radius = 12, 40
@@ -134,12 +137,13 @@ def board(root, *, original=False):
         drawing = next(dx.glob('*_'+source+'.dxf'))
         if not original:
             output = root / 'Curved' / f'{key}.dxf'
-            curved_sheet(drawing, output)
+            curved_sheet(drawing, output, track=track)
             drawing = output
-        poly=polygons(drawing)[0]
+        # A single lane's Top opening has more area than the wood around it.
+        poly, = (p for p in polygons(drawing) if np.allclose(p.bounds, (0, 0, 2 * half_width, 960)))
         if key != 'Middle':
-            assert len(poly.interiors) == 9
-        profiles[key]=rotate(translate(poly,-300,-480),-90,origin=(0,0))
+            assert len(poly.interiors) == (5 if track else 9)
+        profiles[key]=rotate(translate(poly,-half_width,-480),-90,origin=(0,0))
     rail_z=(len(stack)-1)*thickness
     height=len(stack)*thickness
     support = profiles[stack[-2]]
@@ -155,22 +159,29 @@ def board(root, *, original=False):
         deck = slab(top, thickness)
     else:
         assert pocket_z - thickness < radius < pocket_z < ball_z
-        model.mode('compact','Curved lanes',f'Three 12 mm sheets give a rigid Ø80 mm ball {pocket_z-radius:.2f} mm of clearance in a pocket and {ball_z-radius:.2f} mm along the straight run.')
-        # The E and A rise into the gaps on either side of the middle pocket.
-        mark = signature(centre=(top.bounds[0] + 33, 0), height=51.3)
+        if track:
+            model.mode('single','One track','Use one track on its own or add another at either side.',(-1,-1.35,1.45))
+            mark = signature(centre=(-460, 0), height=30, initial=True)
+            engraving(mark, root / 'Curved/E-engrave-3mm.dxf', half_width=half_width)
+        else:
+            model.mode('compact','Curved lanes',f'Three 12 mm sheets give a rigid Ø80 mm ball {pocket_z-radius:.2f} mm of clearance in a pocket and {ball_z-radius:.2f} mm along the straight run.')
+            mark = signature(centre=(top.bounds[0] + 33, 0), height=51.3)
         _, y0, _, y1 = mark.bounds
         assert math.isclose(y0, -y1, abs_tol=.01)
-        assert top.boundary.distance(mark) >= 6
+        assert top.boundary.distance(mark) >= (4.9 if track else 6)
         deck = engraved_top(top, thickness, mark)
     for j,key in enumerate(stack):
-        sheet = deck if key == 'Top' else slab(profiles[key], thickness)
+        if not original and key == 'Bottom':
+            sheet = engraved_base(profiles[key], thickness, root / 'Curved', track=track)
+        else:
+            sheet = deck if key == 'Top' else slab(profiles[key], thickness)
         model.add(key,sheet,'Maple' if key=='Top' else 'Honey',
                   matrix((0,0,thickness*j)),(0,0,40*j))
     if not original:
-        board_magnets(model, profiles, thickness)
-    for j in range(5):
+        board_magnets(model, profiles, thickness, track)
+    for j in range(1 if track else 5):
         x=400 if j%2 else -400
-        y=240-120*j
+        y=half_width-60-120*j
         for station in (-220,0,220):
             point=sh.Point(station,y)
             assert math.isclose(support.distance(point),half_gap)
@@ -179,11 +190,41 @@ def board(root, *, original=False):
         assert math.isclose(support.distance(pocket),35,abs_tol=.04)
         assert math.isclose(profiles['Top'].distance(pocket),40,abs_tol=.04)
         model.ball((x,y,pocket_z),j,radius,shift=(0,0,40*(len(stack)-1)))
-    for x in (-450,450):
-        for y in (-180,180):model.rod((x,y,0),(x,y,height),4,'Walnut','dowel')
+    dx,dy = (460,32.5) if track else (450,180)
+    for x in (-dx,dx):
+        for y in (-dy,dy):
+            assert all(p.distance(sh.Point(x,y)) >= 4 for p in profiles.values())
+            model.rod((x,y,0),(x,y,height),4,'Walnut','dowel')
+    if track:
+        joined_tracks(model)
     model.save(root)
 
-def tracks(root):
+
+def joined_tracks(model):
+    """Instance the complete single-track assembly, including its magnets and mark."""
+    def populate(centres):
+        for i, (x, y) in enumerate(centres):
+            for name, color, pose, shift, role, index in model.data['models']['single']:
+                placement = matrix((x, y, 0)) @ pose
+                if role == 'ball':
+                    placement[0,3] = x + (400 if i % 2 else -400)
+                    color, index = COLORS[i], i
+                model.add(name, None, color, placement, (0, y * .1, shift[2]), role, index)
+
+    for count, key, label in ((3,'trio','Three tracks'), (5,'five','Five tracks')):
+        model.mode(key, label, f'{count} identical tracks joined along their long edges. The lanes are 120 mm apart.')
+        populate((0, (i - count // 2) * 120) for i in range(count))
+
+    # Two rows of two. Centre the entire layout and keep each ball in its own lane.
+    centres = [(-720, -60), (240, -60), (-240, 60), (720, 60)]
+    model.mode('staggered', 'Half-track offset',
+               'One row is shifted by 480 mm. Each ball still rolls between the two pockets of its own track.',
+               dir=(-.65, -1, 2.4))
+    model.data['roll']['centres'] = {'staggered': [x for x, _ in centres]}
+    populate(centres)
+
+
+def original_tracks(root):
     from juggleboard_stamp import engraved_top, figure
 
     model=Model('Tracks')
@@ -524,10 +565,11 @@ def newton(root):
 
 if __name__=='__main__':
     builders = {'Juggleboard': board, 'Juggleboard/v1.0': lambda root: board(root, original=True),
-                'Tracks': tracks, 'Puzzle': puzzle, 'Newton': newton, 'Domino-Board/Originals': studies}
+                'Tracks': lambda root: board(root, track=True), 'Tracks/v1.0': original_tracks,
+                'Puzzle': puzzle, 'Newton': newton, 'Domino-Board/Originals': studies}
     verified = set()
     for name in sys.argv[1:] or builders:
-        source = PROJECTS / ('Juggleboard/v1.0' if name == 'Juggleboard' else name)
+        source = PROJECTS / (name + '/v1.0' if name in ('Juggleboard', 'Tracks') else name)
         if source not in verified:
             check(source)
             verified.add(source)

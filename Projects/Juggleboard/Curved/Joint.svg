@@ -2,7 +2,7 @@
   <title id="name">Two boards seen from the engraved end</title>
   <desc id="description">Section through a pair of magnets at the join. The south pole on the right edge of the first board faces the north pole on the left edge of the second. Each magnet sits behind 3 mm of plywood.</desc>
   <defs>
-    <!-- Section at the middle station, 16 drawing units per mm horizontally and vertically before scaling. -->
+    <!-- Section 360 mm from the engraved end, 16 drawing units per mm before scaling. -->
     <g id="edge" stroke="#995f36" stroke-width="1.5">
       <path d="M0 0H320V192H0" fill="#eddbbf"/>
       <path d="M0 192H320V384H0" fill="#dca96d"/>

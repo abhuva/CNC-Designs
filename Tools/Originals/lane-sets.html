@@ -1,0 +1,46 @@
+<section id="lanes">
+<div>
+<small>02 &nbsp; / &nbsp; Juggleboard + Tracks</small>
+{% if tracks %}
+<h2>Keep the first track</h2>
+<p>Start with one track. Add two more and you can roll a ball down the middle while someone else plays the outside lanes.</p>
+<p>If you get a five-lane Juggleboard later, those same three tracks give you eight lanes. You can also leave one on the board and take the other two over to another table.</p>
+{% else %}
+<h2>A sixth lane</h2>
+<p>Put a single track beside the Juggleboard and you have a sixth lane. It can go on either side, depending on where you want to reach.</p>
+<p>Say you started with one track and added two more. You can use all three alongside the board for eight lanes. Or leave the board at five and spread the tracks out so everyone can choose where to sit.</p>
+{% endif %}
+<p>I made each track exactly one lane wide and hid the magnets inside the plywood. Line up the E with the EigenArts signature at the same end. The lane centres stay 120 mm apart, even across the join.</p>
+<p>All four pairs of magnets line up in the v2.0 models. I still need to try the join in wood with the same feet on both pieces.</p>
+<a href="{{ site }}files/{{ other }}/Notes.html#lanes" data-companion="{{ other }}">{{ other }} design notes online ↗</a>
+</div>
+<figure>
+<div role="group" aria-label="Compare lane layouts" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+{% for count, caption in layouts %}
+<button type="button" aria-pressed="{{ 'true' if count == initial else 'false' }}" aria-controls="lanes-{{ count }}" style="flex:1 0 auto;padding-inline:10px">{{ count }} lane{{ '' if count == 1 else 's' }}</button>
+{% endfor %}
+</div>
+{% for count, caption in layouts %}
+<div id="lanes-{{ count }}"{% if count != initial %} hidden{% endif %}>
+<a href="Lanes-{{ count }}.webp"><img src="Lanes-{{ count }}.webp" loading="lazy" alt="{{ caption }}" style="aspect-ratio:4/3"></a>
+</div>
+{% endfor %}
+<figcaption aria-live="polite">{{ dict(layouts)[initial] }}</figcaption>
+</figure>
+</section>
+<script>
+{
+  const gallery = document.querySelector('#lanes figure');
+  const buttons = gallery.querySelectorAll('button');
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      for (const option of buttons) {
+        const panel = document.getElementById(option.getAttribute('aria-controls'));
+        option.setAttribute('aria-pressed', String(option === button));
+        panel.hidden = option !== button;
+        if (!panel.hidden) gallery.querySelector('figcaption').textContent = panel.querySelector('img').alt;
+      }
+    });
+  }
+}
+</script>

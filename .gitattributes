@@ -1,12 +1,13 @@
 # Keep historical downloads byte-identical across Git line-ending settings.
 Projects/Juggleboard/v1.0/DXF/** -text
 Projects/Juggleboard/Curved/*.dxf -text -diff linguist-generated=true
-Projects/Tracks/DXF/** -text
+Projects/Tracks/v1.0/DXF/** -text
+Projects/Tracks/Curved/*.dxf -text -diff linguist-generated=true
 Projects/Newton/DXF/** -text
 Projects/Puzzle/DXF/** -text
 Projects/Domino-Board/Originals/DXF/** -text
 "Projects/Juggleboard/v1.0/Read Me.txt" -text
-"Projects/Tracks/Read Me.txt" -text
+"Projects/Tracks/v1.0/Read Me.txt" -text
 
 # Contour exports are generated from the reviewable scripts and templates in source/.
 Projects/Contour/*.step -diff linguist-generated=true

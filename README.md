@@ -38,7 +38,7 @@ Keep the whole project folder together so the viewer, drawings, source files and
 | Project | Contents | Open |
 | --- | --- | --- |
 | [Juggleboard](Projects/Juggleboard/README.md) | [v2.0 · Curved lanes](Projects/Juggleboard/Review.html) · Physical test pending | [Design notes](Projects/Juggleboard/Notes.html) · [v2.0 DXFs](Projects/Juggleboard/Curved/) · [v1.0 · Original 2021](Projects/Juggleboard/v1.0/README.md) |
-| [Tracks](Projects/Tracks/README.md) | Modular v1.0 · One, three or five lanes | [3D viewer](Projects/Tracks/Review.html) · [DXF](Projects/Tracks/DXF/) |
+| [Tracks](Projects/Tracks/README.md) | [v2.0 · Magnetic tracks](Projects/Tracks/Review.html) · Physical test pending | [Design notes](Projects/Tracks/Notes.html) · [v2.0 DXFs](Projects/Tracks/Curved/) · [v1.0 · Original 2021](Projects/Tracks/v1.0/README.md) |
 | [Newton](Projects/Newton/README.md) | V01 · Reconstructed mechanism and eight part sheets | [3D viewer](Projects/Newton/Review.html) · [DXF](Projects/Newton/DXF/) |
 | [Puzzle](Projects/Puzzle/README.md) | Four pieces · Four cutting layouts | [3D viewer](Projects/Puzzle/Review.html) · [DXF](Projects/Puzzle/DXF/) |
 | [Domino Board · Early drawings](Projects/Domino-Board/Originals/README.md) | Deck, plates and rail | [3D viewer](Projects/Domino-Board/Originals/Review.html) · [DXF](Projects/Domino-Board/Originals/DXF/) |

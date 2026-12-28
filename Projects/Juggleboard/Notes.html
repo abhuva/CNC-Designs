@@ -130,9 +130,69 @@ header:has(.related) .pages{flex-shrink:0;white-space:nowrap}
 <figure><a href="Review.html"><img src="Overview.png" alt="Open the 3D Juggleboard with five balls in alternating end pockets"></a>
 <figcaption>Compact v2.0 · Physical test pending · Five Ø80 mm stageballs</figcaption></figure>
 </section>
+<section id="lanes">
+<div>
+<small>02 &nbsp; / &nbsp; Juggleboard + Tracks</small>
+
+<h2>A sixth lane</h2>
+<p>Put a single track beside the Juggleboard and you have a sixth lane. It can go on either side, depending on where you want to reach.</p>
+<p>Say you started with one track and added two more. You can use all three alongside the board for eight lanes. Or leave the board at five and spread the tracks out so everyone can choose where to sit.</p>
+
+<p>I made each track exactly one lane wide and hid the magnets inside the plywood. Line up the E with the EigenArts signature at the same end. The lane centres stay 120 mm apart, even across the join.</p>
+<p>All four pairs of magnets line up in the v2.0 models. I still need to try the join in wood with the same feet on both pieces.</p>
+<a href="https://abhuva.github.io/CNC-Designs/files/Tracks/Notes.html#lanes" data-companion="Tracks">Tracks design notes online ↗</a>
+</div>
+<figure>
+<div role="group" aria-label="Compare lane layouts" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+
+<button type="button" aria-pressed="false" aria-controls="lanes-1" style="flex:1 0 auto;padding-inline:10px">1 lane</button>
+
+<button type="button" aria-pressed="false" aria-controls="lanes-3" style="flex:1 0 auto;padding-inline:10px">3 lanes</button>
+
+<button type="button" aria-pressed="true" aria-controls="lanes-6" style="flex:1 0 auto;padding-inline:10px">6 lanes</button>
+
+<button type="button" aria-pressed="false" aria-controls="lanes-8" style="flex:1 0 auto;padding-inline:10px">8 lanes</button>
+
+</div>
+
+<div id="lanes-1" hidden>
+<a href="Lanes-1.webp"><img src="Lanes-1.webp" loading="lazy" alt="One track on its own." style="aspect-ratio:4/3"></a>
+</div>
+
+<div id="lanes-3" hidden>
+<a href="Lanes-3.webp"><img src="Lanes-3.webp" loading="lazy" alt="Three separate tracks side by side." style="aspect-ratio:4/3"></a>
+</div>
+
+<div id="lanes-6">
+<a href="Lanes-6.webp"><img src="Lanes-6.webp" loading="lazy" alt="The five-lane Juggleboard with one track alongside it." style="aspect-ratio:4/3"></a>
+</div>
+
+<div id="lanes-8" hidden>
+<a href="Lanes-8.webp"><img src="Lanes-8.webp" loading="lazy" alt="The Juggleboard with all three tracks alongside it." style="aspect-ratio:4/3"></a>
+</div>
+
+<figcaption aria-live="polite">The five-lane Juggleboard with one track alongside it.</figcaption>
+</figure>
+</section>
+<script>
+{
+  const gallery = document.querySelector('#lanes figure');
+  const buttons = gallery.querySelectorAll('button');
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      for (const option of buttons) {
+        const panel = document.getElementById(option.getAttribute('aria-controls'));
+        option.setAttribute('aria-pressed', String(option === button));
+        panel.hidden = option !== button;
+        if (!panel.hidden) gallery.querySelector('figcaption').textContent = panel.querySelector('img').alt;
+      }
+    });
+  }
+}
+</script>
 <section>
 <div>
-<small>02 &nbsp; / &nbsp; Construction</small>
+<small>03 &nbsp; / &nbsp; Construction</small>
 <h2>Why three layers?</h2>
 <p>The ball sits deeper in the pocket than it does on the straight part of the lane. With two layers of 12 mm plywood and the board flat on a table, the ball hits the table before it can settle into the pocket. That’s why I added a third layer underneath.</p>
 <p>I chose 12 mm plywood because it was easy to get. I could buy large sheets a little cheaper per square metre and cut them down to a size I could handle myself.</p>
@@ -150,7 +210,7 @@ header:has(.related) .pages{flex-shrink:0;white-space:nowrap}
 </section>
 <section>
 <div>
-<small>03 &nbsp; / &nbsp; Lane shape</small>
+<small>04 &nbsp; / &nbsp; Lane shape</small>
 <h2>Coming into the pocket</h2>
 <p>I originally narrowed the lane to slow the ball down on its way into the pocket and speed it up on the way out. In practice, I’ve rarely found that makes much difference. The narrow opening does help keep the ball in the pocket.</p>
 <p>In this draft the rails curve in gradually. I’ve rounded off the two thin points where they meet the pocket. The opening is now about 4 mm wider. I’d like to see how much of a push it takes to roll the ball out.</p>
@@ -160,24 +220,41 @@ header:has(.related) .pages{flex-shrink:0;white-space:nowrap}
 </section>
 <section>
 <div>
-<small>04 &nbsp; / &nbsp; EigenArts</small>
+<small>05 &nbsp; / &nbsp; EigenArts</small>
 <h2>My maker’s mark</h2>
 <p>I’ve centred the EigenArts signature along one short edge so you can read it from your seat. The E and A fit into the gaps on either side of the middle pocket. In the model the lettering is about 177 mm wide, 51 mm high and cut 3 mm into the top sheet.</p>
-<p>The DXFs don’t include the engraving. I still need to try cutting the fine strokes.</p>
+<p>The signature on top is only in the model. I still need to try cutting the fine strokes.</p>
 </div>
 <figure><a href="Stamp.png"><img src="Stamp.png" loading="lazy" alt="EigenArts carved into the top sheet with the E to the left of the middle pocket and the A to the right"></a></figure>
 </section>
 <section>
 <div>
-<small>05 &nbsp; / &nbsp; Magnets</small>
+<small>06 &nbsp; / &nbsp; Magnets</small>
 <h2>Joining boards</h2>
 <p>I’d like to slide two boards together on a table and feel them click into place. Put them side by side or end to end, with both logos facing the same way. Each lane still ends in its own pocket.</p>
 <p>Stand at the engraved end. North faces out on the left and at the engraved end. South faces out on the right and at the far end.</p>
-<p>Each board takes 12 N42 blocks, 20 × 10 × 5 mm, magnetised through the 5 mm thickness. The centres are 150, 480 and 810 mm along each long edge and 100, 300 and 500 mm along each short edge.</p>
+<p>The four magnets along each long edge are 240 mm apart, just as on Tracks. If you move one board forward by half its length, two pairs still line up. Each short end has three magnets.</p>
+<p>Each board takes 14 N42 blocks, 20 × 10 × 5 mm, magnetised through the 5 mm thickness.</p>
 <p><strong>Adult workshop trial only.</strong> I still need to test the pull and check that the magnets stay enclosed. Swallowed magnets can cause serious injuries. <a href="README.md">Workshop notes and checks →</a></p>
 </div>
 <figure><a href="Curved/Joint.svg"><img src="Curved/Joint.svg" alt="Section through a pair of magnets where two boards touch"></a>
 <figcaption>Two boards side by side, seen from the engraved end. The same 6 mm of plywood separates each magnet pair when the boards meet end to end.</figcaption></figure>
+</section>
+<section>
+<div>
+<small>07 &nbsp; / &nbsp; Underside</small>
+<h2>Grip on the table</h2>
+<p>I want the board to stay put when you roll the balls. I’ve left space for four feet along each long edge and one more in the middle of each short end.</p>
+<p>The magnets disappear inside the board once the sheets are glued together. Turn it over and you can read “magnetic v2.0” on the outer rail.</p>
+<div class="drawings">
+<small>Bottom sheet &nbsp; / &nbsp; Underside up</small>
+<a download href="Curved/Underside-Feet-2mm.dxf">Ten foot recesses · 2 mm <span>DXF ↓</span></a>
+<a download href="Curved/Underside-magnetic-v2.0-2mm.dxf">magnetic v2.0 · 2 mm <span>DXF ↓</span></a>
+<p>Keep the logo end at Y = 0. Use both drawings at the Bottom drawing’s origin without mirroring.</p>
+</div>
+</div>
+<figure><a href="Underside.png"><img src="Underside.png" loading="lazy" alt="Juggleboard turned over with ten round recesses and magnetic v2.0 engraved along the near edge"></a>
+<figcaption>Each recess is 16.4 mm across. The model shows the board before the feet go in.</figcaption></figure>
 </section>
 </main>
 </body></html>

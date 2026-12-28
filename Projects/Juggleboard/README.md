@@ -12,6 +12,14 @@ In the render, tap a ball to roll it to the opposite pocket. Once it settles, ta
 
 Tap the ball icon at the top left to hide or show the balls. **Play** sends them off in turn and repeats the sequence in the other direction. **Stop** lets the balls finish their rolls. To see the original board, open the version menu beside **Home**.
 
+## A sixth lane
+
+Put a magnetic v2.0 Track alongside either long edge of the board. Keep the E and the EigenArts signature at the same end. The next lane is still 120 mm from its neighbour, and the four pairs of magnets line up inside the plywood.
+
+![A five-lane Juggleboard with one separate track on the right](Lanes-6.webp)
+
+If you already have three tracks, you can use all three for eight lanes or take them to another table. [Compare the four layouts in the design notes](Notes.html#lanes). I still need to test the join in wood with matching feet fitted.
+
 ## Curved lanes · v2.0
 
 I made the lanes narrower at each end to slow the ball down as it rolls into the pocket and speed it up on the way out. In practice, I’ve rarely found that makes much difference. The narrow opening does help keep the ball in the pocket.
@@ -35,7 +43,7 @@ I chose 12 mm plywood because it was easy to get. Large sheets cost me a little 
 | Position | Compact v2.0 | Slot width along the straight run |
 | --- | --- | --- |
 | Top | [Top](Curved/Top.dxf) | 80 mm |
-| Middle | [Middle with 12 magnet slots](Curved/Middle.dxf) | 60 mm |
+| Middle | [Middle with 14 magnet slots](Curved/Middle.dxf) | 60 mm |
 | Base | [Bottom](Curved/Bottom.dxf) | 60 mm |
 
 Four 8 mm wooden dowels line up the sheets. Fit the magnets before gluing the stack together. In the viewer, use **Separate layers** to lift the magnets out of the middle sheet and see where they sit.
@@ -46,14 +54,16 @@ I’d like to slide two boards together on a table and feel them click into plac
 
 ![Cross-section through two adjoining boards, with the south and north poles facing each other through 6 mm of plywood](Curved/Joint.svg)
 
-Each board takes 12 [N42 neodymium blocks](https://www.supermagnete.de/eng/data_sheet_Q-20-10-05-N.pdf), three per edge. Each block is 20 mm along the edge, 10 mm tall and magnetised through its 5 mm thickness.
+The four magnets along each long edge are 240 mm apart, just as on Tracks. There’s 120 mm from the last magnet to the end of the board, so the spacing stays the same across a joint. Slide one board forward by half its length (480 mm) and two pairs still line up.
+
+Each board takes 14 [N42 neodymium blocks](https://www.supermagnete.de/eng/data_sheet_Q-20-10-05-N.pdf), four along each long edge and three at each short end. Each block is 20 mm along the edge, 10 mm tall and magnetised through its 5 mm thickness.
 
 Stand at the engraved end with the logo facing you. Check the outward poles on all four edges before gluing.
 
 | Edge | Slot centres | Pole facing out |
 | --- | --- | --- |
-| Left | 150, 480 and 810 mm from the engraved end | North |
-| Right | 150, 480 and 810 mm from the engraved end | South |
+| Left | 120, 360, 600 and 840 mm from the engraved end | North |
+| Right | 120, 360, 600 and 840 mm from the engraved end | South |
 | Engraved end | 100, 300 and 500 mm from the left | North |
 | Far end | 100, 300 and 500 mm from the left | South |
 
@@ -67,11 +77,24 @@ Stand at the engraved end with the logo facing you. Check the outward poles on a
 
 ## Maker’s mark
 
-I’ve centred the [EigenArts signature](Stamp.png) along one short edge. The E and A reach into the gaps on either side of the middle pocket. In the model the lettering is about 177 mm wide, 51 mm high and cut 3 mm into the top sheet. The DXFs don’t include the engraving. The fine strokes still need a trial cut.
+I’ve centred the [EigenArts signature](Stamp.png) along one short edge. The E and A reach into the gaps on either side of the middle pocket. In the model the lettering is about 177 mm wide, 51 mm high and cut 3 mm into the top sheet. The signature on top is only in the model. The fine strokes still need a trial cut.
+
+## Underneath the board
+
+![Ten empty foot recesses and the magnetic v2.0 engraving on the underside](Underside.png)
+
+I want the board to stay put when you roll the balls. I’ve made room for ten self-adhesive feet. Once the magnets are hidden inside the board, you can still tell which version you have by turning it over.
+
+Cut the Bottom **underside up**. Keep the end with the logo at Y = 0. Drill the dowel holes and make both shallow cuts in the same setup. Use the Bottom drawing’s origin at full scale without mirroring.
+
+- [Foot recesses](Curved/Underside-Feet-2mm.dxf). Pocket the ten circles to **2 mm deep**, each 16.4 mm across. The four centres along each long edge sit 16 mm in, at 40, 333⅓, 626⅔ and 920 mm from the logo end. The two extra centres sit halfway across the board, 24 mm from each end.
+- [magnetic v2.0](Curved/Underside-magnetic-v2.0-2mm.dxf). Engrave the lettering **2 mm deep** on the outer rail. Keep the centres of the letters and numbers intact. Use this mark only on boards with magnets.
+
+The [3M Bumpon SJ6115 feet](https://www.3mdeutschland.de/3M/de_DE/p/d/v000057481/) are 15.9 mm across and 4.75 mm high. They would project 2.75 mm before compression. Try one on a finished offcut first. Check the fit and adhesion, then check for rocking with all ten fitted. Try joining two boards both level and with one shifted half a length.
 
 ## Ball clearance
 
-The middle sheet supports the ball 24 mm above the table. Its opening widens from 60 mm on the straight to 70 mm in the pocket. In the model, an 80 mm ball clears the table by **10.46 mm on the straight** and **3.36 mm in the pocket**. This assumes a rigid sphere and sharp edges. Check the fit with the finished rails and actual balls.
+With the board flat on the table before fitting the feet, the middle sheet supports the ball 24 mm above the table. Its opening widens from 60 mm on the straight to 70 mm in the pocket. In the model, an 80 mm ball clears the table by **10.46 mm on the straight** and **3.36 mm in the pocket**. This assumes a rigid sphere and sharp edges. Check the fit with the finished rails and actual balls.
 
 ## Drawing history
 
