@@ -29,7 +29,7 @@ You’ll find the drawings, CNC files and workshop notes in [Projects](Projects/
 
 [![Five-lane Domino Board with a removable frame](Projects/Domino-Board/Domino.png)](Projects/Domino-Board/README.md)
 
-Open the HTML viewer locally in a browser. Use **Render** for the perspective model and **Design notes** for the movement, construction and files. Tap the sun in the top right to switch between **Studio** with shadows and **Flat** without them. The browser remembers your lighting choice when local storage is available.
+Open the HTML viewer locally in a browser. Use **Inspect** to explore the parts and **Design notes** for the movement, construction and files. **Render** shows the assembled design with a choice of finishes on Juggleboard and Tracks v2.0. Tap the sun in the top right to switch between **Studio** with shadows and **Flat** without them. The browser remembers your lighting choice when local storage is available.
 
 Keep the whole project folder together so the viewer, drawings, source files and instructions travel together.
 

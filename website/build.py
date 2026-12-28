@@ -158,7 +158,7 @@ def viewer_sources(bundle, family, entries):
     for name in BUILDER_FILES:
         bundle.write(ROOT / "Tools/Rendering" / name, dest + name)
     fields = ("folder", "title", "image", "revision", "summary", "archive", "viewer", "viewer_args",
-              "related", "edition", "notes_file")
+              "related", "edition", "notes_file", "finished_view")
     manifest = [{k: entry[k] for k in fields if k in entry} for entry in entries]
     bundle.writestr(dest + "viewer.json", json.dumps(manifest, indent=2))
     if any(entry.get("viewer") == "automata" for entry in entries):
@@ -173,6 +173,10 @@ def viewer_sources(bundle, family, entries):
                  "ball-controls.html"]
         if any(item["folder"] in ("Juggleboard", "Tracks") for item in originals):
             names.append("lane-sets.html")
+        if any(item.get("finished_view") for item in originals):
+            names.extend(["finish.js", "finish-controls.html", "finish.css", "picker.js",
+                          "swatches.json", "plywood_diff_1k.jpg"])
+            bundle.write(ROOT / "Branding/EigenArts.svg", dest + "originals/EigenArts.svg")
         names.extend(item.get("notes_file", Path(item["folder"]).name + "-notes.html") for item in originals)
         for name in names:
             bundle.write(shared / name, dest + "originals/" + name)
@@ -234,8 +238,8 @@ def bundle():
                         if path.name == "Notes.html":
                             route = routes[relative.parent.as_posix()]
                             viewer = viewer.replace(b'href="README.md"', f'href="{home}{route}/"'.encode())
-                            # Only the full site contains the companion project's notes.
-                            viewer = viewer.replace(f'href="{PUBLIC_SITE}files/'.encode(), f'href="{home}files/'.encode())
+                        # Only the full site contains the companion project's viewer and notes.
+                        viewer = viewer.replace(f'href="{PUBLIC_SITE}files/'.encode(), f'href="{home}files/'.encode())
                         out.write_bytes(viewer.replace(link, f'class="viewer-home" href="{home}"'.encode()))
                     else:
                         shutil.copyfile(path, out)

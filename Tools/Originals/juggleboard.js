@@ -42,13 +42,18 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
       mark.rotation.x = .55;
       mesh.add(mark);
     }
-    return {mesh, ball, origin:mesh.position.clone(), shift:new T.Vector3(...shift)};
+    return {mesh, key, ball, origin:mesh.position.clone(), shift:new T.Vector3(...shift)};
   }
 
   const target = new T.Vector3(), bounds = new T.Box3();
   const mode = $('mode');
   const gap = $('amount'), balls = $('show'), play = $('play');
-  let visible = true;
+  const groups = new Map();
+  for (const input of document.querySelectorAll('input[data-part]')) {
+    groups.set(input.dataset.part, input);
+    input.onchange = update;
+  }
+  let finish, picker, finished = false, inspectBalls = true, visible = true;
   let parts, lanes, meshes = [], direction;
   const pocket = 400, radius = 40, rollTime = 1650, beat = 500;
   let navigation, frame, nextBeat, nextLane;
@@ -69,7 +74,7 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
   }
   function place(lane) {
     const {mesh, origin, shift, position, centre} = lane;
-    mesh.position.copy(origin).addScaledVector(shift, gap.valueAsNumber / 100);
+    mesh.position.copy(origin).addScaledVector(shift, finished ? 0 : gap.valueAsNumber / 100);
     mesh.position.x = centre + position;
     mesh.position.z += rise(position);
     mesh.rotation.y = position / radius;
@@ -116,21 +121,28 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
   }
 
   function draw() {
+    finish?.setShadows(renderer.shadowMap.enabled);
     display.renderBounds(bounds, target, Math.max(1300, bounds.max.x - bounds.min.x));
   }
   function update() {
-    const t = gap.valueAsNumber/100;
+    const t = finished ? 0 : gap.valueAsNumber/100;
     $('gap').textContent = gap.hasAttribute('data-connectors') ? gap.value+'%' : Number((40*t).toFixed(1))+' mm';
     gap.setAttribute('aria-valuetext',$('gap').textContent);
     bounds.makeEmpty();
-    for (const {mesh,ball,origin,shift} of parts) {
-      mesh.visible = !ball || visible;
+    for (const part of parts) {
+      const {mesh,ball,origin,shift,key} = part;
+      if (finished && !part.setFinish && mesh.userData.role !== 'magnet')
+        part.setFinish = finish.prepare(mesh, key);
+      part.setFinish?.(finished);
+      const group = groups.get(mesh.userData.role === 'wood' ? key : mesh.userData.role);
+      mesh.visible = finished || (ball ? visible : group?.checked !== false);
       mesh.position.copy(origin).addScaledVector(shift,t);
       // Frame the full range of motion once, independent of ball rotation.
       if (ball) mesh.position.z += peak;
       bounds.union(mesh.geometry.boundingBox.clone().translate(mesh.position));
     }
     lanes.forEach(place);
+    if (finished) finish.configure(lanes, picker.selection(lanes.length));
     bounds.getCenter(target);
     draw();
   }
@@ -147,7 +159,11 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
     frame = null;
     navigation.cancel();
     display.resetPan();
-    gap.value = 0;
+    if (!finished) {
+      gap.value = 0;
+      inspectBalls = true;
+      for (const input of groups.values()) input.checked = true;
+    }
     for (const lane of lanes) {
       lane.start = null;
       lane.position = lane.origin.x - lane.centre;
@@ -179,10 +195,22 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
     for (const [key,view] of Object.entries(data.views)) mode.add(new Option(view.title, key));
     mode.onchange = () => choose(mode.value);
   }
+  function setView(view) {
+    finished = view === 'render';
+    if (finished) {
+      finish ??= createFinish(T, data.finish, draw);
+      picker ??= createPicker($, data.finish.swatches, update);
+    }
+    picker?.activate(finished);
+    showBalls(finished || inspectBalls);
+    update();
+  }
 
   play.onclick = () => pattern(nextBeat == null);
   balls.onclick = () => {
-    showBalls(!visible);
+    if (finished) return;
+    inspectBalls = !inspectBalls;
+    showBalls(inspectBalls);
     update();
   };
   gap.oninput = update;
@@ -192,7 +220,7 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
     const rect = canvas.getBoundingClientRect();
     pointer.set(2 * (e.clientX - rect.left) / rect.width - 1, 1 - 2 * (e.clientY - rect.top) / rect.height);
     ray.setFromCamera(pointer,camera);
-    const hit = ray.intersectObjects(meshes, false)[0];
+    const hit = ray.intersectObjects(meshes.filter(mesh => mesh.visible), false)[0];
     return lanes.find(lane => lane.mesh === hit?.object);
   }
   const actions = {
@@ -207,9 +235,11 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
       roll(lanes[Number(e.key) - 1], performance.now());
   };
 
-  return {draw, reset, actions,
+  return {draw, reset, actions, setView,
     start(input) {
       navigation = input;
+      const layout = new URLSearchParams(location.search).get('layout');
+      if (mode && Object.hasOwn(data.models, layout)) mode.value = layout;
       choose(mode ? mode.value : 'compact');
     }
   };

@@ -4,7 +4,7 @@
 
 ![Five wooden boats sailing between two carved mountains with the crank to the right](Twin-Tides.png)
 
-[Render](Review.html) · [Design notes](Notes.html) · [Section](Section.svg) · [Assembly with relief blanks](Twin-Tides.step) · [Parts](Parts.csv) · [DXF sheets](DXF/)
+[Inspect](Review.html) · [Design notes](Notes.html) · [Section](Section.svg) · [Assembly with relief blanks](Twin-Tides.step) · [Parts](Parts.csv) · [DXF sheets](DXF/)
 
 Five little wooden boats sail a figure eight. They pass through the same narrow crossing, each one rounding a mountain before coming back the other way. The hand turning the crank stays off to the right.
 

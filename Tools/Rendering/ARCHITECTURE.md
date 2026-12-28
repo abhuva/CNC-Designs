@@ -16,7 +16,7 @@ Someone who has explored Juggleboard should already know how to move around Newt
 
 Keep the drawings and optional STEP, STL and other manufacturing files in the project folder. Use the existing catalogue entry for filtering. A viewer can have several layouts without adding a card for every layout.
 
-Use the [catalogue relationships](../../website/README.md#versions-variants-and-studies) for separately documented versions, variants and studies. The shared header switches to the matching Render or Design notes page. Keep those links relative inside a family. A single-edition export points to the other edition online. Its manifest records that choice so rebuilding offline reproduces the same links. Use `viewer = "originals"` for a new design using this viewer family without an original drawing inventory, and `notes_file` to give the edition a distinct notes template.
+Use the [catalogue relationships](../../website/README.md#versions-variants-and-studies) for separately documented versions, variants and studies. The shared header switches to the matching viewer or Design notes page. Keep those links relative inside a family. A single-edition export points to the other edition online. Its manifest records that choice so rebuilding offline reproduces the same links. Use `viewer = "originals"` for a new design using this viewer family without an original drawing inventory, and `notes_file` to give the edition a distinct notes template.
 
 ## Interaction rules
 
@@ -25,6 +25,14 @@ Use the [catalogue relationships](../../website/README.md#versions-variants-and-
 3. Use a single perspective camera for rendering and picking. Studio and Flat change the lighting without moving the view. Reset or Fit view clears the pan. A project may also restore a starting pose or reset a mechanism. Changing the lighting must preserve both.
 4. Put the model beside its controls and keep the controls usable below the model on narrow screens. Keep Design notes and relative downloads available without WebGL. Provide a static preview when the renderer cannot start. Hide controls that need a live model.
 5. Keep each exported project usable offline. Embed the common code at build time. Both the hosted page and the extracted ZIP must work with the same gestures. Keep the public catalogue link in offline copies.
+
+## Inspect and Render
+
+The shared header opens **Inspect** at `Review.html` for every model. This is the technical view for outlines, part visibility and separation. **Render** at `Review.html#render` shows the assembled object, including its finishes and fitted hardware. Both views support movement, playback, lighting and navigation. The project keeps its Draft status until it has a working physical build.
+
+Set `finished_view = true` once in the project’s catalogue entry when the finish is ready. This adds the Render link on the site and both offline pages. The [stage](stage.js) owns the active tab and browser history. Mark each set of controls with `data-only="inspect"` or `data-only="render"`. Start Render controls hidden. Keep common controls outside both groups.
+
+Return `setView(view)` from the project adapter. Use the same geometry, camera, picking and animation state in both views. In Render, set the effective separation to zero, show all parts, and apply finish materials and accessories. Restore the inspection settings on return. See the [lane adapter](../Originals/juggleboard.js) and its [finish materials](../Originals/finish.js). Include assets and rebuild sources in the export and test the transition during playback, from hidden and separated states and via a direct link.
 
 ## A model you can inspect
 

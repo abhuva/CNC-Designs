@@ -95,7 +95,8 @@
       {% endif %}
       <p>{{ p.summary | e }}</p>
       <div class="label">{{ p.size }} &nbsp; · &nbsp; {{ p.status | e }}</div>
-      <div class="actions"><a class="btn" href="../{{ p.files }}/Review.html">Open 3D viewer <span aria-hidden="true">↗</span></a>
+      <div class="actions"><a class="btn" href="../{{ p.files }}/Review.html">{{ 'Inspect' if p.finished_view else 'Open 3D viewer' }} <span aria-hidden="true">↗</span></a>
+      {% if p.finished_view %}<a class="btn plain" href="../{{ p.files }}/Review.html#render">Render <span aria-hidden="true">↗</span></a>{% endif %}
       <a class="btn plain" download href="../files/{{ p.family }}/{{ p.family }}{% if p.edition %}-{{ p.edition }}{% endif %}.zip">Download {% if p.edition %}{{ p.edition }} {% endif %}ZIP <span aria-hidden="true">↓</span></a></div>
       {% if p.edition %}<a class="more" download href="../files/{{ p.family }}/{{ p.family }}.zip">All versions for offline use ↓</a>{% endif %}
     </div>

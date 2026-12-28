@@ -2,17 +2,29 @@
 <small>{{ 'Original DXF' if original else 'Physical test pending' }}</small>
 <h2>{{ revision }}</h2>
 <div id="controls">
-{% if tracks %}<label for="mode">View</label>
+{% if tracks %}<label for="mode">{{ 'View' if original else 'Layout' }}</label>
 <select id="mode"></select>
 {% endif %}
 <p>Tap a ball to roll it to the opposite pocket. Tap it again to send it back.</p>
+<div data-only="inspect">
 <p id="pattern"></p>
 <label for="amount">Separate layers <output id="gap" for="amount">0 mm</output></label>
 <input id="amount" type="range" min="0" max="{{ 100 if tracks and original else 300 }}" step="1" value="0"{% if tracks and original %} data-connectors{% endif %}>
+{% if not original %}
+<fieldset class="parts"><legend>Visible parts</legend>
+{% for key, name in [('Top','Top'),('Middle','Middle'),('Bottom','Bottom'),('magnet','Magnets'),('dowel','Dowels')] %}
+<label><input type="checkbox" data-part="{{ key }}" checked>{{ name }}</label>
+{% endfor %}
+</fieldset>
+{% endif %}
 {% if tracks %}<p id="note"></p>
 {% endif %}
 </div>
-{% if tracks and not original %}<hr><small>One track</small>
+{{ picker }}
+</div>
+{% if not original %}<div data-only="inspect"><hr>
+{% endif %}
+{% if tracks and not original %}<small>One track</small>
 <p>120 × 960 × 36 mm<br>Three sheets of 12 mm plywood</p>
 <p>Separate the layers to see the magnets. Keep the E marks facing the same way when you join tracks side by side or end to end.</p>
 {% elif tracks %}<hr><small>Lane dimensions</small>
@@ -23,8 +35,10 @@
 <p>600 × 960 × 24 mm<br>Five lanes on 120 mm centres</p>
 <p>The original board has two sheets. The balls extend below the board as they settle into the pockets.</p>
 {% else %}
-<hr><small>Board dimensions</small>
+<small>Board dimensions</small>
 <p>600 × 960 × 36 mm<br>Five lanes on 120 mm centres</p>
 <p>Separate the layers to see four magnets along each long edge and three at each end. Turn the board over to see the ten foot recesses and the magnetic version mark.</p>
+{% endif %}
+{% if not original %}</div>
 {% endif %}
 </aside>
