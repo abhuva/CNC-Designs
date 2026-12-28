@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import runpy
+import subprocess
 import sys
 import tomllib
 
@@ -87,6 +88,11 @@ def fit_camera(camera, objects, direction, aspect):
 
 
 def render(item):
+    # This model is built directly in Three.js, with no intermediate CAD meshes.
+    if item["slug"] == "step-key-puzzle":
+        subprocess.run(["node", "source/previews.cjs", "--card", str(OUT / "step-key-puzzle.webp")],
+                       cwd=ROOT / "Projects" / item["folder"], check=True)
+        return
     objects, direction = studio(item)
     scene = bpy.context.scene
     width, height = 912, 600

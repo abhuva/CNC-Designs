@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step Key Puzzle · Design notes</title>
+<style>
+:root{--ink:#163734;--accent:#006862;--muted:#48635e;--edge:#c9d4ce}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#fbfaf6;font:15px/1.5 system-ui,sans-serif}
+header,nav,.identity{display:flex;align-items:center;gap:14px}
+header{padding:10px 22px;justify-content:space-between;border-bottom:1px solid var(--edge)}
+h1,h2{font:normal 28px/1.12 Georgia,serif;letter-spacing:-.04em;margin:0}
+h2{font-size:32px;margin:9px 0 16px}
+small{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.identity small{border-right:1px solid var(--edge);padding-right:14px}
+.origin{font-size:12px;color:var(--muted)}
+a{color:var(--accent);text-underline-offset:3px}
+nav{gap:7px}
+header nav a,.viewer-home,button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:7px 16px;border:1px solid #aec1b9;border-radius:999px;background:#fffefa;text-decoration:none;color:var(--ink);font:600 14px/1.3 system-ui,sans-serif;cursor:pointer}
+.viewer-home{padding:6px 12px}
+header nav a:hover,.viewer-home:hover,button:hover{background:#e2eee8;border-color:var(--accent)}
+header nav a[aria-current=page],button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
+@media(max-width:680px){header nav.pages:has(#render) a{padding:7px 8px;white-space:nowrap}}
+@media(max-width:380px){header nav.pages:has(#render){gap:4px}header nav.pages:has(#render) a{font-size:12px;padding:7px 4px}}
+:focus-visible{outline:3px solid #e97845;outline-offset:3px}
+@media(max-width:820px){
+ header{padding:9px 14px}.identity small,.viewer-home span{display:none}
+ .viewer-home{width:38px;min-height:38px;padding:0}.identity{gap:9px}h1{font-size:24px}
+}
+@media(max-width:580px){
+ header{flex-direction:column;align-items:stretch;gap:9px}
+ header nav a{flex:1;min-height:36px;font-size:13px}
+}
+
+[hidden]{display:none!important}
+main{max-width:1280px;padding:clamp(22px,4vw,60px) 5vw;margin:auto}
+section{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:clamp(18px,4vw,56px)}
+section+section{padding-top:32px;margin-top:32px;border-top:1px solid var(--edge)}
+p{max-width:60ch}figure{margin:0}figure img{display:block;width:100%;border-radius:16px}
+figcaption{font-size:13px;color:var(--muted);margin:10px 0}
+.drawings{background:white;border:1px solid var(--edge);padding:20px;border-radius:14px}
+.drawings a{display:flex;justify-content:space-between;gap:12px;padding:13px 0;font-weight:600;text-decoration:none}
+.drawings a+a{border-top:1px solid var(--edge)}.drawings a:hover{text-decoration:underline}
+.drawings span{color:var(--muted);font-weight:500;white-space:nowrap}
+@media(max-width:850px){section{grid-template-columns:1fr}h2{font-size:28px}}
+
+.drawings{min-width:0}.drawings a{overflow-wrap:anywhere}
+.drawings summary{cursor:pointer;font-weight:600;padding:10px 0}
+.drawings details a{font-size:14px;font-weight:500;padding:9px 0}
+.drawings p{color:var(--muted);font-size:14px}
+.filegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;margin:18px 0}
+.filegrid article{border:1px solid var(--edge);background:#fffef8;padding:18px;border-radius:14px;min-width:0;overflow-wrap:anywhere}
+.filegrid summary{cursor:pointer;margin-top:12px}
+#files{display:block}
+#study{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#study p{margin:12px 0}
+.tiny{font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+footer{display:flex;justify-content:space-between;font-size:13px;gap:16px;margin-top:28px}
+@media(max-width:850px){#study{grid-template-columns:1fr}#study figure:nth-child(3){order:1}#study article:last-child{order:2}}
+</style></head>
+<body id="page">
+<header>
+<div class="identity">
+<a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/" aria-label="CNC Designs home"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Home</span></a>
+<small>R01</small>
+<div><h1>Step Key Puzzle</h1></div>
+</div>
+<nav class="pages" aria-label="Step Key Puzzle pages">
+<a href="Review.html">Inspect</a>
+<a href="Notes.html" aria-current="page">Design notes</a>
+</nav>
+</header>
+<main>
+<section><div><small>Step Key Puzzle · Draft</small><h2>Bring every marble home</h2>
+<p>Open <b>Four corners</b>, leave every rocker off and press Step twice. Turn on Trails to see rebounds. Two marbles can reach the same top. Watch which moves first and whether the other gets stuck.</p>
+<p>The eight green squares ride a common plate. The four keys turn pairs of round tops. The wood follows a prescribed stroke. A rigid sphere simulation calculates how the marbles roll, spin, slide and collide. The printed arrow routes are predictions to compare against the simulation.</p>
+<p><a href="Review.html">Play First drop</a> · <a href="Handbook.html">Read the cards</a> · <a href="Handbook.pdf">Print all six puzzles</a></p></div>
+<figure><a href="Review.html"><img src="Board.png" alt="Four numbered marbles on the sixteen wooden tops"></a><figcaption>Row 4 is nearest the hands. A brass ring marks the pocket to the right of D4.</figcaption></figure></section>
+<section><div><small>Reset the puzzle</small><h2>Lift, turn, reseat</h2>
+<p>Choose <b>Set up</b> to edit the starting layout. Tap a top on the board or in the small grid to turn it clockwise. Choose <b>Marbles</b> to place up to eight on any tops, including round ones. Play the layout to release the marbles and open its printable card. You can try layouts that have no solution.</p>
+<p>Each cap has a square socket underneath. A 14 mm square tenon stands 6 mm tall. Try a 14.6 mm wide, 7 mm deep socket in a separate wooden layer. The cap rests on the shoulder. Test the fit on scrap, including how easily the cap comes off and how much it rocks under load.</p></div>
+<figure><a href="Review.html#joint"><img src="Joint.png" alt="The lift and turntable caps raised above matching square tenons"></a><figcaption>In Square fit, orbit below the caps to see the sockets. Each has four seating positions.</figcaption></figure></section>
+<section><div><small>Change the route</small><h2>Two tops on one key</h2>
+<p>D turns A1 and B2. F turns A3 and B4. J turns C3 and D4. K turns C1 and D2. Switch on to turn a pair clockwise by 90°. Switch off to bring both back. The turntables keep their height and the lifts keep their direction throughout play.</p>
+<p>Choose <b>Pause</b> to freeze time. Advance by 1/60 s to inspect contact. <b>Hold lift up</b> leaves gravity running while you watch the marbles roll. Choose Lower to finish the stroke. Undo Step restores position, velocity and spin.</p></div>
+<figure><a href="Review.html#slides"><img src="Sliders.png" alt="Four sliders each linked to two fixed-height spindles"></a><figcaption>Hold the lift up to see how the pins enter the selector strips. The physical lock timing remains untested.</figcaption></figure></section>
+<section><div><small>One centre lift</small><h2>Choose a comfortable stroke</h2>
+<p>The thumb rod presses the lever below the selectors. A second rod raises the centre of the plate 22 mm. Moving the pivot towards the lift rod gives a longer, lighter press. Compare 20.6, 16.2 and 12.7 mm of thumb travel.</p>
+<p>Contact &amp; lift lets you compare three illustrative material settings and change the rise time. Quick strokes can launch a marble. Slow the playback to inspect the same motion. Actual friction and bounce need measurements on samples.</p></div>
+<figure><a href="Review.html#centre"><img src="Centre.png" alt="Lever and pushrods below a transparent plate"></a><figcaption>The actuators cannot stall in this simulation. Guide binding, flex and pressing force still need a bench test.</figcaption></figure></section>
+<section><div><small>The last turn</small><h2>Drop out at D4</h2>
+<p>The exit sits outside the grid so all sixteen tops remain available. A 20 mm marble crosses the last lip, drops through a 26.4 mm opening and joins the return lane. A covered section leads to the front of the case.</p>
+<p>Try one contained marble first. Check the drop, rebound, clearance under the lid and the queue at the end. The drop sleeve ends 27 mm above the lane at its centre so the marble can roll out. Check for jams at the outlet with a second marble.</p></div>
+<figure><a href="Review.html#drain"><img src="Return.png" alt="Single marble collected at the low end of the wooden trough"></a><figcaption>The return view removes the lid to show the full run.</figcaption></figure></section>
+<section><div><small>Count the presses</small><h2>Carry one at ten</h2>
+<p>Read the wheels at the brass pointers. Each completed press advances the right wheel one tooth. The left wheel advances when the right wheel rolls from 9 to 0. Both wheels wrap after 99. The viewer keeps the full score.</p>
+<p>For a bench trial, use a spring pawl on the return stroke, a holding pawl on each wheel and a single carry peg on the units wheel. The model animates the wheels. The drive, carry linkage and reset still need design and testing.</p>
+<p><b>Adult workshop concept only.</b> Loose marbles and exposed moving gaps need containment. Keep the unguarded mechanism away from children. <a href="README.md">Workshop notes</a></p></div>
+<figure><a href="Review.html#count"><img src="Counter.png" alt="Two ten-tooth wheels with brass pointers"></a><figcaption>Try Carry the ten to see the first rollover. EigenArts · Marc Bielert · CC BY-SA 4.0.</figcaption></figure></section>
+</main>
+</body></html>

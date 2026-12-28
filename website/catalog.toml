@@ -142,6 +142,17 @@ summary = "Your hand stays in one place. Each press of the wooden key takes the 
 status = "Hand automaton · bench tests pending"
 
 [[project]]
+slug = "step-key-puzzle"
+categories = ["patterns", "mechanical", "runs"]
+title = "Step Key Puzzle"
+folder = "Step-Key-Puzzle"
+image = "Board.png"
+revision = "R01"
+size = "4 × 4 grid · tabletop"
+summary = "Turn the tops in pairs and press the long key to lift eight squares. Can you guide every marble into the brass ring?"
+status = "Draft · simulation only"
+
+[[project]]
 slug = "contour"
 categories = ["movement"]
 title = "Contour"

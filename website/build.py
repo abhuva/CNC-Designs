@@ -105,6 +105,9 @@ def generate():
         if item["related"]:
             item["group_label"] = group_label(item["related"])
         item["files"] = "files/" + folder
+        drawings = PROJECTS / folder / item.get("drawings_dir", "DXF")
+        item["has_dxf"] = any(path.suffix.lower() == ".dxf" and path.is_relative_to(drawings)
+                              for path in tracked)
         item.setdefault("archive", False)
         item.setdefault("released", False)
         item.setdefault("status", "Original drawings" if item["archive"] else "Workshop test pending")
@@ -224,7 +227,7 @@ def bundle():
             for path, relative in files[family]:
                 bundle.write(path, relative.as_posix())
                 if "source" not in relative.parts and path.suffix.lower() in (
-                    ".step", ".stl", ".dxf", ".csv", ".html", ".png", ".svg", ".jpg", ".webp", ".txt"
+                    ".step", ".stl", ".dxf", ".csv", ".html", ".png", ".svg", ".jpg", ".webp", ".txt", ".pdf"
                 ):
                     out = DOCS / "files" / relative
                     out.parent.mkdir(parents=True, exist_ok=True)

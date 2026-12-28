@@ -105,7 +105,7 @@
   <div class="book">
     <aside><div class="sticky"><div class="label">On this page</div>
       {% for section in page.toc %}<a href="{{ section.url }}">{{ section.title }}</a>{% endfor %}
-      <a href="{{ config.repo_url }}/tree/main/Projects/{{ p.folder }}/{{ p.drawings_dir | default('DXF') }}">DXF files ↗</a>
+      {% if p.has_dxf %}<a href="{{ config.repo_url }}/tree/main/Projects/{{ p.folder }}/{{ p.drawings_dir | default('DXF') }}">DXF files ↗</a>{% endif %}
       {% if p.archive or p.viewer == 'originals' %}<a href="{{ config.repo_url }}/tree/main/Tools/Originals">Viewer source ↗</a>
       {% else %}<a href="{{ config.repo_url }}/tree/main/Projects/{{ p.family }}/source">Design source ↗</a>{% endif %}
     </div></aside>

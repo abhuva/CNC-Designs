@@ -1,0 +1,91 @@
+<aside>
+<style>
+#pads{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;align-items:start}
+#pads button{padding:9px 0;min-height:60px;font-size:17px;border-radius:6px;border:none;position:relative;display:grid;line-height:1;color:white;background:var(--pad);box-shadow:inset 0 -4px #0002}
+#pads button:hover{filter:brightness(.92)}
+#pads button[aria-pressed=true]{box-shadow:inset 0 4px #0004,0 0 0 2px var(--ink)}
+#pads button span{font-size:11px;letter-spacing:.04em}
+#pads #k{color:#2e210a}
+#f,#j{margin-top:7px}
+#pads #step{display:flex;justify-content:center;min-height:48px;gap:14px;background:#215b52;grid-column:1/5;width:80%;margin:2px auto}
+aside [hidden]{display:none!important}
+
+#views{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}
+#views button{border-radius:11px}
+#new{border-radius:10px}
+#round{display:flex;justify-content:space-between;align-items:center;margin:10px 0}
+#score{font-variant-numeric:tabular-nums;font-weight:bold;font-size:23px;color:var(--accent)}
+#status{min-height:40px;margin:9px 0}
+#lab{display:grid;grid-template-columns:1fr 1fr;gap:7px;align-items:center}
+#lab button{border-radius:8px}
+#lab label{margin:0}
+#lab label:last-child{justify-content:flex-end}
+#telemetry{margin:8px 0;display:flex;justify-content:space-between;font-size:13px;font-variant-numeric:tabular-nums}
+#settings{border-block:1px solid var(--edge);margin:14px 0;padding:10px 0}
+#settings summary{font-weight:600;cursor:pointer}
+#settings p{font-size:13px}
+#controls,#tools,#editTools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+#controls button,#tools button,#editTools button{flex:1;padding:6px}
+#map{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:9px 0}
+#map button{color:#fff;border:0;background:#357365;font-size:22px;border-radius:4px;padding:4px;position:relative;min-height:48px}
+#map small{font-size:9px;color:inherit;position:absolute;top:3px;left:4px;letter-spacing:0}
+#map span{position:absolute;background:white;color:#232323;font-weight:bold;font-size:11px;bottom:2px;right:3px;width:15px;border-radius:50%}
+#won{padding:10px;background:#d9ece1;color:#15493b;border-radius:8px}
+#next{width:100%;margin-top:7px}
+#cards{margin-top:7px;font-size:15px}
+#views button{padding:6px 4px}
+#gear{margin:8px 0}
+</style>
+<small>Step Key · 4 × 4</small>
+<h2>Marble physics</h2>
+<select id="cards" aria-label="Puzzle"></select>
+<div id="round"><span id="score" aria-label="Step count">00</span><span id="clock">0.00 s</span><b id="bank"></b></div>
+<div id="won" hidden><strong id="result"></strong><button id="next">Next puzzle</button></div>
+<div id="playPanel">
+<div id="pads">
+<button id="d" style="--pad:#735690" aria-label="D, A1 and B2">D<span>Off</span></button>
+<button id="f" style="--pad:#b44c2d" aria-label="F, A3 and B4">F<span>Off</span></button>
+<button id="j" style="--pad:#32678a" aria-label="J, C3 and D4">J<span>Off</span></button>
+<button id="k" style="--pad:#e7ad45" aria-label="K, C1 and D2">K<span>Off</span></button>
+<button id="step" aria-describedby="status"><b>Step</b><span>Space</span></button>
+</div>
+<div id="telemetry"><span id="hits"></span><span id="velocity"></span></div>
+<div id="lab">
+<button id="freeze">Pause</button><button id="frameStep">+ 1/60 s</button>
+<label><input type="checkbox" id="pause"> Hold lift up</label>
+<label><input type="checkbox" id="trails"> Trails</label>
+</div>
+<label for="speed">Playback <output id="rate"></output></label>
+<input id="speed" type="range" min="0.1" max="2" step="0.1" value="1">
+</div>
+<div id="edit" hidden>
+<div id="editTools"><button id="turn">Turn 90°</button><button id="place">Marbles</button></div>
+<div id="map"></div>
+<div id="tools"><button id="test">Play layout</button><button id="cancel">Cancel</button></div>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="controls"><button id="undo">Undo Step</button><button id="new">Restart</button><button id="setup">Set up</button></div>
+<details id="settings" open>
+<summary>Contact &amp; lift</summary>
+<label for="material">Marbles and finish</label>
+<select id="material"></select>
+<label for="drive">Time to raise the plate</label>
+<select id="drive"><option value="0.08">Quick · 80 ms</option><option value="0.24" selected>Normal · 240 ms</option><option value="0.48">Gentle · 480 ms</option></select>
+<label for="mu">Sliding friction <output id="muOut"></output></label>
+<input id="mu" type="range" min="0" max="0.7" step=".01">
+<label for="roll">Rolling resistance <output id="rollOut"></output></label>
+<input id="roll" type="range" min="0" max=".05" step=".001">
+<label for="bounce">Bounce <output id="bounceOut"></output></label>
+<input id="bounce" type="range" min="0" max=".9" step=".01">
+<p>Trial values for ball on wood. Playback changes viewing speed. Lift time changes the actual motion.</p>
+</details>
+<a id="book" href="Handbook.html">Layout cards and paper routes ↗</a>
+<p>Try two presses on Four corners. Watch where the marbles meet. Turn a pair with D F J K and try again.</p>
+<hr>
+<small>Inspect the model</small>
+<div id="views"><button id="whole">Board</button><button id="joint">Square fit</button><button id="slides">Sliders</button><button id="centre">Centre lift</button><button id="drain">Return</button><button id="count">Counter</button></div>
+<p id="why"></p>
+<label for="gear">Pivot pin</label>
+<select id="gear"><option value="96">Lighter · 20.6 mm</option><option value="107" selected>Middle · 16.2 mm</option><option value="118">Shorter · 12.7 mm</option></select>
+<p>Adult workshop study. The mechanism drives the surfaces. Gravity and contacts move the marbles.</p>
+</aside>
