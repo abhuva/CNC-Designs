@@ -123,6 +123,15 @@ def check_navigation(browser):
     print(f"Pan, lighting, rotation, zoom and reset passed in {len(CATALOG)} viewers.")
 
 
+def choose_track_layout(page, mode, render):
+    if render:
+        page.locator(".pages a", has_text="Inspect").click()
+    page.select_option("#mode", mode)
+    if render:
+        page.locator("#render").click()
+        page.locator("#coat").wait_for()
+
+
 def check_board_picking(browser):
     """Shift-dragging a ball pans the board. A tap at its new position rolls it."""
     page = browser.new_page(viewport={"width": 1180, "height": 755})
@@ -146,7 +155,7 @@ def check_board_picking(browser):
             modes += ("staggered",)
         for mode in modes:
             if folder in TRACKS:
-                page.select_option("#mode", mode)
+                choose_track_layout(page, mode, render=fragment == "#render")
             page.locator("#reset").click()
             ball = page.evaluate("window.ballPosition")
             centre = -720 if mode == "staggered" else 0
@@ -169,46 +178,30 @@ def check_board_picking(browser):
     page.close()
 
 
-def check_engraving_ink(page):
-    """Recolour the signature and compare the actual pixels in the two engravings."""
-    def samples():
-        return page.evaluate("""() => {
-            const {scene, camera, renderer} = viewer;
-            const closeup = camera.clone();
-            closeup.near = 1;
-            closeup.far = 1000;
-            closeup.up.set(0, 1, 0);
-            closeup.updateProjectionMatrix();
-            function sample(code, side) {
-                const panel = scene.children.find(o =>
-                    o.geometry?.attributes.ink?.array.includes(code) &&
-                    (side < 0 || !o.geometry.attributes.ink.array.includes(3)));
-                const {position, ink} = panel.geometry.attributes;
-                const bounds = new THREE.Box3();
-                for (let i = 0; i < ink.count; i++) {
-                    if (ink.getX(i) === code)
-                        bounds.expandByPoint(new THREE.Vector3().fromBufferAttribute(position, i));
-                }
-                const centre = panel.localToWorld(bounds.getCenter(new THREE.Vector3()));
-                closeup.position.copy(centre);
-                closeup.position.z += 80 * side;
-                closeup.lookAt(centre);
-                renderer.render(scene, closeup);
-                return renderer.domElement.toDataURL();
-            }
-            const result = [sample(1, 1), sample(3, -1)];
-            renderer.render(scene, camera);
-            return result;
-        }""")
-
-    original = page.input_value("#ink")
-    page.select_option("#ink", "9005")
-    logo, version = samples()
-    page.select_option("#ink", "9010")
-    other_logo, other_version = samples()
-    assert logo != other_logo
-    assert version == other_version
-    page.select_option("#ink", original)
+def check_palette(page):
+    """The same matte coat covers the boards, recessed faces and dowels."""
+    assert page.locator("aside select:visible").count() == 2
+    assert page.locator("#coat option").count() == 5
+    assert page.locator("#ball-set option").count() == 4
+    assert not page.locator("aside input:visible, aside button:visible").count()
+    for shade, colour in (("red", "e7a19a"), ("blue", "aacbe2"), ("yellow", "f3df9e"),
+                          ("9001", "fffae6"), ("green", "b2cdb5")):
+        page.select_option("#coat", shade)
+        assert page.evaluate("""colour => {
+            const parts = viewer.scene.children.filter(c => ['wood','dowel'].includes(c.userData.role));
+            const timber = parts.find(c => c.userData.role === 'wood').material;
+            return parts.filter(c => c.userData.role === 'wood').every(c =>
+                c.material === timber && !c.material.vertexColors && !c.geometry.hasAttribute('engraved')) &&
+                parts.every(c =>
+                c.material.roughness >= .8 && c.material.color.getHexString() === colour);
+        }""", colour)
+    for i, centre in enumerate(("01b949", "e5e5e5", "f27327", "dede2e")):
+        page.select_option("#ball-set", index=i)
+        colours = page.evaluate("""viewer.scene.children.filter(o => o.userData.role === 'ball')
+            .map(o => o.material.color.getHexString())""")
+        assert colours == colours[::-1] and colours[len(colours)//2] == centre
+        assert colours.count(centre) == 1
+    assert "coat=green&balls=orange-blue-yellow" in page.locator("#companion").get_attribute("href")
 
 
 def check_finish(browser):
@@ -223,13 +216,28 @@ def check_finish(browser):
         if folder.endswith("v1.0"):
             assert not page.locator("#render, #coat").count()
             continue
-        page.locator("#show").click()
-        top = page.locator('[data-part="Top"]')
+        show, panel = page.locator("#show"), page.locator("#layer-panel")
+        assert panel.is_hidden() and not page.locator("aside [data-part]").count()
+        show.click()
+        assert panel.is_visible() and show.get_attribute("aria-expanded") == "true"
+        assert panel.get_by_role("switch").count() == 6 and page.locator("#play").is_visible()
+        assert panel.bounding_box()["y"] > show.bounding_box()["y"] + show.bounding_box()["height"]
+        for role in ("magnet", "dowel", "ball"):
+            switch = panel.locator(f'[data-part="{role}"]')
+            switch.uncheck()
+            assert page.evaluate("""role => viewer.scene.children
+                .filter(o => o.userData.role === role).every(o => !o.visible)""", role)
+        assert page.locator("#play").is_hidden()
+        page.keyboard.press("Escape")
+        assert panel.is_hidden() and show.evaluate("el => el === document.activeElement")
+        show.press("Enter")
+        top = panel.locator('[data-part="Top"]')
         top.uncheck()
         top_visible = "viewer.scene.children.filter(c => c.userData.role === 'wood')[2].visible"
         assert not page.evaluate(top_visible)
         page.locator("#amount").press("End")
         page.locator("#canvas").press("ArrowLeft")
+        assert panel.is_hidden()
         page.evaluate("window.originalCamera = viewer.camera")
         page.locator("#render").click()
         page.locator("#coat").wait_for()
@@ -240,36 +248,34 @@ def check_finish(browser):
         assert page.evaluate("""originalCamera === viewer.camera &&
             viewer.scene.children.filter(c => c.userData.role === 'ball').every(c => c.visible) &&
             viewer.scene.children.filter(c => c.userData.role === 'magnet').every(c => c.position.z === 18)""")
-        assert page.locator("#coat option").count() == 28
-        page.select_option("#coat", "caipirinha-gruen")
-        page.select_option("#sheen", "gloss")
-        assert "8735513" in page.locator("#product").get_attribute("href")
-        page.locator("#compare").click()
-        assert page.locator("#list button").count() == 56
-        page.locator("#chart button").first.click()
-        page.locator("#mono").check()
+        check_palette(page)
         page.locator(".pages a", has_text="Inspect").click()
         page.locator("#amount").wait_for()
         assert page.locator("#amount").input_value() == "300"
         assert not top.is_checked() and not page.evaluate(top_visible)
-        assert page.locator("#play").is_hidden() and not page.locator("body.grey").count()
+        assert page.locator("#play").is_hidden()
         page.locator("#reset").click()
         assert top.is_checked() and page.evaluate(top_visible)
         page.locator("#render").click()
         page.locator("#coat").wait_for()
-        assert page.locator("#coat").input_value() == "caipirinha-gruen"
-        assert page.locator("body.grey").count()
+        assert page.locator("#coat").input_value() == "green"
+        assert page.locator("#ball-set").input_value() == "orange-blue-yellow"
         for lighting in ("flat", "studio"):
             set_lighting(page, lighting)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
         page.wait_for_function("""viewer.scene.children.some(o =>
             o.userData.role === 'wood' && o.material.map?.image?.complete)""")
-        check_engraving_ink(page)
         modes = {"single":8, "trio":24, "five":40, "staggered":32} if folder == "Tracks" else {"compact":10}
         for mode, count in modes.items():
             if folder == "Tracks":
-                page.select_option("#mode", mode)
-            assert page.locator("#dots span").count() == (count//8 if folder == "Tracks" else 5)
+                choose_track_layout(page, mode, render=True)
+            n = count//8 if folder == "Tracks" else 5
+            assert page.locator("#strip span").count() == n
+            assert page.evaluate("""viewer.scene.children.filter(o => o.userData.role === 'ball')
+                .map(o => o.material.color.getHexString())""") == {
+                    1: ["dede2e"], 3: ["1c68ba", "dede2e", "1c68ba"],
+                    4: ["f27327", "1c68ba", "1c68ba", "f27327"],
+                    5: ["f27327", "1c68ba", "dede2e", "1c68ba", "f27327"]}[n]
             assert page.evaluate("""() => {
                 const feet = [];
                 viewer.scene.traverseVisible(o => {
@@ -473,7 +479,12 @@ def check_originals(browser):
             assert not page.locator("#top,#side,#persp").count()
             play = page.locator("#stage #play")
             show = page.locator("#stage #show")
-            assert show.get_attribute("aria-pressed") == "true"
+            toggle = show if folder.endswith("v1.0") else page.locator('[data-part="ball"]')
+
+            def balls_on():
+                return toggle.get_attribute("aria-pressed") == "true" if toggle is show else toggle.is_checked()
+
+            assert balls_on()
             assert play.get_attribute("aria-label") == "Play pattern"
             play.click()
             assert play.get_attribute("aria-label") == "Stop pattern"
@@ -483,15 +494,17 @@ def check_originals(browser):
             play.click()
             assert play.locator("path").is_visible() and play.locator("rect").is_hidden()
             play.click()
-            show.click()
-            assert show.get_attribute("aria-pressed") == "false" and play.is_hidden()
+            if toggle is not show:
+                show.click()
+            toggle.click()
+            assert not balls_on() and play.is_hidden()
             assert not page.evaluate("viewer.scene.children.some(o => o.userData.role === 'ball' && o.visible)")
-            show.press("Space")
+            toggle.press("Space")
             assert play.is_visible() and play.get_attribute("aria-label") == "Play pattern"
             assert page.evaluate("viewer.scene.children.every(o => o.userData.role !== 'ball' || o.visible)")
-            show.click()
+            toggle.click()
             page.locator("#reset").click()
-            assert play.is_visible() and show.get_attribute("aria-pressed") == "true"
+            assert play.is_visible() and balls_on()
             if folder in TRACKS:
                 layouts = {"single": 1, "five": 5, "trio": 3}
                 if folder == "Tracks":

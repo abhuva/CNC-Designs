@@ -12,7 +12,7 @@ Tap a ball to roll it to the opposite pocket. Once it settles, tap it again to s
 
 **Play** sends the balls off in turn and repeats the sequence in the other direction. **Stop** lets the balls finish their rolls. To see the original board, open the version menu beside **Home**.
 
-In **Inspect**, hide the balls and separate the sheets to see the magnets. In **Render**, try different paint and ball colours while the balls roll. Turn the board over to see the ten rubber feet. The colours and sheen are estimates.
+In **Inspect**, tap the ball icon in the top left to show or hide layers. Try hiding the top sheet to see the magnets. In **Render**, choose a matte board colour and a set of ball colours. Turn the board over to see the ten rubber feet. The colours are approximate.
 
 ## A sixth lane
 
