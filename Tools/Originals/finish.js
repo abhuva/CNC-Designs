@@ -99,11 +99,36 @@ function createFinish(T, data, redraw) {
     `);
   };
 
+  function smoothRoundover(geo, source) {
+    // The top edge is a quarter circle with radius half the sheet thickness.
+    // Smooth only its sloped triangles. The lettering and support edges stay crisp.
+    const {position, normal} = geo.attributes;
+    const radius = source.boundingBox.max.z / 2;
+    const index = source.index.array;
+    const directions = new Map();
+    for (let i=0; i<index.length; i++) {
+      const z = normal.getZ(i);
+      if (z <= .001 || z >= .9999) continue;
+      if (!directions.has(index[i])) directions.set(index[i], new T.Vector2());
+      const direction = directions.get(index[i]);
+      direction.x += normal.getX(i);
+      direction.y += normal.getY(i);
+    }
+    for (let i=0; i<index.length; i++) {
+      const direction = directions.get(index[i]);
+      if (!direction) continue;
+      const z = T.MathUtils.clamp(position.getZ(i) / radius - 1, 0, 1);
+      const scale = Math.sqrt(1 - z*z) / direction.length();
+      normal.setXYZ(i, direction.x * scale, direction.y * scale, z);
+    }
+  }
+
   function plywood(key, source) {
     if (sheets.has(key)) return sheets.get(key);
     // Duplicate vertices at the lips so colour stops exactly at the cut.
     const geo = source.toNonIndexed();
     geo.computeVertexNormals();
+    if (key === 'Top') smoothRoundover(geo, source);
     const ink = data.inks[key] && atob(data.inks[key]);
     const index = source.index.array;
     const codes = new Uint8Array(index.length);

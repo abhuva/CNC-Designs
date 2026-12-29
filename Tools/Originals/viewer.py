@@ -128,6 +128,7 @@ for dest in projects:
                     (8, 'The Juggleboard with all three tracks alongside it.'),
                 ])
             design_notes = design_notes.replace('__LANE_SETS__', gallery)
+            design_notes = design_notes.replace('__LANE_CONTACT__', read(src / 'lane-contact.html'))
         badge = "Original" if item.get("archive") else "Draft"
         controls = env.from_string(read(src / "juggleboard.template")).render(
             tracks=tracks, original=item.get("archive"), revision=item["revision"], picker=picker)

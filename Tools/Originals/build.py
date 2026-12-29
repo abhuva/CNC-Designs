@@ -73,21 +73,33 @@ class Model:
         self.data['meshes']=self.cache
         (root/'view.json').write_text(json.dumps(self.data,separators=(',',':')),encoding='utf-8')
 
-def ball_rise(bottom, top):
+def ball_rise(bottom, top, roundover=0, base=None):
     """Height above the resting position on the centreline of either board."""
     # Sample every 0.25 mm, starting 10 mm before the taper. An angled rail
     # can touch the ball before its centre reaches the end of the parallel run.
     stations = np.linspace(240, 400, 641)
     centres = sh.points(stations, np.zeros_like(stations))
-    def support(sheet):
-        gap = sh.distance(sheet, centres)
+    def support(gap):
         return np.sqrt(np.maximum(0, 40**2 - gap**2))
-    height = np.maximum(support(bottom), 12 + support(top))
+    gap = sh.distance(top, centres)
+    # At contact the ball and roundover centres are one combined radius
+    # apart. Zero radius recovers the original square V1 edge.
+    upper = 12 - roundover + np.sqrt(np.maximum(0, (40 + roundover)**2 - (gap + roundover)**2))
+    height = np.maximum(support(sh.distance(bottom, centres)), upper)
     rest = math.sqrt(40**2 - 35**2)
     assert math.isclose(height[-1], rest, abs_tol=.05)
-    assert math.isclose(height[0], math.sqrt(40**2 - 30**2), abs_tol=.01)
+    assert math.isclose(height[0], support(bottom.distance(sh.Point(0, 0))), abs_tol=.01)
     height[-1] = rest  # Use the exact pocket radius at rest, independent of tessellation.
-    return dict(start=stations[0], rise=(height - rest).round(5).tolist())
+    roll = dict(start=stations[0], rise=(height - rest).round(5).tolist())
+    if base is not None:
+        assert np.all(np.hypot(sh.distance(base, centres), height + 12) > 40)
+        # With no slip, horizontal travel per radian equals the vertical
+        # distance from the ball centre to the active contact point.
+        arm = np.where(upper >= height, (height - 12 + roundover) * 40 / (40 + roundover), height)
+        rate = 1 / arm
+        turns = np.cumsum(np.diff(stations) * (rate[:-1] + rate[1:]) / 2)
+        roll.update(rollingRadius=arm[0], radians=np.r_[0, turns].round(7).tolist())
+    return roll
 
 
 def board_magnets(model, profiles, thickness, track):
@@ -98,9 +110,11 @@ def board_magnets(model, profiles, thickness, track):
     half_width = 60 if track else 300
     sides, ends = magnet_stations(track)
     assert height < thickness
+    # The two DXFs must match along every rail and pocket, not just at the
+    # measured stations. Only the magnet slots may differ.
     cutouts = sh.get_parts(profiles['Bottom'].difference(profiles['Middle']))
     assert len(cutouts) == 2 * (len(sides) + len(ends))
-    assert profiles['Middle'].covered_by(profiles['Bottom'])
+    assert profiles['Middle'].union(sh.union_all(cutouts)).equals(profiles['Bottom'])
 
     def place(cx, cy, angle):
         slot, = (p for p in cutouts if p.contains(sh.Point(cx, cy)))
@@ -122,7 +136,7 @@ def board_magnets(model, profiles, thickness, track):
 
 
 def board(root, *, original=False, track=False):
-    from juggleboard_lanes import curved_sheet
+    from juggleboard_lanes import LOWER_LANE_WIDTH, curved_sheet, lane_sections
     from juggleboard_stamp import engraved_base, engraved_top, engraving, signature
 
     model=Model('Tracks' if track else 'Juggleboard')
@@ -149,9 +163,11 @@ def board(root, *, original=False, track=False):
     support = profiles[stack[-2]]
     half_gap=support.distance(sh.Point(0,0))
     ball_z=rail_z+math.sqrt(radius**2-half_gap**2)
-    assert math.isclose(half_gap,30)
-    model.data['roll'] = ball_rise(support, profiles['Top'])
-    pocket_z = rail_z + math.sqrt(radius**2 - 35**2)
+    assert math.isclose(half_gap,30 if original else LOWER_LANE_WIDTH / 2)
+    roundover = 0 if original else thickness / 2
+    model.data['roll'] = ball_rise(support, profiles['Top'], roundover, None if original else profiles['Bottom'])
+    pocket_radius = 35
+    pocket_z = rail_z + math.sqrt(radius**2 - pocket_radius**2)
     top = profiles['Top']
     if original:
         assert pocket_z < ball_z < radius
@@ -161,15 +177,17 @@ def board(root, *, original=False, track=False):
         assert pocket_z - thickness < radius < pocket_z < ball_z
         if track:
             model.mode('single','One track','Use one track on its own or add another at either side.',(-1,-1.35,1.45))
-            mark = signature(centre=(-460, 0), height=30, initial=True)
+            mark = signature(centre=(-460, 0), height=26, initial=True)
             engraving(mark, root / 'Curved/E-engrave-3mm.dxf', half_width=half_width)
         else:
             model.mode('compact','Curved lanes',f'Three 12 mm sheets give a rigid Ø80 mm ball {pocket_z-radius:.2f} mm of clearance in a pocket and {ball_z-radius:.2f} mm along the straight run.')
             mark = signature(centre=(top.bounds[0] + 33, 0), height=51.3)
         _, y0, _, y1 = mark.bounds
         assert math.isclose(y0, -y1, abs_tol=.01)
-        assert top.boundary.distance(mark) >= (4.9 if track else 6)
-        deck = engraved_top(top, thickness, mark)
+        assert top.boundary.distance(mark) >= roundover + .95
+        deck = engraved_top(top, thickness, mark, roundover=roundover)
+        lane_sections(root / 'Curved', radius, thickness, roundover, half_gap, pocket_radius,
+                      top.distance(sh.Point(0, 0)))
     for j,key in enumerate(stack):
         if not original and key == 'Bottom':
             sheet = engraved_base(profiles[key], thickness, root / 'Curved', track=track)
@@ -187,7 +205,7 @@ def board(root, *, original=False, track=False):
             assert math.isclose(support.distance(point),half_gap)
             assert math.hypot(profiles['Top'].distance(point),ball_z-height)>radius
         pocket=sh.Point(x,y)
-        assert math.isclose(support.distance(pocket),35,abs_tol=.04)
+        assert math.isclose(support.distance(pocket),pocket_radius,abs_tol=.04)
         assert math.isclose(profiles['Top'].distance(pocket),40,abs_tol=.04)
         model.ball((x,y,pocket_z),j,radius,shift=(0,0,40*(len(stack)-1)))
     dx,dy = (460,32.5) if track else (450,180)

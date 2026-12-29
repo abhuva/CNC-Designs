@@ -34,6 +34,12 @@ The 15 mm radius on each side widens the opening from 52 to about 56 mm in the T
 
 All three drawings use cubic splines and circular arcs. Check that your CAM software reads them and that the outlines close before cutting.
 
+### Top edges
+
+I’ve rounded the edges where your hands meet the board. In the model the ball still sits just as deep in the pocket. It climbs about 17.6 mm on the way out. [Compare the two cross-sections](Notes.html#contact).
+
+Use the outline and all five lane contours in [Top.dxf](Curved/Top.dxf) for a separate **6 mm radius roundover** on the upper face. Follow each rail right around both pockets. Leave the dowel holes, signature and lower edges square. The lower 6 mm of the top sheet stays straight. The 80 mm opening widens to 92 mm at the surface.
+
 ## Why three layers?
 
 The ball sits deeper in a pocket than it does on the straight part of the lane. With two layers of 12 mm plywood and the board flat on a table, the ball touches the table before it can settle. I added a third layer underneath to give it room.
@@ -45,8 +51,8 @@ I chose 12 mm plywood because it was easy to get. Large sheets cost me a little 
 | Position | Compact v2.0 | Slot width along the straight run |
 | --- | --- | --- |
 | Top | [Top](Curved/Top.dxf) | 80 mm |
-| Middle | [Middle with 14 magnet slots](Curved/Middle.dxf) | 60 mm |
-| Base | [Bottom](Curved/Bottom.dxf) | 60 mm |
+| Middle | [Middle with 14 magnet slots](Curved/Middle.dxf) | 64 mm |
+| Base | [Bottom](Curved/Bottom.dxf) | 64 mm |
 
 Four 8 mm wooden dowels line up the sheets. Fit the magnets before gluing the stack together. In the viewer, use **Separate layers** to lift the magnets out of the middle sheet and see where they sit.
 
@@ -89,14 +95,16 @@ I want the board to stay put when you roll the balls. I’ve made room for ten s
 
 Cut the Bottom **underside up**. Keep the end with the logo at Y = 0. Drill the dowel holes and make both shallow cuts in the same setup. Use the Bottom drawing’s origin at full scale without mirroring.
 
-- [Foot recesses](Curved/Underside-Feet-2mm.dxf). Pocket the ten circles to **2 mm deep**, each 16.4 mm across. The four centres along each long edge sit 16 mm in, at 40, 333⅓, 626⅔ and 920 mm from the logo end. The two extra centres sit halfway across the board, 24 mm from each end.
+- [Foot recesses](Curved/Underside-Feet-2mm.dxf). Pocket the ten circles to **2 mm deep**, each 16.4 mm across. The four centres along each long edge sit 14 mm in, at 40, 333⅓, 626⅔ and 920 mm from the logo end. The two extra centres sit halfway across the board, 24 mm from each end.
 - [magnetic v2.0](Curved/Underside-magnetic-v2.0-2mm.dxf). Engrave the lettering **2 mm deep** on the outer rail. Keep the centres of the letters and numbers intact. Use this mark only on boards with magnets.
 
 The [3M Bumpon SJ6115 feet](https://www.3mdeutschland.de/3M/de_DE/p/d/v000057481/) are 15.9 mm across and 4.75 mm high. They would project 2.75 mm before compression. Try one on a finished offcut first. Check the fit and adhesion, then check for rocking with all ten fitted. Try joining two boards both level and with one shifted half a length.
 
 ## Ball clearance
 
-With the board flat on the table before fitting the feet, the middle sheet supports the ball 24 mm above the table. Its opening widens from 60 mm on the straight to 70 mm in the pocket. In the model, an 80 mm ball clears the table by **10.46 mm on the straight** and **3.36 mm in the pocket**. This assumes a rigid sphere and sharp edges. Check the fit with the finished rails and actual balls.
+The middle and bottom sheets follow the same curve all the way into each pocket. Both openings are 64 mm wide on the straight and 70 mm across in the pocket. The ball sits lower on the straight and closer to the top rails. I’d like to see if that makes it easier to guide a ball that’s pushed a little sideways.
+
+With the board flat on the table before fitting the feet, a rigid 80 mm ball clears the table by **8 mm on the straight** and **3.36 mm in the pocket**. Check how easily a real ball rolls out after sanding and painting.
 
 ## Drawing history
 

@@ -28,22 +28,28 @@ On the magnetic v2.0 models, line up the long edges with the E and the EigenArts
 
 ## Three sheets of plywood
 
-The ball rests deeper in a pocket. On a table, two sheets of 12 mm plywood leave too little room underneath. With the third sheet, a rigid 80 mm ball clears the table by about 3.4 mm in the pocket and 10.5 mm on the straight in the model.
+The ball rests deeper in a pocket. On a table, two sheets of 12 mm plywood leave too little room underneath. With the third sheet, a rigid 80 mm ball clears the table by about 3.4 mm in the pocket and 8 mm on the straight, before fitting the feet.
 
 For a magnetic track, cut one of each sheet. Four 8 mm wooden dowels line up the layers while the glue sets. They can stay in the track, flush with the outside faces.
 
 | Drawing | Stock | Operation |
 | --- | --- | --- |
 | [Top](Curved/Top.dxf) | 12 mm | Cut the 80 mm lane and dowel holes |
-| [Middle](Curved/Middle.dxf) | 12 mm | Cut the 60 mm lane, dowel holes and 10 magnet slots |
-| [Bottom](Curved/Bottom.dxf) | 12 mm | Cut the 60 mm lane and dowel holes |
+| [Middle](Curved/Middle.dxf) | 12 mm | Cut the 64 mm lane, dowel holes and 10 magnet slots |
+| [Bottom](Curved/Bottom.dxf) | 12 mm | Cut the 64 mm lane and dowel holes |
 | [E engraving](Curved/E-engrave-3mm.dxf) | On the Top | Recess 3 mm from the upper face |
 
 The rails curve in towards the pockets. I’ve rounded the two points at each entrance with a 15 mm radius, just as on the Compact Juggleboard. Check that the splines and arcs form closed contours in your CAM software. Try rolling an actual ball out of the pocket after sanding.
 
-On the straight, a centred 80 mm ball rests on the two edges of the Middle. At the top surface there’s about 2.7 mm of room on either side of the ball. The curved entrance narrows enough for the Top to carry the ball briefly. Those measurements assume a rigid ball and square edges.
+I’ve moved each rail out by 2 mm on both the middle and bottom sheets. The edges line up all the way into the pockets. The ball sits lower on the straight and needs about 10% more turns to cover the same distance if it rolls without slipping. The Top carries the ball briefly at the narrow entrance to each pocket.
 
 ![The original taper shown as a dashed line beside the curved rail](Curved/Lane.svg)
+
+### Top edges
+
+I’ve rounded the edges where your hands meet the track. Use the outline and lane contour in [Top.dxf](Curved/Top.dxf) for a separate **6 mm radius roundover** on the upper face. Follow the rails right around both pockets. Leave the dowel holes, E and lower edges square.
+
+The lower 6 mm of the top sheet stays straight. The 80 mm opening widens to 92 mm at the surface. In the model the ball sits just as deep in the pocket and climbs about 17.6 mm on the way out. [Compare the two cross-sections](Notes.html#contact).
 
 ## Joining tracks
 
@@ -76,7 +82,7 @@ Each magnetic track takes ten [N42 neodymium blocks](https://www.supermagnete.de
 
 ![The EigenArts E between the two dowels at one end](Stamp.png)
 
-I put the E at one end so I can tell which way round the track goes. The mark is 30 mm tall. Import the engraving drawing at the same origin and scale as the Top. Keep it as a separate shallow operation. The fine tips need a trial cut.
+I put the E at one end so I can tell which way round the track goes. The mark is 26 mm tall, leaving about 1 mm of flat wood between the tips and the rounded edges. Import the engraving drawing at the same origin and scale as the Top. Keep it as a separate shallow operation. The fine tips need a trial cut.
 
 ## Underneath the track
 
@@ -84,17 +90,17 @@ I put the E at one end so I can tell which way round the track goes. The mark is
 
 The magnets disappear inside the track when I glue it together. I want you to be able to tell which version you have just by turning it over.
 
-The [EigenArts signature](Curved/Underside-EigenArts-2mm.dxf) and [Magnets V2.0](Curved/Underside-Magnets-V2.0-2mm.dxf) are separate engravings. Each sits halfway along a 30 mm rail. Both are 2 mm deep, leaving 10 mm of the bottom sheet beneath the cuts.
+The [EigenArts signature](Curved/Underside-EigenArts-2mm.dxf) and [Magnets V2.0](Curved/Underside-Magnets-V2.0-2mm.dxf) are separate engravings. Each sits halfway along a 28 mm rail. The signature is 21 mm tall, leaving 3.5 mm on each side. Both engravings are 2 mm deep, leaving 10 mm of the bottom sheet beneath the cuts.
 
 Cut the Bottom **underside up**. The outline and dowel holes are symmetrical, so you can drill the holes and cut all three underside drawings in one setup. Use the Bottom drawing’s origin, with the E end at Y = 0. Import at full scale without mirroring. Keep the centres of the letters and numbers intact. Try the fine strokes on scrap first.
 
-**For a track without magnets**, use one Top and two copies of the Bottom. The second Bottom replaces the slotted Middle. Skip the magnets and the “Magnets V2.0” engraving. You can still add the signature to the outer face. The tracks can sit alongside each other without clicking together.
+**For a track without magnets**, cut one Top and two copies of the Bottom. Use one copy as the middle sheet. Cut the foot recesses and signature on the underside only and leave off the “Magnets V2.0” engraving.
 
 ### Grip on the table
 
 I want the track to stay put when you roll the ball. There’s room for four self-adhesive feet along each rail, with the lettering between the two inner ones.
 
-Pocket all eight circles in the [feet drawing](Curved/Underside-Feet-2mm.dxf) to **2 mm deep** on the outer face of the Bottom only. Each recess is 16.4 mm across. The centres are 16 mm in from either long edge, at 40, 333⅓, 626⅔ and 920 mm from the E end.
+Pocket all eight circles in the [feet drawing](Curved/Underside-Feet-2mm.dxf) to **2 mm deep** on the outer face of the Bottom only. Each recess is 16.4 mm across. The centres are 14 mm in from either long edge, at 40, 333⅓, 626⅔ and 920 mm from the E end.
 
 I’ve allowed for eight [3M Bumpon SJ6115 feet](https://www.3mdeutschland.de/3M/de_DE/p/d/v000057481/). At 15.9 mm across and 4.75 mm high, they would stand 2.75 mm proud before compression. Switch to **Inspect** to see the empty recesses.
 

@@ -55,7 +55,11 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
   }
   let finish, picker, finished = false, inspectBalls = true, visible = true;
   let parts, lanes, meshes = [], direction;
-  const pocket = 400, radius = 40, rollTime = 1650, beat = 500;
+  const pocket = 400, radius = 40, beat = 500;
+  const {start, rise: heights, rollingRadius, radians} = data.roll;
+  // Compare straight runs at the same spin rate as a 60 mm opening.
+  // The animation is paced, not a prediction of the time after a push.
+  const rollTime = rollingRadius ? 1650 * Math.sqrt(radius**2 - 30**2) / rollingRadius : 1650;
   let navigation, frame, nextBeat, nextLane;
 
   // A faint mould line makes the rotation of a single-colour ball visible.
@@ -64,20 +68,21 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
   const line = new T.LineBasicMaterial({color:0x301916, transparent:true, opacity:.23, depthWrite:false});
   // Both ends match. The builder measures the rise from the pocket using
   // this board's two actual profiles, including the lip of each opening.
-  const {start, rise: heights} = data.roll;
   const peak = Math.max(...heights);
-  function rise(x) {
+  function sample(values, x) {
     const t = T.MathUtils.clamp((Math.abs(x) - start) / (pocket - start), 0, 1);
-    const index = t * (heights.length - 1);
+    const index = t * (values.length - 1);
     const i = Math.floor(index);
-    return T.MathUtils.lerp(heights[i], heights[Math.ceil(index)], index - i);
+    return T.MathUtils.lerp(values[i], values[Math.ceil(index)], index - i);
   }
   function place(lane) {
     const {mesh, origin, shift, position, centre} = lane;
     mesh.position.copy(origin).addScaledVector(shift, finished ? 0 : gap.valueAsNumber / 100);
     mesh.position.x = centre + position;
-    mesh.position.z += rise(position);
-    mesh.rotation.y = position / radius;
+    mesh.position.z += sample(heights, position);
+    mesh.rotation.y = radians
+      ? Math.sign(position) * (Math.min(Math.abs(position), start) / rollingRadius + sample(radians, position))
+      : position / radius;
   }
 
   function pattern(on) {
