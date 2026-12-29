@@ -178,8 +178,7 @@ def viewer_sources(bundle, family, entries):
             names.extend(["lane-sets.html", "lane-contact.html"])
         if any(item.get("finished_view") for item in originals):
             names.extend(["finish.js", "finish-controls.html", "finish.css", "picker.js",
-                          "swatches.json", "plywood_diff_1k.jpg"])
-            bundle.write(ROOT / "Branding/EigenArts.svg", dest + "originals/EigenArts.svg")
+                          "plywood_diff_1k.jpg"])
         names.extend(item.get("notes_file", Path(item["folder"]).name + "-notes.html") for item in originals)
         for name in names:
             bundle.write(shared / name, dest + "originals/" + name)

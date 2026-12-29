@@ -26,39 +26,16 @@ def recesses(mesh, depth):
 
 
 def finish_data(model):
-    """Use the actual engraved outlines and foot centres, including the reversed underside."""
+    """Place rubber feet in the circular recesses on the underside."""
     track = "single" in model["models"]
-    feet, inks = [], {}
-    for key, depth in (("Top", 9), ("Bottom", 2)):
-        mesh = model["meshes"][key]
-        codes = bytearray(len(mesh[0]))
-        signature = []
-        for (x0, y0, x1, y1), indices in recesses(mesh, depth):
-            width, height = x1 - x0, y1 - y0
-            if key == "Bottom" and abs(width - 16.4) < .01 and abs(height - 16.4) < .01:
-                feet.append([(x0 + x1) / 2, (y0 + y1) / 2])
-            elif key == "Bottom" and y0 > 0:
-                for i in indices:
-                    codes[i] = 3  # Unpainted version lettering
-            else:
-                along = x0 + x1 if key == "Bottom" else -y0 - y1
-                signature.append((along, width * height, indices))
-        if key == "Top" or track:
-            # Reading order puts the three shapes of the E first and Arts last.
-            signature.sort(key=lambda stroke: stroke[0])
-            expected = 3 if track and key == "Top" else 11
-            if len(signature) != expected:
-                raise ValueError(f"Check the {key} signature before assigning varnish colours")
-            head = min(range(3), key=lambda n: signature[n][1])
-            for n, (_, _, indices) in enumerate(signature):
-                for i in indices:
-                    codes[i] = 2 if n == head or n >= 7 else 1
-        inks[key] = base64.b64encode(codes).decode("ascii")
+    feet = []
+    for (x0, y0, x1, y1), _ in recesses(model["meshes"]["Bottom"], 2):
+        if abs(x1 - x0 - 16.4) < .01 and abs(y1 - y0 - 16.4) < .01:
+            feet.append([(x0 + x1) / 2, (y0 + y1) / 2])
     if len(feet) != (8 if track else 10):
         raise ValueError("Check the foot recesses")
     grain = base64.b64encode((src / "plywood_diff_1k.jpg").read_bytes()).decode("ascii")
-    return dict(feet=sorted(feet), inks=inks, grain="data:image/jpeg;base64," + grain,
-                swatches=json.loads(read(src / "swatches.json")))
+    return dict(feet=sorted(feet), grain="data:image/jpeg;base64," + grain)
 
 
 def board_data(model, finished):
@@ -114,9 +91,8 @@ for dest in projects:
         if finished:
             script += "\n" + read(src / "finish.js") + "\n" + read(src / "picker.js")
             styles = read(src / "finish.css")
-            mark = src / "EigenArts.svg" if offline else src.parents[1] / "Branding/EigenArts.svg"
             picker = env.from_string(read(src / "finish-controls.html")).render(
-                logo=read(mark), site=SITE, other=other)
+                site=SITE, other=other)
         if not item.get("archive"):
             gallery = env.from_string(read(src / 'lane-sets.html')).render(
                 tracks=tracks, site=SITE, other=other,
@@ -132,9 +108,10 @@ for dest in projects:
         badge = "Original" if item.get("archive") else "Draft"
         controls = env.from_string(read(src / "juggleboard.template")).render(
             tracks=tracks, original=item.get("archive"), revision=item["revision"], picker=picker)
+        overlay = env.from_string(read(src / "ball-controls.html")).render(original=item.get("archive"))
         build_pages(folder, controls, script, board_data(json.loads(data), finished),
                     design_notes, credit=True, badge=badge,
-                    reset="Reset", overlay=read(src / "ball-controls.html"), styles=styles,
+                    reset="Reset", overlay=overlay, styles=styles,
                     label=f"3D {item['title']}. Press a lane number to roll a ball.")
     else:
         context = dict(newton=dest == "Newton", puzzle=dest == "Puzzle", info=notes[dest])

@@ -16,7 +16,7 @@ One track measures **120 × 960 × 36 mm**. The old tracks were 118 mm wide with
 
 In the viewer, tap the ball or press **1** with the track in focus. **Play** rolls it back and forth. Choose three or five tracks to see the same part repeated and send the balls off in turn.
 
-In **Inspect**, hide the ball and separate the layers to see where the magnets sit. In **Render**, try different paint and ball colours. Turn the track over to see the signature and eight rubber feet. The colours and sheen are estimates.
+In **Inspect**, tap the ball icon in the top left to show or hide layers. Try hiding the top sheet to see the magnets. Choose a layout, then switch to **Render** to try a matte board colour and a set of ball colours. A single track uses the centre ball from the set. Turn the track over to see the signature and eight rubber feet. The colours are approximate.
 
 ## Adding a Juggleboard
 

@@ -1,10 +1,9 @@
 // The assembled v2 preview shares the CAD surfaces and poses with Inspect.
 function createFinish(T, data, redraw) {
   const sheets = new Map(), balls = new Map();
-  const paint = {coat:{value:new T.Color()}, lettering:{value:new T.Color()}, accent:{value:new T.Color()}};
   const centres = Array.from({length:5}, () => new T.Vector3());
   const count = {value:0};
-  const timber = new T.MeshStandardMaterial();
+  const timber = new T.MeshStandardMaterial({roughness:.86});
   const halfWidth = {value:0};
   // Rob Tuytel, Plywood (CC0), https://polyhaven.com/a/plywood
   const grain = new T.TextureLoader().load(data.grain, () => {
@@ -19,18 +18,15 @@ function createFinish(T, data, redraw) {
   // Use the photograph on both faces. On cuts, alternate the grain at each ply.
   // Position in assembly space keeps the ball contact shading in sync during a roll.
   timber.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms,paint);
     shader.uniforms.centres = {value:centres};
     shader.uniforms.ballCount = count;
     shader.uniforms.halfWidth = halfWidth;
     const varyings = `varying vec3 assembly;
       varying vec3 localPoint;
       varying float endGrain;
-      varying float pigment;
     `;
-    shader.vertexShader = 'attribute float ink;\n' + varyings + shader.vertexShader.replace('#include <begin_vertex>', `
+    shader.vertexShader = varyings + shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
-      pigment = ink;
       assembly = (modelMatrix * vec4(position, 1.)).xyz;
       localPoint = position;
       endGrain = 1. - abs(normal.z);
@@ -39,41 +35,36 @@ function createFinish(T, data, redraw) {
       uniform vec3 centres[5];
       uniform int ballCount;
       uniform float halfWidth;
-      uniform vec3 coat, lettering, accent;
     ` + shader.fragmentShader.replace('#include <map_fragment>', `
-      // Code 3 is the recessed version label. Leave the wood exposed there.
-      if (pigment < .5 || pigment > 2.5) {
-        vec3 wood = vec3(.79, .55, .30);
-        #ifdef USE_MAP
-          // Each separate piece has its own strip of veneer.
-          vec3 origin = assembly - localPoint;
-          vec2 uv = (assembly.xy + vec2(origin.y * 1.73, origin.x * .21 + origin.z * 6.)) / vec2(710., 490.);
-          if (endGrain > .5) uv = vec2(assembly.x + assembly.y, assembly.z * 3.) / 490.;
-          vec3 sampleWood = texture2D(map, uv).rgb;
-          wood += (sampleWood - vec3(.286,.165,.082)) * vec3(1.05,1.20,1.35);
-        #endif
-        if (endGrain > .5) {
-          float ply = localPoint.z * .75;
-          float width = max(.01, fwidth(ply));
-          float stripe = cos(3.141593 * (ply - .5));
-          float line = 1. - smoothstep(.015,.07 + width * .5,abs(fract(ply + .5) - .5));
-          float detail = 1. - smoothstep(.35,1.5,width);
-          wood *= vec3(.81,.72,.61) * (1. + detail * (.19 * stripe - .29 * line));
-          // A slight change in tone at each glue joint, even at a distance.
-          float edge = min(localPoint.z, 12. - localPoint.z);
-          wood *= .82 + .18 * smoothstep(0., .45 + width * .7, edge);
-        } else {
-          // The slight rounding from sanding catches light along the joins.
-          vec2 toEdge = vec2(480., halfWidth) - abs(localPoint.xy);
-          float d = min(toEdge.x, toEdge.y);
-          float pixel = max(.1, fwidth(d));
-          wood *= 1. - .43 * (1. - smoothstep(0., .45 + pixel * .7, d)) / max(1., pixel);
-          wood *= 1. + .10 * (1. - smoothstep(.0, .7, abs(d - .85))) / max(1., pixel);
-        }
-        diffuseColor.rgb *= pigment > 2.5 ? wood : coat * (.86 + .18*wood.r);
+      vec3 wood = vec3(.79, .55, .30);
+      #ifdef USE_MAP
+        // Each separate piece has its own strip of veneer.
+        vec3 origin = assembly - localPoint;
+        vec2 uv = (assembly.xy + vec2(origin.y * 1.73, origin.x * .21 + origin.z * 6.)) / vec2(710., 490.);
+        if (endGrain > .5) uv = vec2(assembly.x + assembly.y, assembly.z * 3.) / 490.;
+        vec3 sampleWood = texture2D(map, uv).rgb;
+        wood += (sampleWood - vec3(.286,.165,.082)) * vec3(1.05,1.20,1.35);
+      #endif
+      if (endGrain > .5) {
+        float ply = localPoint.z * .75;
+        float width = max(.01, fwidth(ply));
+        float stripe = cos(3.141593 * (ply - .5));
+        float line = 1. - smoothstep(.015,.07 + width * .5,abs(fract(ply + .5) - .5));
+        float detail = 1. - smoothstep(.35,1.5,width);
+        wood *= vec3(.81,.72,.61) * (1. + detail * (.19 * stripe - .29 * line));
+        // A slight change in tone at each glue joint, even at a distance.
+        float edge = min(localPoint.z, 12. - localPoint.z);
+        wood *= .82 + .18 * smoothstep(0., .45 + width * .7, edge);
       } else {
-        diffuseColor.rgb *= abs(pigment - 2.) < .5 ? accent : lettering;
+        // The slight rounding from sanding catches light along the joins.
+        vec2 toEdge = vec2(480., halfWidth) - abs(localPoint.xy);
+        float d = min(toEdge.x, toEdge.y);
+        float pixel = max(.1, fwidth(d));
+        wood *= 1. - .43 * (1. - smoothstep(0., .45 + pixel * .7, d)) / max(1., pixel);
+        wood *= 1. + .10 * (1. - smoothstep(.0, .7, abs(d - .85))) / max(1., pixel);
       }
+      // Recesses use the same coat. Their shape and the lights reveal the lettering.
+      diffuseColor.rgb *= .86 + .18*wood.r;
       #ifdef USE_SHADOWMAP
         for (int i=0; i<5; i++) {
           if (i >= ballCount) break;
@@ -81,21 +72,6 @@ function createFinish(T, data, redraw) {
           diffuseColor.rgb *= .41 + .59 * smoothstep(39., 68., d);
         }
       #endif
-    `);
-    // Two overhead panels reflected in gloss. The lights stay in the room as
-    // the camera turns, so the highlight moves over the painted surface.
-    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
-      vec3 worldNormal = inverseTransformDirection(normal, viewMatrix);
-      vec3 towardEye = normalize(cameraPosition - assembly);
-      vec3 ray = reflect(-towardEye, worldNormal);
-      vec2 panel = assembly.xy + ray.xy * (1400. - assembly.z) / max(ray.z, .01);
-      float blur = 900. * roughness * roughness;
-      vec2 distanceToLight = abs(abs(panel) - vec2(640.,1360.)) - vec2(690.,94.);
-      float reflection = 1. - smoothstep(-blur,blur,max(distanceToLight.x,distanceToLight.y));
-      float fresnel = .04 + .96 * pow(1. - clamp(dot(towardEye,worldNormal),0.,1.),5.);
-      outgoingLight += vec3(1.,.99,.96) * reflection * fresnel *
-        (1. - smoothstep(.18,.76,roughness)) * smoothstep(.04,.3,ray.z) * 4.;
-      #include <opaque_fragment>
     `);
   };
 
@@ -125,18 +101,10 @@ function createFinish(T, data, redraw) {
 
   function plywood(key, source) {
     if (sheets.has(key)) return sheets.get(key);
-    // Duplicate vertices at the lips so colour stops exactly at the cut.
+    // Keep the wall normals distinct from the flat faces at each cut.
     const geo = source.toNonIndexed();
     geo.computeVertexNormals();
     if (key === 'Top') smoothRoundover(geo, source);
-    const ink = data.inks[key] && atob(data.inks[key]);
-    const index = source.index.array;
-    const codes = new Uint8Array(index.length);
-    for (let i=0; i<index.length; i+=3) {
-      const code = ink && (ink.charCodeAt(index[i]) || ink.charCodeAt(index[i+1]) || ink.charCodeAt(index[i+2]));
-      if (code) codes.fill(code, i, i+3);
-    }
-    geo.setAttribute('ink', new T.BufferAttribute(codes,1));
     geo.computeBoundingBox();
     halfWidth.value = geo.boundingBox.max.y;
     sheets.set(key, geo);
@@ -181,7 +149,7 @@ function createFinish(T, data, redraw) {
   const foot = new T.LatheGeometry(profile.map(p => new T.Vector2(...p)), 48);
   foot.rotateX(Math.PI/2);
   const rubber = new T.MeshStandardMaterial({color:0x232327,roughness:.86});
-  const pin = new T.MeshStandardMaterial({color:0xc79b69,roughness:.8,flatShading:true});
+  const pin = new T.MeshStandardMaterial({color:0xc79b69,roughness:timber.roughness,flatShading:true});
   const sphere = new T.SphereGeometry(40,64,40);
   sphere.computeBoundingBox();
   function stageBall(color) {
@@ -243,12 +211,9 @@ function createFinish(T, data, redraw) {
   }
   return {prepare, setShadows(enabled) {
     if (shadow) shadow.material.visible = enabled;
-  }, configure(lanes, {ground, blue, orange, sheen, colours}) {
-    paint.coat.value.set(ground);
-    paint.lettering.value.set(blue);
-    paint.accent.value.set(orange);
-    pin.color.set(ground);
-    timber.roughness = pin.roughness = sheen === 'gloss' ? .24 : .68;
+  }, configure(lanes, {ground, colours}) {
+    timber.color.set(ground);
+    pin.color.copy(timber.color);
     count.value = lanes.length;
     lanes.forEach(({mesh}, i) => {
       centres[i] = mesh.position;

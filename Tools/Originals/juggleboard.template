@@ -2,25 +2,18 @@
 <small>{{ 'Original DXF' if original else 'Physical test pending' }}</small>
 <h2>{{ revision }}</h2>
 <div id="controls">
-{% if tracks %}<label for="mode">{{ 'View' if original else 'Layout' }}</label>
-<select id="mode"></select>
+{% if tracks %}<div data-only="inspect"><label for="mode">{{ 'View' if original else 'Layout' }}</label>
+<select id="mode"></select></div>
 {% endif %}
+{{ picker }}
 <p>Tap a ball to roll it to the opposite pocket. Tap it again to send it back.</p>
 <div data-only="inspect">
 <p id="pattern"></p>
 <label for="amount">Separate layers <output id="gap" for="amount">0 mm</output></label>
 <input id="amount" type="range" min="0" max="{{ 100 if tracks and original else 300 }}" step="1" value="0"{% if tracks and original %} data-connectors{% endif %}>
-{% if not original %}
-<fieldset class="parts"><legend>Visible parts</legend>
-{% for key, name in [('Top','Top'),('Middle','Middle'),('Bottom','Bottom'),('magnet','Magnets'),('dowel','Dowels')] %}
-<label><input type="checkbox" data-part="{{ key }}" checked>{{ name }}</label>
-{% endfor %}
-</fieldset>
-{% endif %}
 {% if tracks %}<p id="note"></p>
 {% endif %}
 </div>
-{{ picker }}
 </div>
 {% if not original %}<div data-only="inspect"><hr>
 {% endif %}

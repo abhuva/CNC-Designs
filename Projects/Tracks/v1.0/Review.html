@@ -156,13 +156,18 @@ header:has(.related) .pages{flex-shrink:0;white-space:nowrap}
 <div id="stage">
   <canvas id="canvas" tabindex="0" aria-label="3D Tracks. Press a lane number to roll a ball. Arrow keys rotate. Shift + arrow keys pan. Plus and minus zoom."></canvas>
   <img id="fallback" hidden src="Overview.png" alt="Tracks model">
-<div class="stage-tools" role="group" aria-label="Stageballs">
-  <button type="button" id="show" data-only="inspect" aria-label="Show balls" aria-pressed="true" title="Hide balls">
+<div class="stage-tools" role="group" aria-label="Layers and playback">
+  <div data-only="inspect" id="visibility">
+  <button type="button" id="show"
+aria-label="Show balls" aria-pressed="true" title="Hide balls"
+>
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
       <circle cx="12" cy="12" r="9.5"/>
       <path d="M6.5 10a6 6 0 0 1 4-3.8M4 17c7 1.8 14-4.1 15-11.2"/>
     </svg>
   </button>
+
+  </div>
   <button type="button" id="play" aria-label="Play pattern" title="Play pattern">
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
       <path d="M6 4.7Q6 2.8 7.7 3.8L20 11Q21.7 12 20 13L7.7 20.2Q6 21.2 6 19.3Z"/>
@@ -229,19 +234,18 @@ function createLighting(T, renderer, scene, redraw) {
 <small>Original DXF</small>
 <h2>Modular v1.0</h2>
 <div id="controls">
-<label for="mode">View</label>
-<select id="mode"></select>
+<div data-only="inspect"><label for="mode">View</label>
+<select id="mode"></select></div>
+
 
 <p>Tap a ball to roll it to the opposite pocket. Tap it again to send it back.</p>
 <div data-only="inspect">
 <p id="pattern"></p>
 <label for="amount">Separate layers <output id="gap" for="amount">0 mm</output></label>
 <input id="amount" type="range" min="0" max="100" step="1" value="0" data-connectors>
-
 <p id="note"></p>
 
 </div>
-
 </div>
 
 <hr><small>Lane dimensions</small>
@@ -597,13 +601,38 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
 
   const target = new T.Vector3(), bounds = new T.Box3();
   const mode = $('mode');
-  const gap = $('amount'), balls = $('show'), play = $('play');
+  const gap = $('amount'), show = $('show'), panel = $('layer-panel'), play = $('play');
   const groups = new Map();
   for (const input of document.querySelectorAll('input[data-part]')) {
     groups.set(input.dataset.part, input);
     input.onchange = update;
   }
-  let finish, picker, finished = false, inspectBalls = true, visible = true;
+  function expand(open) {
+    panel.hidden = !open;
+    show.setAttribute('aria-expanded', String(open));
+  }
+  if (panel) {
+    show.onclick = () => expand(panel.hidden);
+    const visibility = $('visibility');
+    function dismiss(event) {
+      if (!panel.hidden && !visibility.contains(event.target)) expand(false);
+    }
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    visibility.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !panel.hidden) {
+        expand(false);
+        show.focus();
+      }
+    });
+  } else {
+    // The original two-sheet drawings have only a ball toggle.
+    show.onclick = () => {
+      show.setAttribute('aria-pressed', String(!visible));
+      update();
+    };
+  }
+  let finish, picker, finished = false, visible = true;
   let parts, lanes, meshes = [], direction;
   const pocket = 400, radius = 40, beat = 500;
   const {start, rise: heights, rollingRadius, radians} = data.roll;
@@ -680,6 +709,10 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
     display.renderBounds(bounds, target, Math.max(1300, bounds.max.x - bounds.min.x));
   }
   function update() {
+    visible = finished || (panel ? groups.get('ball').checked : show.getAttribute('aria-pressed') === 'true');
+    if (!panel) show.title = visible ? 'Hide balls' : 'Show balls';
+    play.hidden = !visible;
+    if (!visible) pattern(false);
     const t = finished ? 0 : gap.valueAsNumber/100;
     $('gap').textContent = gap.hasAttribute('data-connectors') ? gap.value+'%' : Number((40*t).toFixed(1))+' mm';
     gap.setAttribute('aria-valuetext',$('gap').textContent);
@@ -701,13 +734,6 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
     bounds.getCenter(target);
     draw();
   }
-  function showBalls(show) {
-    visible = show;
-    balls.setAttribute('aria-pressed', String(show));
-    balls.title = show ? 'Hide balls' : 'Show balls';
-    play.hidden = !show;
-    if (!show) pattern(false);
-  }
   function reset() {
     pattern(false);
     cancelAnimationFrame(frame);
@@ -716,14 +742,14 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
     display.resetPan();
     if (!finished) {
       gap.value = 0;
-      inspectBalls = true;
+      if (panel) expand(false);
+      else show.setAttribute('aria-pressed', 'true');
       for (const input of groups.values()) input.checked = true;
     }
     for (const lane of lanes) {
       lane.start = null;
       lane.position = lane.origin.x - lane.centre;
     }
-    showBalls(true);
     const [x,y,z] = direction;
     orbit.yaw = Math.atan2(x,-y);
     orbit.pitch = Math.atan2(z,Math.hypot(x,y));
@@ -754,20 +780,13 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
     finished = view === 'render';
     if (finished) {
       finish ??= createFinish(T, data.finish, draw);
-      picker ??= createPicker($, data.finish.swatches, update);
+      picker ??= createPicker($, update);
     }
-    picker?.activate(finished);
-    showBalls(finished || inspectBalls);
+    expand(false);
     update();
   }
 
   play.onclick = () => pattern(nextBeat == null);
-  balls.onclick = () => {
-    if (finished) return;
-    inspectBalls = !inspectBalls;
-    showBalls(inspectBalls);
-    update();
-  };
   gap.oninput = update;
   const ray = new T.Raycaster(), pointer = new T.Vector2();
   function pick(e) {

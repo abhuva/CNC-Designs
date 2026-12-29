@@ -1,29 +1,9 @@
 <div id="options" data-only="render" hidden>
-<small>HORNBACH · PU Acryllack</small>
-<div class="field"><label for="coat">Colour</label><select id="coat"></select></div>
-<div class="field" id="customRow" hidden><label for="custom">Custom tint</label><input id="custom" type="color" value="#c0cfbe"></div>
-<div class="field"><label for="sheen">Finish</label><select id="sheen"><option value="satin">Seidenmatt · Satin</option><option value="gloss">Glänzend · Gloss</option></select></div>
-<div class="field"><label for="ink">Engraving</label><select id="ink"></select></div>
-<p id="reading"><a id="product" target="_blank" rel="noopener"></a></p>
-<div id="strip"><div id="mark">{{ logo }}</div><div id="dots"></div></div>
-<small><a target="_blank" rel="noopener" href="https://playjuggling.com/products/contact-stage-balls-80-mm-150-gr">PLAY · 80 mm ↗</a></small>
-<div class="field"><label for="outer">Outside</label><select id="outer"></select></div>
-<div class="field"><label for="inner">Inside</label><select id="inner"></select></div>
-<div class="field"><label for="middle">Centre</label><select id="middle"></select></div>
-<div id="grey"><label><input id="mono" type="checkbox"> Greyscale</label><label><input id="table" type="checkbox"> Light wood table</label></div>
-<button id="compare">Compare all coatings</button>
-<dialog id="chart" aria-labelledby="chartTitle">
-<div class="row"><h2 id="chartTitle">Compare colours</h2><form method="dialog"><button>Close</button></form></div>
-<p>Each row shows the full logo, a single colour and your balls. Choose a logo to try that combination on the model.</p>
-<div id="list"></div>
-<p>Approximate screen colours. Check real paint samples and balls together in the room where you play.</p>
-</dialog>
-<details><summary>Compare the shades</summary>
-<p>Estimated lightness from the centre of each product photo, ordered from dark to light. Fluorescence, reflections and glow vary with the lighting.</p>
-<div id="values"></div>
-</details>
-<div id="manual">
-<p>Colours and sheen are estimates. Check custom tints with the mixing service.</p>
-<p><a id="companion" href="{{ site }}files/{{ other }}/Review.html#render">Try these colours on {{ 'the Juggleboard' if other == 'Juggleboard' else 'Tracks' }} ↗</a></p>
-</div>
+  <label for="coat">Board colour</label>
+  <select id="coat"></select>
+  <label for="ball-set">Ball colours</label>
+  <select id="ball-set"></select>
+  <div id="strip" aria-hidden="true"></div>
+  <p>Matte finish. Colours are approximate.</p>
+  <p><a id="companion" href="{{ site }}files/{{ other }}/Review.html#render">Try these colours on {{ 'the Juggleboard' if other == 'Juggleboard' else 'Tracks' }} ↗</a></p>
 </div>

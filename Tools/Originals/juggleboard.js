@@ -47,13 +47,38 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
 
   const target = new T.Vector3(), bounds = new T.Box3();
   const mode = $('mode');
-  const gap = $('amount'), balls = $('show'), play = $('play');
+  const gap = $('amount'), show = $('show'), panel = $('layer-panel'), play = $('play');
   const groups = new Map();
   for (const input of document.querySelectorAll('input[data-part]')) {
     groups.set(input.dataset.part, input);
     input.onchange = update;
   }
-  let finish, picker, finished = false, inspectBalls = true, visible = true;
+  function expand(open) {
+    panel.hidden = !open;
+    show.setAttribute('aria-expanded', String(open));
+  }
+  if (panel) {
+    show.onclick = () => expand(panel.hidden);
+    const visibility = $('visibility');
+    function dismiss(event) {
+      if (!panel.hidden && !visibility.contains(event.target)) expand(false);
+    }
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    visibility.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !panel.hidden) {
+        expand(false);
+        show.focus();
+      }
+    });
+  } else {
+    // The original two-sheet drawings have only a ball toggle.
+    show.onclick = () => {
+      show.setAttribute('aria-pressed', String(!visible));
+      update();
+    };
+  }
+  let finish, picker, finished = false, visible = true;
   let parts, lanes, meshes = [], direction;
   const pocket = 400, radius = 40, beat = 500;
   const {start, rise: heights, rollingRadius, radians} = data.roll;
@@ -130,6 +155,10 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
     display.renderBounds(bounds, target, Math.max(1300, bounds.max.x - bounds.min.x));
   }
   function update() {
+    visible = finished || (panel ? groups.get('ball').checked : show.getAttribute('aria-pressed') === 'true');
+    if (!panel) show.title = visible ? 'Hide balls' : 'Show balls';
+    play.hidden = !visible;
+    if (!visible) pattern(false);
     const t = finished ? 0 : gap.valueAsNumber/100;
     $('gap').textContent = gap.hasAttribute('data-connectors') ? gap.value+'%' : Number((40*t).toFixed(1))+' mm';
     gap.setAttribute('aria-valuetext',$('gap').textContent);
@@ -151,13 +180,6 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
     bounds.getCenter(target);
     draw();
   }
-  function showBalls(show) {
-    visible = show;
-    balls.setAttribute('aria-pressed', String(show));
-    balls.title = show ? 'Hide balls' : 'Show balls';
-    play.hidden = !show;
-    if (!show) pattern(false);
-  }
   function reset() {
     pattern(false);
     cancelAnimationFrame(frame);
@@ -166,14 +188,14 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
     display.resetPan();
     if (!finished) {
       gap.value = 0;
-      inspectBalls = true;
+      if (panel) expand(false);
+      else show.setAttribute('aria-pressed', 'true');
       for (const input of groups.values()) input.checked = true;
     }
     for (const lane of lanes) {
       lane.start = null;
       lane.position = lane.origin.x - lane.centre;
     }
-    showBalls(true);
     const [x,y,z] = direction;
     orbit.yaw = Math.atan2(x,-y);
     orbit.pitch = Math.atan2(z,Math.hypot(x,y));
@@ -204,20 +226,13 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
     finished = view === 'render';
     if (finished) {
       finish ??= createFinish(T, data.finish, draw);
-      picker ??= createPicker($, data.finish.swatches, update);
+      picker ??= createPicker($, update);
     }
-    picker?.activate(finished);
-    showBalls(finished || inspectBalls);
+    expand(false);
     update();
   }
 
   play.onclick = () => pattern(nextBeat == null);
-  balls.onclick = () => {
-    if (finished) return;
-    inspectBalls = !inspectBalls;
-    showBalls(inspectBalls);
-    update();
-  };
   gap.oninput = update;
   const ray = new T.Raycaster(), pointer = new T.Vector2();
   function pick(e) {
