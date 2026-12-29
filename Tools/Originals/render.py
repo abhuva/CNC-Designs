@@ -107,8 +107,10 @@ def model(data,choice):
                 if engraved:
                     mesh.materials.append(materials['Walnut' if key == 'Bottom' else 'Honey'])
                 for f in mesh.polygons:
-                    if abs(f.normal.z)<.1: f.material_index=1
-                    elif engraved and 0 < f.center.z < 12:
+                    if engraved and key == 'Top' and .001 < f.normal.z < .9999:
+                        f.use_smooth = True  # only the swept edge, not the lettering
+                    elif abs(f.normal.z)<.1: f.material_index=1
+                    elif engraved and abs(f.normal.z) > .99 and 0 < f.center.z < 12:
                         f.material_index = 2  # exposed ply at the bottom of the stamp
             cache[key,color]=mesh
         o=obj(key,cache[key,color]);objs.append(o)
@@ -117,7 +119,7 @@ def model(data,choice):
             for face in o.data.polygons: face.use_smooth=True
             continue
         if key in ('Top', 'Bottom') and engraved:
-            # A bevel crosses the tapered lettering and leaves hairlines on the top face.
+            # The top roundover is in the mesh. Keep the recessed lettering sharp.
             continue
         mod=o.modifiers.new('Soft edge','BEVEL');mod.width=.20
         if engraved:

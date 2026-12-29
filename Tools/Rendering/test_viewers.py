@@ -137,7 +137,7 @@ def check_board_picking(browser):
                 const p = ball.position.clone().project(camera);
                 window.ballPosition = {
                     x:r.left + (1+p.x)*r.width/2, y:r.top + (1-p.y)*r.height/2,
-                    along:ball.position.x
+                    along:ball.position.x, angle:ball.rotation.y
                 };
             };
         }""")
@@ -163,6 +163,9 @@ def check_board_picking(browser):
             assert moved["along"] == ball["along"], mode
             page.mouse.click(moved["x"], moved["y"])
             page.wait_for_function("x => window.ballPosition.along === x", arg=2*centre - ball["along"], timeout=8000)
+            if folder in ("Juggleboard", "Tracks"):
+                rotation = page.evaluate("window.ballPosition.angle") - ball["angle"]
+                assert isclose(abs(rotation), 32.47, abs_tol=.01), mode
     page.close()
 
 
@@ -298,6 +301,26 @@ def check_lane_sets(browser):
     for folder, mode, width in (("Juggleboard", "compact", 600), ("Tracks", "single", 120)):
         model = json.loads((PROJECTS / folder / "view.json").read_bytes())
         parts = model["models"][mode]
+        # The parallel run ends 250 mm from the centre. Check both R6 arcs
+        # in the exported mesh, including the tangent points on either face.
+        top = model["meshes"]["Top"][0]
+        for side in (-1, 1):
+            arc = [(side*y, z) for x, y, z in top
+                   if abs(x - 250) < .01 and 40 <= side*y <= 46 and z >= 6]
+            assert (40, 6) in arc and (46, 12) in arc and len(arc) > 2
+            assert all(isclose((y-46)**2 + (z-6)**2, 36, abs_tol=.001) for y, z in arc)
+        assert isclose(max(model["roll"]["rise"]), 17.57, abs_tol=.01)
+        roll = model["roll"]
+        assert isclose(roll["rollingRadius"], 24)
+        assert isclose(roll["rise"][0], 4.63508) and roll["rise"][-1] == 0
+        assert len(roll["radians"]) == len(roll["rise"])
+        assert all(b > a for a, b in zip(roll["radians"], roll["radians"][1:]))
+        # All through-cut vertices at the glue joint must coincide. Only
+        # the magnet slots add extra vertices to the middle sheet.
+        bottom = {(x, y) for x, y, z in model["meshes"]["Bottom"][0] if z == 12}
+        middle = {(x, y) for x, y, z in model["meshes"]["Middle"][0] if z == 0}
+        assert bottom < middle
+        assert all((x, y) in bottom for x in (-250, 250) for y in (-32, 32))
         for side in (-1, 1):
             magnets = [pose for _, _, pose, _, role, _ in parts
                        if role == "magnet" and pose[1][3] == side * (width / 2 - 5.5)]
@@ -326,8 +349,17 @@ def check_lane_sets(browser):
         page.goto(preview)
         other = "Tracks" if folder == "Juggleboard" else "Juggleboard"
         assert gallery.locator("[data-companion]").get_attribute("href") == f"{SITE}files/{other}/Notes.html#lanes"
+        page.goto((PROJECTS / folder / "Notes.html").as_uri() + "#contact")
+        for drawing, opening, gap, clearance in (("Straight", 64, 3.40, 8), ("Pocket", 70, 1.90, 3.36)):
+            path = f"Curved/{drawing}.svg"
+            diagram = page.locator(f'#contact a[href="{path}"] img[src="{path}"]')
+            diagram.evaluate("img => img.decode()")
+            svg = (PROJECTS / folder / path).read_text(encoding="utf-8")
+            for value in (opening, f"{gap:.2f}", f"{clearance:.2f}"):
+                assert f"{value} mm" in svg and f"{value} mm" in diagram.get_attribute("alt")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
         page.goto((PROJECTS / folder / "v1.0/Notes.html").as_uri())
-        assert not gallery.count()
+        assert not gallery.count() and not page.locator("#contact").count()
     page.close()
 
 

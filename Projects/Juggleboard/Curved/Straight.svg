@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 824" font-family="system-ui,sans-serif" fill="#163734">
+  <title>On the straight · Ø80 mm ball</title>
+  <desc>The middle sheet supports the ball across a 64 mm opening.
+  The nearest part of the top sheet is 3.40 mm from the ball.
+  Without feet the ball clears the table by 8.00 mm.</desc>
+  <defs>
+    <!-- Local coordinates in mm, positive upwards from the supporting edge. -->
+    <pattern id="ply" patternUnits="userSpaceOnUse" width="4" height="3">
+      <rect width="4" height="3" fill="#eed4ad"/>
+      <path d="M0 .45H4" stroke="#ddba89" stroke-width=".34"/>
+    </pattern>
+    <g id="rail" stroke="#75593b" stroke-width=".32" stroke-linejoin="round">
+      <path d="M32.0 -24H85V-12H32.0Z" fill="url(#ply)"/>
+      <path d="M32.0 -12H85V0H32.0Z" fill="#e2b77f"/>
+      <path d="M40.0 0H85V12H46.0A6.0 6.0 0 0 1 40.0 6.0Z" fill="url(#ply)"/>
+    </g>
+    <circle id="touch" cx="32.0" r="1.85" fill="#e9551b" stroke="#fff" stroke-width=".55"/>
+    <g id="section">
+      <use href="#rail"/><use href="#rail" transform="scale(-1 1)"/>
+      <circle cy="24.0" r="40" fill="#cfeae3" stroke="#12695f" stroke-width=".48"/>
+      <path d="M-32.0 0L0 24.0L32.0 0" fill="none" stroke="#598e82" stroke-width=".34" stroke-dasharray="1.4 1.1"/>
+    </g>
+    <clipPath id="detail"><rect y="542" width="600" height="282"/></clipPath>
+  </defs>
+  <rect width="600" height="824" fill="#f8f5ed"/>
+  <text x="26" y="46" font-weight="650" font-size="30">On the straight</text>
+  <g transform="translate(300 373) scale(4.25 -4.25)">
+    <use href="#section"/>
+    <path d="M-32.0 0H32.0" stroke="#b53f10" stroke-width=".48"/>
+    <use href="#touch"/><use href="#touch" transform="scale(-1 1)"/>
+  </g>
+  <g text-anchor="middle" font-size="23" font-weight="600">
+    <text x="300" y="245.0">Ø80 mm</text>
+    <path d="M290 271.0h20m-10 -10v20" stroke="#12695f" stroke-width="2.5"/>
+    <text x="300" y="361" fill="#98330e">64 mm</text>
+    <g font-size="21" fill="#563e28">
+      <text x="64" y="355">Top</text>
+      <text x="64" y="406">Middle</text>
+      <text x="64" y="457">Base</text>
+    </g>
+  </g>
+  <g stroke="#163734" stroke-width="2" fill="none">
+    <path d="M0 475.0H600M300 441.0V475.0m0 0v30H274"/>
+    <path d="M294 447.0l6 -6 6 6M294 469.0l6 6 6 -6"/>
+  </g>
+  <text x="262" y="513" text-anchor="end" font-weight="650" font-size="23">8.00 mm</text>
+  <text x="318" y="513" font-size="21">above the table</text>
+  <!-- Repeat the same geometry at the right shoulder, aligned on the roundover. -->
+  <g clip-path="url(#detail)">
+    <rect y="542" width="600" height="282" fill="#fffdf8"/>
+    <g transform="translate(-290.0 767) scale(14 -14)">
+      <use href="#section"/>
+      <path d="M37.24971118823014 9.424026056779512L40.41254332176548 8.186396091483074" stroke="#125bb7" stroke-width=".36"/>
+    </g>
+    <circle cx="158.0" cy="767" r="9" stroke="white" stroke-width="2.5" fill="#e9551b"/>
+    <g fill="none" stroke-width="2.4">
+      <path d="M253.63578156996934 643.7270449621619L332 662H352" stroke="#125bb7"/>
+      <path d="M166.0 767L332 739H352" stroke="#a73a10"/>
+    </g>
+    <g font-size="22" font-weight="600">
+      <text x="574" y="579" text-anchor="end" fill="#34564f" font-size="20">Right rail · 6 mm radius</text>
+      <text x="364" y="670" fill="#163f75">3.40 mm gap</text>
+      <text x="364" y="747" fill="#8a2c09">Contact</text>
+    </g>
+  </g>
+</svg>

@@ -175,7 +175,7 @@ def viewer_sources(bundle, family, entries):
         names = ["viewer.py", "viewer.template", "viewer.js", "juggleboard.template", "juggleboard.js",
                  "ball-controls.html"]
         if any(item["folder"] in ("Juggleboard", "Tracks") for item in originals):
-            names.append("lane-sets.html")
+            names.extend(["lane-sets.html", "lane-contact.html"])
         if any(item.get("finished_view") for item in originals):
             names.extend(["finish.js", "finish-controls.html", "finish.css", "picker.js",
                           "swatches.json", "plywood_diff_1k.jpg"])

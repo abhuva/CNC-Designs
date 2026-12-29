@@ -4,9 +4,11 @@ from pathlib import Path
 
 import ezdxf
 from ezdxf.math import Vec3
+from jinja2 import Environment, StrictUndefined
 
 
 FILLET = 15  # mm, in the plane of the sheet
+LOWER_LANE_WIDTH = 64  # Same cut through the middle and bottom sheets.
 MAGNET = (20, 5, 10)  # parallel to edge, through pole axis, vertical
 WALL = 3
 
@@ -71,6 +73,24 @@ def endpoint(point):
     return tuple(point.round(6))
 
 
+def lower_rail_point(point):
+    """Move a point on the parallel run out from its lane centre."""
+    centre = 60 + 120 * round((point.x - 60) / 120)
+    assert math.isclose(abs(point.x - centre), 30)
+    return Vec3(centre + math.copysign(LOWER_LANE_WIDTH / 2, point.x - centre), point.y)
+
+
+def lower_rail_curve(controls):
+    """Widen the start of the cubic without moving the R15 fillet at its end."""
+    start, _, handle, end = controls
+    wide = lower_rail_point(start)
+    # Extend the last handle along the existing tangent back to the new rail.
+    # The first three points stay collinear for zero curvature at the straight.
+    handle = end + (handle - end) * ((wide.x - end.x) / (handle.x - end.x))
+    handle = Vec3(wide.x, handle.y)
+    return [wide, wide.lerp(handle), handle, end]
+
+
 def curved_sheet(original: Path, output: Path, *, track=False):
     # Keep DXF timestamps and file IDs stable on repeated builds.
     fixed = ezdxf.options.write_fixed_meta_data_for_testing
@@ -109,6 +129,7 @@ def single_track(source):
 
 
 def write_sheet(original, output, track):
+    lower = output.stem in ("Middle", "Bottom")
     source = ezdxf.readfile(original)
     layout = single_track(source.modelspace()) if track else source.modelspace()
     drawing = ezdxf.new("R2000", units=source.units)
@@ -136,6 +157,8 @@ def write_sheet(original, output, track):
                 assert round(start.y, 6) in (230, 730)
                 pocket, angle = arcs[endpoint(tip)]
                 controls, hub, contact = transition(start, tip, pocket)
+                if lower:
+                    controls = lower_rail_curve(controls)
                 pocket.dxf.set(angle, (contact - pocket.dxf.center).angle_deg)
                 sheet.add_open_spline(controls, degree=3)
                 a = (controls[-1] - hub).angle_deg
@@ -145,6 +168,8 @@ def write_sheet(original, output, track):
                 sheet.add_arc(hub, FILLET, a, b)
                 mouths.append((start, tip, contact))
             else:
+                if lower and math.isclose(abs(a.y - b.y), 500):
+                    a, b = lower_rail_point(a), lower_rail_point(b)
                 # The Bottom drawing repeats one outside edge.
                 key = tuple(sorted((endpoint(a), endpoint(b))))
                 if key not in seen:
@@ -170,7 +195,7 @@ def write_sheet(original, output, track):
     assert len(curves) == len(rounds) == len(mouths)
     for curve, arc, (start, _, contact) in zip(curves, rounds, mouths):
         points = Vec3.list(curve.control_points)
-        assert points[0].isclose(start)
+        assert points[0].isclose(lower_rail_point(start) if lower else start)
         assert points[0].x == points[1].x == points[2].x
         assert {endpoint(arc.start_point), endpoint(arc.end_point)} == {endpoint(points[-1]), endpoint(contact)}
         assert abs((points[-1] - points[-2]).dot(points[-1] - arc.dxf.center)) < 1e-7
@@ -179,6 +204,29 @@ def write_sheet(original, output, track):
         assert 0 < (arc.dxf.end_angle - arc.dxf.start_angle) % 360 < 90
     if output.stem == "Top":
         comparison(output.with_name("Lane.svg"), curves[0].control_points, *mouths[0][1:])
+
+
+def lane_sections(folder, radius, thickness, roundover, straight, pocket, top_gap):
+    """Draw the nominal transverse sections at the two resting heights."""
+    template = Environment(undefined=StrictUndefined, keep_trailing_newline=True,
+                           trim_blocks=True, lstrip_blocks=True).from_string(
+        Path(__file__).with_name("lane-section.svg").read_text(encoding="utf-8"))
+    cx, cy = top_gap + roundover, thickness - roundover
+    for name, title, half in (("Straight", "On the straight", straight), ("Pocket", "In the pocket", pocket)):
+        # Origin at the centre of the opening, level with the middle sheet's top face.
+        height = math.sqrt(radius**2 - half**2)
+        # The shortest gap lies on the line joining the two circle centres.
+        assert height > cy
+        distance = math.hypot(cx, height - cy)
+        gap = distance - radius - roundover
+        assert gap > 0
+        dx, dy = cx / distance, (height - cy) / distance
+        svg = template.render(
+            title=title, r=radius, t=thickness, rounding=roundover, cx=cx, cy=cy, half=half, top=top_gap,
+            h=height, clearance=2*thickness + height - radius, gap=gap,
+            near_x=radius * dx, near_y=height - radius * dy,
+            rail_x=cx - roundover * dx, rail_y=cy + roundover * dy)
+        (folder / f"{name}.svg").write_text(svg, encoding="utf-8", newline="\n")
 
 
 def comparison(file, controls, tip, contact):
