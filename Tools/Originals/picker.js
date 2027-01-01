@@ -1,12 +1,5 @@
 // Approximate screen colours. Ball sets run from the outer lane to the centre.
 function createPicker($, update) {
-  const paints = new Map([
-    ['9001', ['Cream white', '#fffae6']],
-    ['red', ['Pastel red', '#e7a19a']],
-    ['green', ['Pastel green', '#b2cdb5']],
-    ['blue', ['Pastel blue', '#aacbe2']],
-    ['yellow', ['Pastel yellow', '#f3df9e']]
-  ]);
   const ball = {Pink:'#f44a66', Blue:'#1c68ba', Green:'#01b949', White:'#e5e5e5',
     Teal:'#019b83', Orange:'#f27327', Yellow:'#dede2e', Red:'#c32929'};
   const sets = new Map([
@@ -18,14 +11,13 @@ function createPicker($, update) {
   const query = new URLSearchParams(location.search);
   const companion = new URL($('companion').href);
   const coat = $('coat'), set = $('ball-set'), strip = $('strip');
-  for (const [key, [name]] of paints) coat.add(new Option(name, key));
+  const boardColour = createPaint(coat, update, query.get('coat'));
   for (const [key, names] of sets) set.add(new Option(names.join(' · '), key));
-  if (paints.has(query.get('coat'))) coat.value = query.get('coat');
   if (sets.has(query.get('balls'))) set.value = query.get('balls');
-  coat.onchange = set.onchange = update;
+  set.onchange = update;
 
   function selection(count) {
-    const ground = paints.get(coat.value)[1];
+    const ground = boardColour();
     const [a,b,c] = sets.get(set.value);
     const names = {1:[c], 3:[b,c,b], 4:[a,b,b,a], 5:[a,b,c,b,a]}[count];
     const colours = names.map(name => ball[name]);

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -65 1000 565" role="img" aria-labelledby="title">
+<title id="title">Pendulum at both catches and at the bottom of the swing</title>
+<rect x="-500" y="-65" width="1000" height="565" fill="#faf8f1"/>
+<g fill="#e1ceb1" stroke="#ad9374" stroke-width="2">
+<rect x="-480" y="428" width="960" height="36" rx="6"/>
+<path d="M-164 428 L-26 0 A26 26 0 0 1 26 0 L164 428 H90 L16 86 A16 16 0 0 0 -16 86 L-90 428Z"/>
+</g>
+<g fill="none" stroke="#2b5961" stroke-width="3">
+<path d="M-322.2582765394419 201.36932040861785 A380 380 0 0 0 322.2582765394419 201.36932040861785" stroke-dasharray="9 7"/>
+<path d="M-322.2582765394419 201.36932040861785 L0 0 L322.2582765394419 201.36932040861785 M0 0V380" stroke-width="8"/>
+<path d="M-322.2582765394419 -12 H-46 M46 -12 H322.2582765394419 M-322.2582765394419 -23 V201.36932040861785 M322.2582765394419 -23 V201.36932040861785" stroke-width="2"/>
+<path d="M-87.34895390411188 54.58168421602011 A103 103 0 0 0 0 103"/>
+<path d="M0 422.0 l175 -78 h35" stroke-width="2"/>
+</g>
+<g fill="#f58938" stroke="#b6551a" stroke-width="3">
+<circle cx="-322.2582765394419" cy="201.36932040861785" r="36"/><circle cx="322.2582765394419" cy="201.36932040861785" r="36"/>
+<circle cy="380" r="36" fill="#f8d7af"/>
+</g>
+<g fill="#18383e" font-family="system-ui,sans-serif" font-size="29" text-anchor="middle" font-weight="600">
+<circle r="10"/>
+<text y="-29">645 mm</text><text x="-84" y="146">58°</text>
+<text x="226" y="352.0" text-anchor="start">12 mm gap</text>
+</g></svg>

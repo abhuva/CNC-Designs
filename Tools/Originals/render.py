@@ -54,6 +54,7 @@ materials={
  'Ground':mat('Ground',(.64,.69,.72)),
  'Blue':mat('Blue',(.018,.21,.53)),
  'Steel':mat('Steel',(.43,.51,.55)),
+ 'Bar':mat('Bar',(.12,.17,.22)),
  'Honey':mat('Honey',(.57,.26,.092),True),
  'Maple':mat('Maple',(.79,.514,.264),True),
  'Walnut':mat('Walnut',(.25,.095,.03),True),
@@ -164,8 +165,8 @@ def juggleboard(data, fast, *, joined=False):
 
 def lane_sets():
     """Use the two complete magnetic assemblies, keeping the E ends together."""
-    board = projects / 'Juggleboard'
-    tracks = projects / 'Tracks'
+    board = projects / 'Magnets-Juggleboard'
+    tracks = projects / 'Magnets-Tracks'
     compact = json.loads((board / 'view.json').read_bytes())
     modular = json.loads((tracks / 'view.json').read_bytes())
     scene.render.image_settings.file_format = 'WEBP'
@@ -273,14 +274,14 @@ def render(data,choice,direction,w,h,margin,filename,fast):
     b.ops.render.render(write_still=True)
     for o in objs: b.data.objects.remove(o,do_unlink=True)
 if __name__=='__main__':
-    for folder in ['Juggleboard','Juggleboard/v1.0','Tracks','Tracks/v1.0','Puzzle','Newton','Domino-Board/Originals']:
+    for folder in ['Magnets-Juggleboard','Magnets-Tracks','Juggleboard','Juggleboard/v1.0','Tracks','Tracks/v1.0','Puzzle','Newton','Domino-Board/Originals']:
         if folder not in sys.argv and 'all' not in sys.argv:continue
         out=projects/folder
         cache.clear()
         data=json.loads((out/'view.json').read_bytes())
         if data['name'] in ('Juggleboard', 'Tracks'):
             juggleboard(data, 'fast' in sys.argv)
-            if folder == 'Tracks':
+            if folder == 'Magnets-Tracks':
                 juggleboard(data, 'fast' in sys.argv, joined=True)
             continue
         key=next(iter(data['views']))

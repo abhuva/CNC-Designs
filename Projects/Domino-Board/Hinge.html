@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Domino board • Plain disc fit</title>
 <style>
@@ -12,9 +12,9 @@ dl{display:grid;grid-template-columns:1fr auto;gap:6px;margin:15px 0 0}dd{font-w
 .controls{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:13px 0}
 #risk{min-height:3em;font-weight:600} @media(max-width:770px){main{grid-template-columns:1fr}svg{max-height:44vh}button{padding:7px;font-size:14px}}
 </style>
-<header><small>DOMINO BOARD &nbsp; / &nbsp; R04 &nbsp; / &nbsp; ONE SIDE OF A CARD</small><a href="Review.html">3D assembly</a></header>
+<header><small>DOMINO BOARD &nbsp; / &nbsp; <span id="revision">R06</span> &nbsp; / &nbsp; ONE SIDE OF A CARD</small><a id="assembly" href="Review.html">3D assembly</a></header>
 <h1>How much of the disc stays in the rail?</h1>
-<div class="row"><button id="review">R04 · Set back 2.5 mm</button><button id="ten">10 mm · Flush at shoulder</button><button id="twelve">12 mm · Flush at shoulder</button></div>
+<div class="row"><button id="review">R06 · Set back 2.5 mm</button><button id="ten">10 mm · Flush at shoulder</button><button id="twelve">12 mm · Flush at shoulder</button></div>
 <main><div>
 <svg viewBox="0 0 510 400" role="img" aria-label="Section along the hinge axis showing disc engagement with the right rail and the clearance to the next card">
 <defs><pattern id="dash" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#e1c093"/><path d="M0 0V7" stroke="#c6a678" stroke-width="1"/></pattern></defs>
@@ -49,18 +49,36 @@ dl{display:grid;grid-template-columns:1fr auto;gap:6px;margin:15px 0 0}dd{font-w
 <div class="row"><button id="away">Away</button><button id="centre">Centre</button><button id="toward">Towards rail</button></div>
 <dl><dt>Overlap on this side</dt><dd id="eng"></dd><dt>Minimum on either side</dt><dd id="min"></dd><dt>Worst clearance to next card</dt><dd id="freegap"></dd></dl>
 <p id="risk"></p></div></main>
-<footer><strong>Fixed in the R04 drawing</strong> &nbsp; Ø19 mm disc in a Ø20 mm hole. This gives 0.5 mm radial clearance when centred. The disc rotates with the ear. Offset half-holes can still pinch the disc.<p>Other settings compare width and positioning only. Each assumes the ear ends flush with the outer face of the disc. Overlap measures the width inside the rail. Actual pressure and contact area depend on the fit and load.</p></footer>
+<footer><strong id="drawing">R06 uses a Ø39 mm disc in a Ø40 mm hole.</strong> This gives 0.5 mm radial clearance when centred. The disc rotates with the ear. Check that the disc turns freely after finishing the bore.<p>Other settings compare width and positioning only. Each assumes the ear ends flush with the outer face of the disc. Overlap measures the width inside the rail. Actual pressure and contact area depend on the fit and load.</p></footer>
 <script>
 const $=id=>document.getElementById(id),set=(id,k,v)=>$(id).setAttribute(k,v),mm=x=>x.toFixed(2)+' mm';
+const previous=location.search==='?r04';
+const scale=previous?11:6.5;
+if(previous){
+ $('revision').textContent='R04';
+ $('review').textContent='R04 · Set back 2.5 mm';
+ $('drawing').textContent='R04 uses a Ø19 mm disc in a Ø20 mm hole.';
+ $('assembly').href='Review.html#frame';
+}else{
+ const height=(id,y,h)=>{set(id,'y',y);set(id,'height',h)};
+ height('top',44,156-20*scale);
+ height('bottom',200+20*scale,146-20*scale);
+ height('hub',200-19.5*scale,39*scale);
+ height('ear',200-7*scale,14*scale);
+ height('body',45,155+7*scale);
+ height('next',252,65);
+ height('warning',252,65);
+ set('rail','y',64);
+}
 function update(){
  const t=+$('th').value,f=+$('free').value,g=+$('set').value,d=+$('shift').value*f/100;
- const a=202+11*(d-f),b=a+g*11,c=b+11*t,e=202+11*t;
+ const a=202+scale*(d-f),b=a+g*scale,c=b+scale*t,e=202+scale*t;
  const width=(id,x,w)=>{set(id,'x',x);set(id,'width',Math.max(0,w))};
  const ol=t-Math.abs(g-f+d),mn=t-Math.max(g,Math.abs(g-2*f)),worst=g-2*f;
- width('body',20,a-20);width('ear',a,c-a);width('hub',b,11*t);width('top',202,11*t);width('bottom',202,11*t);
+ width('body',20,a-20);width('ear',a,c-a);width('hub',b,scale*t);width('top',202,scale*t);width('bottom',202,scale*t);
  set('disc','x',(b+c)/2);set('tongue','x',(b+c)/2);set('rail','x',(202+e)/2);set('outer','d','M'+e+' 40V346');
  width('next',20,182);width('warning',b,202-b);
- width('bar',Math.max(202,b),ol*11);set('amount','x',Math.max(202,b)+ol*5.5);$('amount').textContent=mm(ol);
+ width('bar',Math.max(202,b),ol*scale);set('amount','x',Math.max(202,b)+ol*scale/2);$('amount').textContent=mm(ol);
  $('mm').textContent=mm(d);$('eng').textContent=mm(ol);$('min').textContent=mm(mn)+' · '+Math.round(100*mn/t)+'%';$('freegap').textContent=mm(worst);
  $('risk').textContent=worst>0?'The disc clears the neighbouring card at both limits.':worst===0?'The disc can just touch the neighbouring card.':'The disc can extend into the next card’s path. Try moving the card away from this rail.';
  $('risk').style.color=worst>0?'#006e69':'#ac3b25';
@@ -71,4 +89,102 @@ function update(){
 }
 for(const [id,n] of [['away',-100],['centre',0],['toward',100]])$(id).onclick=()=>{$('shift').value=n;update()};
 for(const id of ['th','free','set','shift'])$(id).oninput=update;update()
+</script><style>
+#turning{margin:2em 0;border-top:1px solid #c8d6d4;padding-top:1em}
+#turning h2{line-height:1.15;letter-spacing:-.4px;margin:.45em 0}
+#turning p{max-width:76ch}
+.bearing-grid{display:grid;grid-template-columns:1fr 1fr;gap:3vw;align-items:start}
+#turning table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:16px 0}
+#turning :is(th,td){text-align:right;padding:9px 5px;border-bottom:1px solid #c8d6d4}
+#turning :is(th,td):first-child{text-align:left}
+#turning thead{font-size:.87em}
+#turning tbody tr:first-child{background:#dcece7;color:#12534a;font-weight:600}
+#turning figure{margin:0}
+#turning input{accent-color:#09605f}
+#turning .pair{display:flex;justify-content:space-between}
+#turning svg{max-height:none}
+#turning figcaption{font-size:.92em;color:#48666c}
+@media(max-width:850px){.bearing-grid{grid-template-columns:1fr}#turning table{font-size:clamp(12px,3.8vw,16px)}#turning :is(th,td){padding:8px 2px}}
+</style>
+<section id="turning">
+<small>DOMINO &nbsp; / &nbsp; R06 &nbsp; / &nbsp; ONE CARD</small>
+<h2>How much of a push does the hinge take?</h2>
+<p>I want the cards to turn easily. A smaller disc has less distance to slide for each turn. It also leaves less wood around the rectangular slot. The first row shows the size in the drawings.</p>
+<div class="bearing-grid">
+<div>
+<label class="pair" for="friction">Assumed friction coefficient <output id="mu" for="friction"></output></label>
+<input id="friction" type="range" min="0.1" max="0.6" step="0.05" value="0.3">
+<table aria-label="Comparison of disc sizes for one centred card">
+<thead><tr><th>Disc / hole<br>mm</th><th>Rim<br>mm</th><th>Torque<br>N·mm</th><th>At tip<br>mN</th><th>Pressure<br>kPa</th></tr></thead>
+<tbody id="sizes"></tbody></table>
+<p id="estimate" aria-live="polite"></p>
+<small>Rim measures the thinnest part of the disc beside a cutter relief. Pressure uses the projected area. Local pressure where the surfaces touch can be much higher.</small>
+</div>
+<figure>
+<label class="pair" for="lean">Tilt the card <output id="angle" for="lean"></output></label>
+<input id="lean" type="range" min="0" max="90" value="41" step="1">
+<svg viewBox="0 0 400 236" role="img" aria-label="A round disc keeps the axle level. A bare rectangular axle rocks up onto a corner in a square hole.">
+<rect x="4" y="6" width="392" height="191" rx="8" fill="#ede0c9"/>
+<circle cx="102" cy="101" r="80" fill="white" stroke="#825f39"/>
+<rect id="square" fill="white" stroke="#825f39"/>
+<circle cx="102" cy="103" r="78" fill="#bf8456"/>
+<path d="M12 103H388" stroke="#754622" stroke-dasharray="4 4"/>
+<g id="disc-axis"><rect x="-24" y="-28" width="48" height="56" fill="#09605f"/><path d="M0 0V-65" stroke="#fff" stroke-width="2.5"/><circle r="3" fill="white"/></g>
+<g id="bare-axis"><rect x="-24" y="-28" width="48" height="56" fill="#09605f"/><path d="M0 0V-22" stroke="#fff" stroke-width="2.5"/><circle r="3" fill="white"/></g>
+<g fill="#193e42" text-anchor="middle" font-size="15" font-weight="600">
+<text x="102" y="220">Ø39 mm disc</text><text x="295" y="220" id="lift"></text>
+</g>
+</svg>
+<figcaption>Both axles measure 12 × 14 mm. The dashed line marks their height with the card upright. The drawing holds them on the centreline so you can see the change in height.</figcaption>
+</figure>
+</div>
+<h2>Could I leave the discs out?</h2>
+<p>The axle measures 18.44 mm across the diagonal. A close rectangular hole would stop it turning. Even in a 19.44 mm square opening, the card has to climb onto a corner. Its pivot rises 2.22 mm by about 41°, then drops again. The axle can also move sideways. That changes where one card meets the next.</p>
+<details>
+<summary>How the estimates work</summary>
+<p>This comparison uses the R06 dimensions independently of the fit controls above. I used the volumes of the unpainted parts and <a href="https://puuinfo.fi/puutieto/wooden-boards/plywood/?lang=en">680 kg/m³ for birch plywood</a>. One card weighs about 93 g before adding the discs. Each disc overlaps its rail by 10.5 mm with the card centred.</p>
+<p>The two bearings share the weight of the card and both discs. I multiply that weight by the assumed friction coefficient and the disc radius to estimate sliding torque. Dividing by 150 mm gives the equivalent perpendicular force at the tip. Projected pressure is half the weight divided by disc diameter and overlap.</p>
+<p>The slider lets you try different assumptions. I haven’t measured the friction of the finish. The calculation leaves out the push from neighbouring cards, impacts, rubbing against the rails and any binding after painting.</p>
+</details>
+<p><a href="Review.html">Back to Domino</a> · <a href="Notes.html">Design notes</a></p>
+</section>
+<script>
+{
+ const model={"card": 136300.2901, "arm": 68.7264, "overlap": 10.5, "reach": 150, "axle": [12, 14], "rows": [{"diameter": 39.0, "rim": 10.0988, "volume": 12171.2895}, {"diameter": 33, "rim": 7.0988, "volume": 8099.7854}, {"diameter": 31, "rim": 6.0988, "volume": 6893.4138}, {"diameter": 29, "rim": 5.0988, "volume": 5762.4405}, {"diameter": 25, "rim": 3.0988, "volume": 3726.6884}]};
+ const el=id=>document.getElementById(id);
+ function compare(){
+   const mu=el('friction').valueAsNumber;
+   el('mu').textContent=mu.toFixed(2);
+   const rows=model.rows.map(({diameter,rim,volume})=>{
+     const mass=(model.card+2*volume)*0.00068; // mm³ to grams
+     const weight=mass*0.00981;
+     const torque=mu*weight*diameter/2;
+     const tip=1000*torque/model.reach;
+     const pressure=1000*weight/(2*diameter*model.overlap);
+     return '<tr><td>'+diameter+' / '+(diameter+1)+'</td><td>'+rim.toFixed(1)+'</td><td>'+torque.toFixed(2)+'</td><td>'+tip.toFixed(1)+'</td><td>'+pressure.toFixed(2)+'</td></tr>';
+   });
+   el('sizes').innerHTML=rows.join('');
+   const disc=model.rows[0];
+   const moment=mu*(model.card+2*disc.volume)*disc.diameter/2;
+   const angle=Math.asin(moment/(model.card*model.arm))*180/Math.PI;
+   el('estimate').textContent='With the current discs, gravity alone would balance this much friction at about '+angle.toFixed(1)+'° from upright for one isolated card.';
+ }
+ function tilt(){
+   const degrees=el('lean').valueAsNumber;
+   const t=degrees*Math.PI/180;
+   const [w,h]=model.axle;
+   const lift=(h*Math.cos(t)+w*Math.sin(t)-h)/2;
+   const size=4*(Math.hypot(w,h)+1);
+   const square=el('square');
+   for(const [key,val] of Object.entries({width:size,height:size,x:295-size/2,y:103+2*h-size}))square.setAttribute(key,val);
+   el('disc-axis').setAttribute('transform','translate(102 103) rotate('+degrees+')');
+   el('bare-axis').setAttribute('transform','translate(295 '+(103-4*lift)+') rotate('+degrees+')');
+   el('angle').textContent=degrees+'°';
+   el('lift').textContent='Bare axle '+(lift>0?'+':'')+lift.toFixed(2)+' mm';
+ }
+ el('friction').oninput=compare;
+ el('lean').oninput=tilt;
+ compare();
+ tilt();
+}
 </script></html>

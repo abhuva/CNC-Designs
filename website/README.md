@@ -2,6 +2,16 @@
 
 Pull requests targeting `main` run the full site build and link checks without uploading or deploying a Pages artifact. Merging a pull request into `main` rebuilds [the catalogue](https://abhuva.github.io/CNC-Designs/) and deploys it with [GitHub Actions](https://github.com/abhuva/CNC-Designs/actions/workflows/pages.yml). The workflow can also be started manually. Pages uses the GitHub Actions source.
 
+## Cord Shop draft project
+
+The regular build includes [Cord Shop](../Projects/Cord-Shop/README.md) in Drafts. Open `/cord-shop/` for the project or `/files/Cord-Shop/Review.html` for the configurator. The project embeds the common Three.js stage, both cord wraps and the same lane models as the technical viewers. Its ZIP includes a snapshot of the models for offline regeneration. The preview has no payment, order or email integration. Prices in `website/shop/products.js` are examples. The browser saves a selected set locally and can export a text list.
+
+The standalone Juggleboard uses all five lanes of [Compact v1.0](../Projects/Juggleboard/v1.0/README.md). The shop build reads the original 960 × 600 mm assembly, dowels, ball positions and rolling profile directly from its viewer data. The preview adds a spray finish and four 25 × 15 mm screw-on feet under the two 12 mm layers. Saved sets show standalone boards separately from the connected row. The original drawings stay unchanged.
+
+Tracks, Domino, Curves and Pendulum all use two shared cords. **Cord only** includes both cords and the guides. **Cord + magnets** adds pockets and hardware while keeping the cords. Both ends of the row need to line up for threading. The magnet option adds a pull across a seam only if both lanes have magnets. The wraps use the shared braid and stick model from `Tools/Cord/wrap.js`. The last tassel goes on after threading. Slippage, retention and spare cord storage still need a workshop trial.
+
+After changing a lane, follow the [Cord build sequence](../Tools/Cord/README.md), including the optional cuts. Run `python website/build_shop.py`, then `python website/shop/previews.py` to refresh the product pictures and run the shop build again to copy them. The standalone development copy in `site/shop` is temporary. Run `python website/build.py` to rebuild the whole catalogue. Use `python website/shop/test_shop.py` with Playwright and Edge to check mixed sets, both connection choices, pricing, motion and the text export.
+
 ## About and credits
 
 Edit [about.md](about.md) for Marc’s introduction and [CREDITS.md](../CREDITS.md) for the separate licence and credits page. Older Workshop links redirect to About or to the sharing terms. The [workshop documentation](../Documentation/README.md) and [component library](../Library/README.md) remain in the repository.
@@ -57,6 +67,8 @@ After changing a model, use Python 3.13 with the Blender module in a separate re
 python -m pip install bpy==5.3.1
 python website/render_previews.py newton
 ```
+
+Cord projects use the perspective render from the shared viewer. After updating a lane, refresh its 912 × 600 `Overview.png` in Render mode with the controls hidden. Run `python website/render_previews.py cord-pendulum` with the corresponding slug to make the WebP from that image.
 
 Step Key Puzzle renders directly from its Three.js viewer. For this card install Node.js, Playwright and its Chromium browser, or set `CHROMIUM_PATH` to an installed Chromium executable. From `Projects/Step-Key-Puzzle`, run `node source/previews.cjs --card ../../website/assets/previews/step-key-puzzle.webp` to render it without Blender.
 

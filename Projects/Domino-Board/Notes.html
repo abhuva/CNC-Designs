@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Domino Board · Design notes</title>
+<title>Domino R06 · Design notes</title>
 <style>
 :root{--ink:#163734;--accent:#006862;--muted:#48635e;--edge:#c9d4ce}
 *{box-sizing:border-box}
@@ -93,11 +93,31 @@ header:has(.related) .pages{flex-shrink:0;white-space:nowrap}
 <header>
 <div class="identity">
 <a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/" aria-label="CNC Designs home"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Home</span></a>
-<small>R04</small>
-<div><h1>Domino Board</h1><div class="origin">Original idea by Craig Quat (<a href="https://www.quatprops.net/">Quatprops</a>)</div><div class="related" role="navigation" aria-label="Studies"><span>Studies</span><strong aria-current="true">Removable frame · R04</strong><a href="Originals/Notes.html">Early drawings</a></div></div>
+<details class="edition">
+  <summary title="Switch version">Draft R06<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></summary>
+  <div class="related" role="navigation" aria-label="Related designs"><span>Related designs</span><strong aria-current="true">R06 · Standalone lane</strong><a href="R05/Notes.html">R05 · Removable frame</a><a href="Originals/Notes.html">Early drawings</a></div>
+</details>
+<script>
+{
+  const menu = document.querySelector('.edition');
+  function dismiss(event) {
+    if (menu.open && !menu.contains(event.target)) menu.open = false;
+  }
+  document.addEventListener('click', dismiss);
+  document.addEventListener('focusin', dismiss);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.open) {
+      menu.open = false;
+      menu.querySelector('summary').focus();
+    }
+  });
+}
+</script>
+<div><h1>Domino</h1><div class="origin">Original idea by Craig Quat (<a href="https://www.quatprops.net/">Quatprops</a>)</div></div>
 </div>
-<nav class="pages" aria-label="Domino Board pages">
+<nav class="pages" aria-label="Domino pages">
 <a href="Review.html">Inspect</a>
+<a id="render" href="Review.html#render">Render</a>
 <a href="Notes.html" aria-current="page">Design notes</a>
 </nav>
 </header>
@@ -105,44 +125,79 @@ header:has(.related) .pages{flex-shrink:0;white-space:nowrap}
 <section>
 <div>
 <small>01 &nbsp; / &nbsp; Movement</small>
-<h2>Send a wave with one push</h2>
-<p>A person who finds it difficult to release a ball at just the right moment can still start a movement and follow it across the board. A push on the end card sends the whole row over.</p>
-<p>The last card stays where the next player can reach it. They can send the wave back when they’re ready. With five rows, each hand can play a different lane.</p>
+<h2>Put the lane on the table and play</h2>
+<p>Push the first card. When the wave reaches the other end, the person opposite you can send it back.</p>
+<p>I want to play with <a href="Review.html#solo">one lane</a> without having to buy the magnets. The whole row sits on a single sheet of plywood with eight rubber feet. To put several lanes together, I can add <a href="https://abhuva.github.io/CNC-Designs/files/Magnets-Base/Notes.html">Magnets Base</a> to each one later.</p>
 </div>
-<figure><a href="Review.html"><img src="Domino.png" alt="Five lanes of hinged cards on the removable frame"></a>
-<figcaption>Five lanes of hinged cards on the removable frame</figcaption></figure>
+<figure><a href="Review.html"><img src="Domino_Solo_R06.png" alt="Ten pivoting cards in a low wooden frame"></a>
+<figcaption><a href="Review.html">Play the wave</a> or <a href="Review.html#render">try the painted lane</a>.</figcaption></figure>
 </section>
 <section>
 <div>
-<small>02 &nbsp; / &nbsp; Construction</small>
-<h2>A frame that comes apart</h2>
-<p>A plain disc on each side of a card runs in a round opening between two halves of the rail. The protruding tabs at the ends and underneath have notches for O-rings. A border under the base clears the tabs.</p>
-<p>Try the single lane first. Check how freely the cards turn, how much force starts the wave and whether the rings stay seated.</p>
+<small>02 &nbsp; / &nbsp; Frame</small>
+<h2>One piece of plywood for each side</h2>
+<p>I cut ten circular holes in each long side. The discs on the card axles turn in those holes. The end panels and both rails stand 60 mm above the deck. I cut a notch in each side of the end panels so the rail ends sit flush at all four corners.</p>
+<p>I’ve rounded the top outside edges of the frame and deck with the same 6 mm radius I use on Tracks and Juggleboard. I left the inside edges square where the cards rest.</p>
+<p>At each end I’ve added a second piece of 12 mm plywood between the rails. Its top edge catches the end card at about 19.5° from upright. <a href="Review.html#stop">See where the card rests in the cutaway view</a>.</p>
+<p>I’ve kept the 39 mm discs for now. <a href="Hinge.html#turning">Try smaller discs or a square opening</a> to see what changes. I still need to check how easily the cards turn after painting.</p>
+</div>
+<figure><a href="R06_Single_Sheet.svg"><img src="R06_Single_Sheet.svg" alt="Two solid rails with ten holes each, four end pieces, ten cards, twenty discs and one deck"></a>
+<figcaption>The 37 parts cut from 12 mm plywood fit on a 1,000 × 684 mm sheet. <a download href="DXF/R06_Lane_12mm.dxf">Through cuts only ↓</a></figcaption></figure>
+</section>
+<section>
+<div>
+<small>03 &nbsp; / &nbsp; Optional base</small>
+<h2>When I want another lane alongside</h2>
+<p>I can take Domino off the table and <a href="Review.html#dock">slide it onto Magnets Base</a>. Four hooks hold the deck down and a spring catch keeps it from sliding back. The feet disappear into grooves under the deck.</p>
+<p>The base carries all ten magnets. Take Domino off again and it stands on the same eight feet.</p>
+</div>
+<div>
+<small>04 &nbsp; / &nbsp; In the workshop</small>
+<h2>Fit the cards before gluing the frame</h2>
+<p>Round the outside rims of the deck and casing in a separate pass.</p>
+<p>I want the ends of the tenons hidden when I turn the lane over. I cut <a download href="DXF/R06_Top_Upper_9mm.dxf">eight pockets</a> 9 mm deep into the 12 mm deck. The 8 mm tenons leave a millimetre of space below their tips and 3 mm of plywood under each pocket.</p>
+<p>Fit the discs to the cards. With all ten cards held in a jig, slide the long sides over the discs. Lean the end cards inwards and slide the two ends onto the rail tongues. Check the full wave before gluing the frame together and fixing it to the deck.</p>
+<p>Keep glue away from the discs. The frame stays on the deck. The older R05 frame still comes apart.</p>
+</div>
+</section>
+<section>
+<div>
+<small>05 &nbsp; / &nbsp; Two-sided machining</small>
+<h2>Turning the sheet over</h2>
+<p>The feet go underneath. I cut the eight pockets for the frame from above. I’ve put two 6 mm holes in the waste so I can turn the plywood over and locate it on pins in the MDF underneath.</p>
+<p>Try <a download href="DXF/Registration/R06_Test_A.dxf">Test A</a> and <a download href="DXF/Registration/R06_Test_B.dxf">Test B</a> on a 160 × 160 mm offcut. Flip left to right. The two small holes should end up in the centres of the larger circles.</p>
+<p>On the full sheet, keep the left end on the left. Turn the sheet about the dashed line. Keep the same XY zero, clamp it again and check Z. The second drawing already accounts for the flip.</p>
+<p><a href="README.md">Pin positions, cutting order and individual blanks →</a></p>
+</div>
+<figure><a href="R06_Registration.svg"><img src="R06_Registration.svg" alt="The same 1,000 × 684 mm sheet on both faces. Two orange pins sit on the horizontal flip axis."></a>
+<figcaption><a download href="DXF/Registration/R06_Lane_A.dxf">Sheet A · Underside ↓</a> &nbsp; <a download href="DXF/Registration/R06_Lane_B.dxf">Sheet B · Upper face ↓</a><br>The grey outlines on A show where the pieces will be after the flip.</figcaption></figure>
+</section>
+<section>
+<div>
+<small>06 &nbsp; / &nbsp; Drawings</small>
+<h2>Cutting one lane</h2>
+<p>Cut the deck, two rails, two ends, two stops, ten cards and twenty discs from 12 mm plywood. Fit eight feet under the deck. Leave the four hook openings and centre hole clear so you can attach the lane later.</p>
+<p>The drawings for <a href="https://abhuva.github.io/CNC-Designs/files/Magnets-Base/Notes.html">Magnets Base</a> include a layout for making both together.</p>
 </div>
 <div class="drawings">
 <small>Workshop draft &nbsp; / &nbsp; mm</small>
-<a href="Hinge.html">Check the hinge fit →</a><a href="Originals/Review.html">Early drawings →</a>
-<a download href="Disc.step">Disc <span>STEP ↓</span></a>
-<a download href="Domino.step">Domino <span>STEP ↓</span></a>
-<a download href="Single_lane.step">Single_lane <span>STEP ↓</span></a>
-<details><summary>17 DXF drawings</summary>
-<a download href="DXF/00_Joints.dxf">00_Joints <span>DXF ↓</span></a>
-<a download href="DXF/00_Master.dxf">00_Master <span>DXF ↓</span></a>
-<a download href="DXF/00_Sections.dxf">00_Sections <span>DXF ↓</span></a>
-<a download href="DXF/01_Base_12mm.dxf">01_Base_12mm <span>DXF ↓</span></a>
-<a download href="DXF/02_Rails_12mm_x2.dxf">02_Rails_12mm_x2 <span>DXF ↓</span></a>
-<a download href="DXF/03_Cards_6mm_x2.dxf">03_Cards_6mm_x2 <span>DXF ↓</span></a>
-<a download href="DXF/04_Discs_12mm_per_lane.dxf">04_Discs_12mm_per_lane <span>DXF ↓</span></a>
-<a download href="DXF/05_Border_12mm.dxf">05_Border_12mm <span>DXF ↓</span></a>
-<a download href="DXF/Pair_Cards_6mm.dxf">Pair_Cards_6mm <span>DXF ↓</span></a>
-<a download href="DXF/Pair_Frame_and_Discs_12mm.dxf">Pair_Frame_and_Discs_12mm <span>DXF ↓</span></a>
-<a download href="DXF/Test_Card_6mm.dxf">Test_Card_6mm <span>DXF ↓</span></a>
-<a download href="DXF/Test_Discs_12mm.dxf">Test_Discs_12mm <span>DXF ↓</span></a>
-<a download href="DXF/Test_Rails_12mm.dxf">Test_Rails_12mm <span>DXF ↓</span></a>
-<a download href="DXF/Test_Tenons_12mm.dxf">Test_Tenons_12mm <span>DXF ↓</span></a>
-<a download href="DXF/Trial_Border_12mm.dxf">Trial_Border_12mm <span>DXF ↓</span></a>
-<a download href="DXF/Trial_Cards_6mm.dxf">Trial_Cards_6mm <span>DXF ↓</span></a>
-<a download href="DXF/Trial_Frame_12mm.dxf">Trial_Frame_12mm <span>DXF ↓</span></a>
+<p>Use a matching A and B pair for the two-sided setup. The eight frame pockets are on Pocket_9mm in drawing B. The through-cut layout leaves them out.</p>
+<a href="Hinge.html">Check the hinge fit →</a>
+<a download href="Domino_Solo_R06.step">Domino_Solo_R06 <span>STEP ↓</span></a>
+<details><summary>13 DXF drawings</summary>
+<a download href="DXF/R06_Cards_12mm.dxf">R06_Cards_12mm <span>DXF ↓</span></a>
+<a download href="DXF/R06_Casing_12mm.dxf">R06_Casing_12mm <span>DXF ↓</span></a>
+<a download href="DXF/R06_Discs_12mm.dxf">R06_Discs_12mm <span>DXF ↓</span></a>
+<a download href="DXF/R06_Lane_12mm.dxf">R06_Lane_12mm <span>DXF ↓</span></a>
+<a download href="DXF/R06_Top_12mm.dxf">R06_Top_12mm <span>DXF ↓</span></a>
+<a download href="DXF/R06_Top_Underside_2mm.dxf">R06_Top_Underside_2mm <span>DXF ↓</span></a>
+<a download href="DXF/R06_Top_Upper_9mm.dxf">R06_Top_Upper_9mm <span>DXF ↓</span></a>
+<a download href="DXF/Registration/R06_Lane_A.dxf">R06_Lane_A <span>DXF ↓</span></a>
+<a download href="DXF/Registration/R06_Lane_B.dxf">R06_Lane_B <span>DXF ↓</span></a>
+<a download href="DXF/Registration/R06_Test_A.dxf">R06_Test_A <span>DXF ↓</span></a>
+<a download href="DXF/Registration/R06_Test_B.dxf">R06_Test_B <span>DXF ↓</span></a>
+<a download href="DXF/Registration/R06_Top_A.dxf">R06_Top_A <span>DXF ↓</span></a>
+<a download href="DXF/Registration/R06_Top_B.dxf">R06_Top_B <span>DXF ↓</span></a>
 </details>
 <a href="README.md">Workshop notes and files →</a>
 <p>CNC design by Marc Bielert · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>

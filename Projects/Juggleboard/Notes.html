@@ -95,7 +95,7 @@ header:has(.related) .pages{flex-shrink:0;white-space:nowrap}
 <a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/" aria-label="CNC Designs home"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Home</span></a>
 <details class="edition">
   <summary title="Switch version">Draft V2.0<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></summary>
-  <div class="related" role="navigation" aria-label="Versions"><span>Versions</span><strong aria-current="true">v2.0 · Current</strong><a href="v1.0/Notes.html">v1.0 · Original 2021</a></div>
+  <div class="related" role="navigation" aria-label="Versions"><span>Versions</span><strong aria-current="true">v2.0 · Without magnets</strong><a href="v1.0/Notes.html">v1.0 · Original 2021</a></div>
 </details>
 <script>
 {
@@ -125,98 +125,37 @@ header:has(.related) .pages{flex-shrink:0;white-space:nowrap}
 <section>
 <div>
 <small>01 &nbsp; / &nbsp; Movement</small>
-<h2>Juggling on a table</h2>
-<p>This is my CNC version of the classic Juggleboard that <a href="https://www.quatprops.net/">Craig Quat</a> developed for Functional Juggling. You can experience juggling on your own or with someone else, without having to throw or catch.</p>
-<p>On your own, try rolling one ball with your left hand and another with your right. How long do you leave between the two?</p>
-<p>With someone sitting opposite you, try sending a ball just as theirs reaches you. The rails guide the balls, so you can play with the timing.</p>
+
+<h2>Send one ball back at a time</h2>
+<p>Roll a ball along the middle lane. While someone rolls it back to you, send another one along a lane beside it. Try playing on your own with one hand at each end.</p>
+<p>This is my version of the Juggleboard that <a href="https://www.quatprops.net/">Craig Quat</a> developed for Functional Juggling. You can experience juggling without throwing or catching.</p>
+
+<p>The long edges are straight. There are no magnets or joints, so this design can’t connect to the Magnets line. For lanes that fit together, see <a href="https://abhuva.github.io/CNC-Designs/files/Magnets-Juggleboard/Notes.html">Magnets Juggleboard ↗</a>.</p>
 </div>
-<figure><a href="Review.html"><img src="Overview.png" alt="Open the 3D Juggleboard with five balls in alternating end pockets"></a>
-<figcaption>Compact v2.0 · Physical test pending · Five Ø80 mm stageballs</figcaption></figure>
+<figure><a href="Review.html"><img src="Overview.png" alt="Juggleboard with five balls at rest"></a>
+<figcaption>600 × 960 × 36 mm before fitting the feet</figcaption></figure>
 </section>
-<section id="lanes">
-<div>
-<small>02 &nbsp; / &nbsp; Juggleboard + Tracks</small>
-
-<h2>A sixth lane</h2>
-<p>Put a single track beside the Juggleboard and you have a sixth lane. It can go on either side, depending on where you want to reach.</p>
-<p>Say you started with one track and added two more. You can use all three alongside the board for eight lanes. Or leave the board at five and spread the tracks out so everyone can choose where to sit.</p>
-
-<p>I made each track exactly one lane wide and hid the magnets inside the plywood. Line up the E with the EigenArts signature at the same end. The lane centres stay 120 mm apart, even across the join.</p>
-<p>All four pairs of magnets line up in the v2.0 models. I still need to try the join in wood with the same feet on both pieces.</p>
-<a href="https://abhuva.github.io/CNC-Designs/files/Tracks/Notes.html#lanes" data-companion="Tracks">Tracks design notes online ↗</a>
-</div>
-<figure>
-<div role="group" aria-label="Compare lane layouts" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
-
-<button type="button" aria-pressed="false" aria-controls="lanes-1" style="flex:1 0 auto;padding-inline:10px">1 lane</button>
-
-<button type="button" aria-pressed="false" aria-controls="lanes-3" style="flex:1 0 auto;padding-inline:10px">3 lanes</button>
-
-<button type="button" aria-pressed="true" aria-controls="lanes-6" style="flex:1 0 auto;padding-inline:10px">6 lanes</button>
-
-<button type="button" aria-pressed="false" aria-controls="lanes-8" style="flex:1 0 auto;padding-inline:10px">8 lanes</button>
-
-</div>
-
-<div id="lanes-1" hidden>
-<a href="Lanes-1.webp"><img src="Lanes-1.webp" loading="lazy" alt="One track on its own." style="aspect-ratio:4/3"></a>
-</div>
-
-<div id="lanes-3" hidden>
-<a href="Lanes-3.webp"><img src="Lanes-3.webp" loading="lazy" alt="Three separate tracks side by side." style="aspect-ratio:4/3"></a>
-</div>
-
-<div id="lanes-6">
-<a href="Lanes-6.webp"><img src="Lanes-6.webp" loading="lazy" alt="The five-lane Juggleboard with one track alongside it." style="aspect-ratio:4/3"></a>
-</div>
-
-<div id="lanes-8" hidden>
-<a href="Lanes-8.webp"><img src="Lanes-8.webp" loading="lazy" alt="The Juggleboard with all three tracks alongside it." style="aspect-ratio:4/3"></a>
-</div>
-
-<figcaption aria-live="polite">The five-lane Juggleboard with one track alongside it.</figcaption>
-</figure>
-</section>
-<script>
-{
-  const gallery = document.querySelector('#lanes figure');
-  const buttons = gallery.querySelectorAll('button');
-  for (const button of buttons) {
-    button.addEventListener('click', () => {
-      for (const option of buttons) {
-        const panel = document.getElementById(option.getAttribute('aria-controls'));
-        option.setAttribute('aria-pressed', String(option === button));
-        panel.hidden = option !== button;
-        if (!panel.hidden) gallery.querySelector('figcaption').textContent = panel.querySelector('img').alt;
-      }
-    });
-  }
-}
-</script>
 <section>
 <div>
-<small>03 &nbsp; / &nbsp; Construction</small>
-<h2>Why three layers?</h2>
-<p>The ball sits deeper in the pocket than it does on the straight part of the lane. With two layers of 12 mm plywood and the board flat on a table, the ball hits the table before it can settle into the pocket. That’s why I added a third layer underneath.</p>
-<p>I chose 12 mm plywood because it was easy to get. I could buy large sheets a little cheaper per square metre and cut them down to a size I could handle myself.</p>
-<p>In the model without feet, an 80 mm ball clears the table by 8 mm on the straight and about 3.4 mm in the pocket.</p>
+<small>02 &nbsp; / &nbsp; Construction</small>
+<h2>Why three sheets?</h2>
+<p>The ball drops deeper into the pocket than it sits on the rails. With just two sheets of 12 mm plywood it would touch the table. I cut the same lower sheet twice to give the ball room underneath.</p>
+<p>The rails curve towards the pockets. I rounded the tips where the rails meet each pocket and left the edges that carry the ball square. I use a 6 mm roundover on the upper face only.</p>
 </div>
 <div class="drawings">
-<small>v2.0 &nbsp; / &nbsp; 12 mm plywood</small>
-<a download href="Curved/Top.dxf">Top · Cut once <span>DXF ↓</span></a>
-<a download href="Curved/Middle.dxf">Middle · Cut once <span>DXF ↓</span></a>
-<a download href="Curved/Bottom.dxf">Bottom · Cut once <span>DXF ↓</span></a>
-<p>Only the middle sheet has magnet slots. Check the polarity and secure the magnets before gluing the layers together. Four 8 mm wooden dowels line up the sheets. The board is 36 mm thick.</p>
-<p>Original idea and measurements by Craig Quat (Quatprops). CNC design by Marc Bielert · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
-<a href="README.md">Workshop notes and drawing history →</a>
+<small>12 mm plywood &nbsp; / &nbsp; mm</small>
+<a download href="Plain/Top.dxf">Top · Cut once <span>DXF ↓</span></a>
+<a download href="Plain/Plain-Lower.dxf">Lower sheet · Cut twice <span>DXF ↓</span></a>
+<a download href="Plain/EigenArts-engrave-3mm.dxf">Top engraving · 3 mm <span>DXF ↓</span></a>
+<a href="Plain/Lane.svg">Lane profile →</a>
 </div>
 <div id="contact" style="grid-column:1/-1">
 <h2>Where the ball rests</h2>
 <p style="max-width:80ch">I’ve widened the straight opening from 60 to 64 mm. The middle and bottom sheets line up all the way into the pockets. The ball sits about 2.5 mm lower on the straight and a little closer to the top rails.</p>
 <p style="max-width:80ch">The orange dots show where the middle sheet supports the ball. On the straight it touches two edges. In the pocket the contact follows the curved rim.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));gap:20px">
-<figure><a href="Curved/Straight.svg"><img src="Curved/Straight.svg" alt="Across the straight lane. The ball rests on the edges of a 64 mm opening and clears the table by 8.00 mm. The gap to the top sheet is 3.40 mm."></a></figure>
-<figure><a href="Curved/Pocket.svg"><img src="Curved/Pocket.svg" alt="Across the centre of the pocket. The ball rests on the rim of a 70 mm opening and clears the table by 3.36 mm. The gap to the top sheet is 1.90 mm."></a></figure>
+<figure><a href="Plain/Straight.svg"><img src="Plain/Straight.svg" alt="Across the straight lane. The ball rests on the edges of a 64 mm opening and clears the table by 8.00 mm. The gap to the top sheet is 3.40 mm."></a></figure>
+<figure><a href="Plain/Pocket.svg"><img src="Plain/Pocket.svg" alt="Across the centre of the pocket. The ball rests on the rim of a 70 mm opening and clears the table by 3.36 mm. The gap to the top sheet is 1.90 mm."></a></figure>
 </div>
 <p style="max-width:80ch">The blue line shows the shortest gap to the rounded edge. As the ball rolls out of the pocket, it climbs about 17.6 mm over the narrow entrance. For a moment the top sheet carries it.</p>
 <p style="max-width:80ch">If the ball rolls without slipping, it covers about 151 mm per turn along the straight, down from 166 mm. I’d like to see how much that changes the timing when we play.</p>
@@ -225,52 +164,19 @@ header:has(.related) .pages{flex-shrink:0;white-space:nowrap}
 </section>
 <section>
 <div>
-<small>04 &nbsp; / &nbsp; Lane shape</small>
-<h2>Coming into the pocket</h2>
-<p>I originally narrowed the lane to slow the ball down on its way into the pocket and speed it up on the way out. In practice, I’ve rarely found that makes much difference. The narrow opening does help keep the ball in the pocket.</p>
-<p>In this draft the rails curve in gradually. I’ve rounded off the two thin points where they meet the pocket. The opening is now about 4 mm wider. I’d like to see how much of a push it takes to roll the ball out.</p>
-<p>I’ve rounded the top edges where your hands meet the board. The curve has a 6 mm radius and runs all the way around each lane and pocket. In the model the ball still sits just as deep.</p>
-</div>
-<figure><a href="Curved/Lane.svg"><img src="Curved/Lane.svg" alt="Top view of the rounded pocket entrance with the original pointed tips shown as a dashed line."></a>
-<figcaption>Top sheet · The dashed line shows my original cut. I’ve used a 15 mm radius on each side of the opening.</figcaption></figure>
-</section>
-<section>
-<div>
-<small>05 &nbsp; / &nbsp; EigenArts</small>
-<h2>My maker’s mark</h2>
-<p>I’ve centred the EigenArts signature along one short edge so you can read it from your seat. The E and A fit into the gaps on either side of the middle pocket. In the model the lettering is about 177 mm wide, 51 mm high and cut 3 mm into the top sheet.</p>
-<p>The signature on top is only in the model. I still need to try cutting the fine strokes.</p>
-</div>
-<figure><a href="Stamp.png"><img src="Stamp.png" loading="lazy" alt="EigenArts carved into the top sheet with the E to the left of the middle pocket and the A to the right"></a></figure>
-</section>
-<section>
-<div>
-<small>06 &nbsp; / &nbsp; Magnets</small>
-<h2>Joining boards</h2>
-<p>I’d like to slide two boards together on a table and feel them click into place. Put them side by side or end to end, with both logos facing the same way. Each lane still ends in its own pocket.</p>
-<p>Stand at the engraved end. North faces out on the left and at the engraved end. South faces out on the right and at the far end.</p>
-<p>The four magnets along each long edge are 240 mm apart, just as on Tracks. If you move one board forward by half its length, two pairs still line up. Each short end has three magnets.</p>
-<p>Each board takes 14 N42 blocks, 20 × 10 × 5 mm, magnetised through the 5 mm thickness.</p>
-<p><strong>Adult workshop trial only.</strong> I still need to test the pull and check that the magnets stay enclosed. Swallowed magnets can cause serious injuries. <a href="README.md">Workshop notes and checks →</a></p>
-</div>
-<figure><a href="Curved/Joint.svg"><img src="Curved/Joint.svg" alt="Section through a pair of magnets where two boards touch"></a>
-<figcaption>Two boards side by side, seen from the engraved end. The same 6 mm of plywood separates each magnet pair when the boards meet end to end.</figcaption></figure>
-</section>
-<section>
-<div>
-<small>07 &nbsp; / &nbsp; Underside</small>
-<h2>Grip on the table</h2>
-<p>I want the board to stay put when you roll the balls. I’ve left space for four feet along each long edge and one more in the middle of each short end.</p>
-<p>The magnets disappear inside the board once the sheets are glued together. Turn it over and you can read “magnetic v2.0” on the outer rail.</p>
+<small>03 &nbsp; / &nbsp; Underside</small>
+<h2>Keeping the wood off the table</h2>
+<p>I’ve left space for four rubber feet along each long edge and one more in the middle of each short edge. The feet sit in shallow recesses, with about 2.75 mm of rubber sticking out before it compresses.</p>
+<p>Cut these recesses on the underside of the bottom sheet only. Keep the engraved end at Y = 0. I still need to check the grip on a smooth table and try the fine lettering in plywood.</p>
 <div class="drawings">
-<small>Bottom sheet &nbsp; / &nbsp; Underside up</small>
-<a download href="Curved/Underside-Feet-2mm.dxf">Ten foot recesses · 2 mm <span>DXF ↓</span></a>
-<a download href="Curved/Underside-magnetic-v2.0-2mm.dxf">magnetic v2.0 · 2 mm <span>DXF ↓</span></a>
-<p>Keep the logo end at Y = 0. Use both drawings at the Bottom drawing’s origin without mirroring.</p>
+<a download href="Plain/Underside-Feet-2mm.dxf">Ten foot recesses · 2 mm <span>DXF ↓</span></a>
+
+<a href="README.md">Workshop notes →</a>
+<p>CNC design by Marc Bielert · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
 </div>
 </div>
-<figure><a href="Underside.png"><img src="Underside.png" loading="lazy" alt="Juggleboard turned over with ten round recesses and magnetic v2.0 engraved along the near edge"></a>
-<figcaption>Each recess is 16.4 mm across. Turn the board over in <a href="Review.html#render">Render</a> to see the feet in place.</figcaption></figure>
+<figure><a href="Underside.png"><img src="Underside.png" loading="lazy" alt="The recesses for the rubber feet seen from below"></a>
+<figcaption><a href="Stamp.png">Top engraving</a> · <a href="Review.html#render">See the feet in Render</a></figcaption></figure>
 </section>
 </main>
 </body></html>

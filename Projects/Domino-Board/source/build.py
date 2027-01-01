@@ -58,14 +58,15 @@ rtabs=[160,480,800]
 etabs=ys[::2]
 def slot(cx,cy,w,h):
     return rect(cx-(w+fit)/2,cy-(h+fit)/2,w+fit,h+fit,'D',bit)
-def tabs(centres,width=tabwidth):
+def tabs(centres,width=tabwidth,*,depths=None):
     result=[]
     for c in centres:
         a,b=c-width/2,c+width/2
-        result.extend([(a,0,'D'),(a,-tabdepth),(b,-tabdepth),(b,0,'D')])
+        depth = depths.get(c,tabdepth) if depths else tabdepth
+        result.extend([(a,0,'D'),(a,-depth),(b,-depth),(b,0,'D')])
     return result
-def recess(loop):
-    """Cut true inward semicircles on the two narrow edges of each tenon.
+def recess(loop, *, ring_ends=True):
+    """Notch full-depth tenons only. Shorter locating tabs stay rectangular.
     Input: CCW loop with tool reliefs already formed at the shoulders."""
     out=[]
     for (x,y,u),(X,Y,_) in zip(loop,loop[1:]+loop[:1]):
@@ -74,7 +75,7 @@ def recess(loop):
         if abs(x-X)<1e-6 and min(y,Y)==-tabdepth and max(y,Y)<0:
             s=1 if Y>y else -1
             out.extend([(x,-seat_at-s*notch,-1),(x,-seat_at+s*notch,0)])
-        if abs(y-Y)<1e-6 and 0<y<axis and (max(x,X)<inner or min(x,X)>L-inner):
+        if ring_ends and abs(y-Y)<1e-6 and 0<y<axis and (max(x,X)<inner or min(x,X)>L-inner):
             c=inner-seat_at if max(x,X)<inner else L-inner+seat_at
             assert x<c<X
             out.extend([(c-notch,y,-1),(c+notch,y,0)])
@@ -83,23 +84,46 @@ def base(width,rr,ee):
     holes=[slot(x,y,tabwidth,th) for x in rtabs for y in rr]
     holes.extend(slot(x,y,th,tabwidth) for x in [inset+th/2,L-inset-th/2] for y in ee)
     return SheetPart('Base',th,rect(0,-width/2,L,width,6),holes)
-def endwall(width,rr,ee):
-    points=[(-width/2,0),*tabs(ee),(width/2,0),(width/2,stop,7),(-width/2,stop,7)]
-    holes=[slot(y,end_mid,th,tabwidth) for y in rr]
+def endwall(width,rr,ee,height=stop,*,depths=None,window=(end_mid,tabwidth)):
+    points=[(-width/2,0),*tabs(ee,depths=depths),(width/2,0),(width/2,height,7),(-width/2,height,7)]
+    holes=[slot(y,window[0],th,window[1]) for y in rr]
     return SheetPart('Stop',th,recess(path(points,bit)),holes)
-def side(top):
+def side(top,*,lower_tabs=None,drop=0,pivot=axis,cover=cap,bearing=seat,window=(end_mid,tabwidth),joints=None):
     a,b=inner,L-inner
-    h=axis
-    # The 40+32 rail and cap share a single 60 high through-tenon.
-    # Split the tenon into 34 and 26 so that both shoulders are 6 high.
-    endtab=tabwidth/2+(end_mid-h if top else h-end_mid)
-    lo=h-cap if top else 0
-    loop=recess(path([(a,lo),*([] if top else tabs(rtabs)),(b,lo),
-        (b,h-endtab,'D'),(b+tabdepth,h-endtab),(b+tabdepth,h),
-        (a-tabdepth,h),(a-tabdepth,h-endtab),(a,h-endtab,'D')],bit))
+    h=pivot
+    centre,height=window
+    endtab=height/2+(centre-h if top else h-centre)
+    lo=h-cover if top else 0
+    # Describe both ends from the shoulder outwards. The cap is reflected below.
+    # For a drop joint, raise the lower tongue and add a matching
+    # hook above the cap neck. The panel drops between the lip and shoulder.
+    def tongue(x, sign):
+        shoulder = x - sign*(fit/2 if drop else 0)
+        tip = x + sign*tabdepth
+        edge = h-endtab + (0 if top else drop)
+        points = [(shoulder,lo), (shoulder,edge,'D')]
+        if top and drop:
+            lip = x + sign*(th+fit/2)
+            assert edge-drop >= lo and drop > bit
+            points.extend([(lip,edge,'D'), (lip,edge-drop), (tip,edge-drop,2)])
+        else:
+            points.append((tip,edge))
+        return [*points, (tip,h)]
+    left, right = tongue(a,-1), tongue(b,1)
+    if lower_tabs is None:
+        lower_tabs = [] if top else tabs(rtabs)
+    loop=recess(path([left[0],*lower_tabs,
+                      *right,*reversed(left[1:])],bit),ring_ends=not drop)
     j=next(j for j,(x,y,_) in enumerate(loop) if x>b and y==h)+1
-    loop[j:j]=[pt for x in reversed(xs) for pt in [(x+seat,h,-1),(x-seat,h,0)]]
     if top: loop=[(x,2*h-y,-u) for x,y,u in loop]
+    # Walk the seam in finished coordinates, from the rightmost bearing back.
+    seam=[]
+    for i in reversed(range(len(xs))):
+        x=xs[i]
+        seam.extend([(x+bearing,h,1 if top else -1),(x-bearing,h,0)])
+        if joints and i-1 in joints:
+            seam.extend(joints[i-1])
+    loop[j:j]=seam
     return SheetPart('Cap' if top else 'Rail',th,loop)
 def loop_solid():
     """Idealised seated O-ring, long direction X. Display shape, no rubber mechanics."""
@@ -115,14 +139,14 @@ def loop_solid():
     return solid.Solids()[0]
 def strip(length):
     return SheetPart('Border',th,rect(0,0,length,stand_h))
-def paddle():
+def paddle(*,body=body,span=span,ear=ear,foot=foot,stock=card_t):
     b=body/2
     pts=[(-span,-foot),(span,-foot),(span,ear-foot),(b,ear-foot,'D'),(b,reach,9),
         (-b,reach,9),(-b,ear-foot,'D'),(-span,ear-foot)]
-    return SheetPart('Card',card_t,path(pts,bit))
-def make_disc():
+    return SheetPart('Card',stock,path(pts,bit))
+def make_disc(*,radius=radius,ear=ear,stock=card_t):
     outer=[(-radius,0,1),(radius,0,1)]
-    return SheetPart('Disc',disc_t,outer,[slot(0,0,card_t,ear)])
+    return SheetPart('Disc',disc_t,outer,[slot(0,0,stock,ear)])
 def sample(top):
     # Clip the left outside corner to identify the smallest of the three holes.
     pts=[(0,-25,0),(5,-30,0),(168,-30,0),(168,0,0)]
@@ -150,7 +174,7 @@ def move(x,y,z):
     return cq.Location((x,y,z))
 def tilt(t):
     return cq.Location((0,0,0),(0,1,0),degrees(t))
-def assembly(single=False,phases=None,detail=False):
+def assembly(single=False,phases=None,detail=False,*,rings=True,motion=row,pivot=axis,rail_c=rail_c,disc_c=disc_c):
     items=[]
     def add(key,color,loc):
         items.append((key+'_%03d'%len(items),key,color,loc))
@@ -168,33 +192,36 @@ def assembly(single=False,phases=None,detail=False):
             add('EndBorder'+flag,'Birch',move(x,-width/2+1,-stand_h)*across*along)
         for y in [-width/2+1+th,width/2-1]:
             add('SideBorder','Birch',move(18,y,-stand_h)*along)
-        for y in ([0] if single else etabs):
-            for x in [inset+th/2,L-inset-th/2]:
-                add('Ring','Rubber',move(x,y,th-seat_at)*across)
+        if rings:
+            for y in ([0] if single else etabs):
+                for x in [inset+th/2,L-inset-th/2]:
+                    add('Ring','Rubber',move(x,y,th-seat_at)*across)
     for k,(y,phase) in enumerate(zip(marks,phases)):
         for s in [-1,1]:
             for key in ['Rail','Cap']:
                 add(key,'Birch',move(0,y+s*rail_c+th/2,th)*along)
-            if not detail:
+            if rings and not detail:
                 for x in rtabs:
                     add('Ring','Rubber',move(x,y+s*rail_c,th-seat_at))
                 for x in [inner-seat_at,L-inner+seat_at]:
                     add('Ring','Rubber',move(x,y+s*rail_c,th+end_mid)*tilt(math.pi/2))
         color=['Teal','Amber','Lake','Amber','Teal'][k%5]
-        for x,t in zip(xs,row.pose(phase)):
-            loc=move(x,y,z0)*tilt(t)
-            add('Card',color,loc*move(-card_t/2,0,0)*orient)
+        for x,t in zip(xs,motion.pose(phase)):
+            loc=move(x,y,th+pivot)*tilt(t)
+            add('Card',color,loc*move(-motion.a,0,0)*orient)
             for sign in (-1,1):
                 add('Disc','Hub',loc*move(0,sign*disc_c+disc_t/2,0)*along)
     return items
-def output_step(items,name):
+def output_step(items,name,directory=root):
     assy=cq.Assembly(name=name)
     colors={'Rubber':(.13,.16,.17),'Hub':(.67,.38,.16),'Birch':(.9,.73,.47),'Teal':(.02,.61,.58),'Lake':(.14,.37,.66),'Amber':(.97,.64,.12)}
+    colors['Steel']=(.44,.58,.68)
+    colors['Bar']=(.27,.32,.36)
     for label,key,color,loc in items:
         assy.add(parts[key],name=label,color=cq.Color(*colors[color]),loc=loc)
-    path=root/(name+'.step')
+    path=directory/(name+'.step')
     assy.export(str(path))
-    print(name,len(items),'solids')
+    print(name,sum(len(parts[k].Solids()) for _,k,_,_ in items),'solids')
 def render_data(data,objects,key):
     data[key]=[]
     for name,p,color,loc in objects:

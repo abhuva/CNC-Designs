@@ -1,10 +1,51 @@
 <style>
-#go{min-width:80px}#pos{flex:1 1 100%;width:100%}#read{font-variant-numeric:tabular-nums}#note{margin:16px 0;font-size:14px}#status{color:var(--muted);font-size:14px}#cut{margin-top:10px}
+@media(max-width:900px) and (min-height:600px){main article{position:sticky;top:0;z-index:5}}
+#note{margin:16px 0;font-size:14px}#cut{margin-top:10px}
 </style>
-<aside><nav><button id="board" class="on">Five lanes</button><button id="trial">One lane</button><button id="joint">Tenon</button><button id="bottom">Underside</button><button id="apart">Disassembly</button><button id="detail">Pivot</button></nav>
-<small>Removable frame · mm</small><h2>Domino wave</h2>
-<div class="row"><button id="go">Play</button><span id="read"></span></div>
-<input id="pos" type="range" min="0" max="1000" value="500" aria-label="Wave position">
+<aside>
+<small>Physical test pending</small>
+<h2 id="model-title">Magnetic lane</h2>
+<div data-only="inspect">
+<label for="join">Layout</label>
+<select id="join">
+__FIRST__
+<option value="five">Five magnetic lanes</option>
+__DETAILS__
+<optgroup label="Compare with Magnets Tracks">
+<option value="side">Side by side</option>
+<option value="offset">Half a length apart</option>
+<option value="end">End to end</option>
+</optgroup>
+</select>
+</div>
+<div id="options" data-only="render" hidden>
+<label for="coat">Board colour</label>
+<select id="coat"></select>
+<label for="cards">Card colour</label>
+<select id="cards"></select>
+<p>Matte finish. Colours are approximate.</p>
+</div>
+<div id="wave">
+<label for="pos"><span id="motion">Wave position</span><output id="read" for="pos"></output></label>
+<input id="pos" type="range" min="0" max="1000" value="500" aria-labelledby="motion">
+</div>
+<div id="base-tools">
+<div data-only="inspect">
+<div id="separation">
+<label for="gap"><span id="gap-label">Separate layers</span> <output id="distance" for="gap"></output></label>
+<input id="gap" type="range" min="0" max="120" value="0">
+</div>
+</div>
+__SECTIONS__
+<p id="alignment"></p>
+<div data-only="inspect">
+<hr><small>__PART__</small>
+<p>__SIZE__<br>Three layers of 12 mm plywood</p>
+<p>__FRAME_NOTE__</p>
+</div>
+</div>
+<div id="frame-tools" hidden>
 <button id="cut">Hide near rail</button>
-<div id="note"></div><p id="status">The slider follows contact geometry. Speed is illustrative. Friction and push force remain untested.</p><a href="Hinge.html">Check the hinge fit →</a>
+<div id="note"></div><p id="status"></p></div>
+__LINK__
 </aside>

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magnets Base · Design notes</title>
+<style>
+:root{--ink:#163734;--accent:#006862;--muted:#48635e;--edge:#c9d4ce}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#fbfaf6;font:15px/1.5 system-ui,sans-serif}
+header,nav,.identity{display:flex;align-items:center;gap:14px}
+header{padding:10px 22px;justify-content:space-between;border-bottom:1px solid var(--edge)}
+h1,h2{font:normal 28px/1.12 Georgia,serif;letter-spacing:-.04em;margin:0}
+h2{font-size:32px;margin:9px 0 16px}
+small{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.identity small{border-right:1px solid var(--edge);padding-right:14px}
+.origin{font-size:12px;color:var(--muted)}
+a{color:var(--accent);text-underline-offset:3px}
+nav{gap:7px}
+header nav a,.viewer-home,button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:7px 16px;border:1px solid #aec1b9;border-radius:999px;background:#fffefa;text-decoration:none;color:var(--ink);font:600 14px/1.3 system-ui,sans-serif;cursor:pointer}
+.viewer-home{padding:6px 12px}
+header nav a:hover,.viewer-home:hover,button:hover{background:#e2eee8;border-color:var(--accent)}
+header nav a[aria-current=page],button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
+@media(max-width:680px){header nav.pages:has(#render) a{padding:7px 8px;white-space:nowrap}}
+@media(max-width:380px){header nav.pages:has(#render){gap:4px}header nav.pages:has(#render) a{font-size:12px;padding:7px 4px}}
+:focus-visible{outline:3px solid #e97845;outline-offset:3px}
+@media(max-width:820px){
+ header{padding:9px 14px}.identity small,.viewer-home span{display:none}
+ .viewer-home{width:38px;min-height:38px;padding:0}.identity{gap:9px}h1{font-size:24px}
+}
+@media(max-width:580px){
+ header{flex-direction:column;align-items:stretch;gap:9px}
+ header nav a{flex:1;min-height:36px;font-size:13px}
+}
+
+[hidden]{display:none!important}
+main{max-width:1280px;padding:clamp(22px,4vw,60px) 5vw;margin:auto}
+section{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:clamp(18px,4vw,56px)}
+section+section{padding-top:32px;margin-top:32px;border-top:1px solid var(--edge)}
+p{max-width:60ch}figure{margin:0}figure img{display:block;width:100%;border-radius:16px}
+figcaption{font-size:13px;color:var(--muted);margin:10px 0}
+.drawings{background:white;border:1px solid var(--edge);padding:20px;border-radius:14px}
+.drawings a{display:flex;justify-content:space-between;gap:12px;padding:13px 0;font-weight:600;text-decoration:none}
+.drawings a+a{border-top:1px solid var(--edge)}.drawings a:hover{text-decoration:underline}
+.drawings span{color:var(--muted);font-weight:500;white-space:nowrap}
+@media(max-width:850px){section{grid-template-columns:1fr}h2{font-size:28px}}
+
+.drawings{min-width:0}.drawings a{overflow-wrap:anywhere}
+.drawings summary{cursor:pointer;font-weight:600;padding:10px 0}
+.drawings details a{font-size:14px;font-weight:500;padding:9px 0}
+.drawings p{color:var(--muted);font-size:14px}
+.filegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;margin:18px 0}
+.filegrid article{border:1px solid var(--edge);background:#fffef8;padding:18px;border-radius:14px;min-width:0;overflow-wrap:anywhere}
+.filegrid summary{cursor:pointer;margin-top:12px}
+#files{display:block}
+#study{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#study p{margin:12px 0}
+.tiny{font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+footer{display:flex;justify-content:space-between;font-size:13px;gap:16px;margin-top:28px}
+@media(max-width:850px){#study{grid-template-columns:1fr}#study figure:nth-child(3){order:1}#study article:last-child{order:2}}
+</style></head>
+<body id="page">
+<header>
+<div class="identity">
+<a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/" aria-label="CNC Designs home"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Home</span></a>
+<small>Draft</small>
+<div><h1>Magnets Base</h1></div>
+</div>
+<nav class="pages" aria-label="Magnets Base pages">
+<a href="Review.html">Inspect</a>
+<a id="render" href="Review.html#render">Render</a>
+<a href="Notes.html" aria-current="page">Design notes</a>
+</nav>
+</header>
+<main>
+<section>
+<div>
+<small>01 &nbsp; / &nbsp; Detachable base</small>
+<h2>A row of cards beside a rolling ball</h2>
+<p>I can play <a href="https://abhuva.github.io/CNC-Designs/files/Domino-Board/Notes.html">Domino</a> on its own. When I want to play across several lanes, I put a base under each row of cards.</p>
+<p>I lower the lane over <a href="Review.html#hook">four bent steel hooks</a> and slide it 14 mm. The hooks overlap the deck. A <a href="Review.html#catch">spring-loaded ball</a> comes up into the hole in the middle to keep the lane from sliding back.</p>
+<p>I’ve moved the feet closer to the edges so the lane is less likely to tip when someone leans on one side. The corner feet line up with the ones under the base. I moved the two inner pairs past the magnets so the feet can slide without hitting the steel strips. <a href="Review.html#dock">Watch the lane slide into place</a>.</p>
+<p>When I lift the lane off, the magnets stay inside the base. A 1 mm birch cover closes all ten pockets. I can finish both faces that slide against each other and keep the magnets at the same height as on Magnets Juggleboard.</p>
+<p>I still need to test how easily the finished pieces slide apart and how well the cover holds up over the sockets. I want to check that the magnets stay put before anyone plays with the base.</p>
+</div>
+<figure><a href="Review.html#base"><img src="Magnetic_base_R06.png" alt="A birch cover with eight openings for the feet, four hooks and a centre catch"></a>
+<figcaption><a href="Review.html#base">See the base on its own</a>. Turn off Cover in Layers to see the steel strip behind each magnet.</figcaption></figure>
+</section>
+<section>
+<div>
+<small>02 &nbsp; / &nbsp; Joining lanes</small>
+<h2>Keeping two lanes in line</h2>
+<p>I want to tip a card without pushing one lane along the other. The magnets pull the edges together. Four round tabs fit into the next lane. <a href="Review.html#pair">Line up the ends</a> and all four meet. <a href="Review.html#stagger">Move one lane half a length along</a> and two still meet.</p>
+<p>I cut the tabs and sockets into both lower sheets and glue the tabs together. <a href="Review.html#socket">Look underneath and lift the socket side</a> to see how it comes free. Lift the other lane and the tabs catch under the thin birch cover.</p>
+<p>For a different game, I can fit <a href="https://abhuva.github.io/CNC-Designs/files/Magnets-Tracks/Notes.html">Magnets Tracks</a> on either side and roll a ball with one hand while I tip a card with the other. The same joint fits <a href="https://abhuva.github.io/CNC-Designs/files/Magnets-Juggleboard/Notes.html">Magnets Juggleboard</a>.</p>
+</div>
+<div>
+<figure><a href="Review.html#dock"><img src="With-Domino/Domino_R06.png" alt="Domino fitted on Magnets Base"></a><figcaption><a href="Review.html#dock">Slide Domino onto the hooks</a></figcaption></figure>
+</section>
+<section>
+<div>
+<small>03 &nbsp; / &nbsp; In the workshop</small>
+<h2>Keeping the magnets inside</h2>
+<p>I cut the bottom and middle from 12 mm plywood. I take 0.5 mm off the tops of the four tabs before cutting the outline. The 1 mm birch cover goes over the middle sheet with the foot openings lined up over the grooves.</p>
+<p>Try the flip on scrap before cutting both faces of the bottom sheet. Use Bottom A and B together. I cut the middle sheet and cover from one side each.</p>
+<p><strong>Adult workshop trial only.</strong> Keep loose magnets away from children. Test the cover, glue joints and magnet retention before play.</p>
+</div>
+<div class="drawings">
+<small>Magnets Base &nbsp; / &nbsp; mm</small>
+<a download href="Magnetic_base_R06.step">Magnetic_base_R06 <span>STEP ↓</span></a>
+<details><summary>13 DXF drawings</summary>
+<a download href="DXF/R06_Bottom_12mm.dxf">R06_Bottom_12mm <span>DXF ↓</span></a>
+<a download href="DXF/R06_Bottom_Upper_1.1mm.dxf">R06_Bottom_Upper_1.1mm <span>DXF ↓</span></a>
+<a download href="DXF/R06_Bottom_Upper_7mm.dxf">R06_Bottom_Upper_7mm <span>DXF ↓</span></a>
+<a download href="DXF/R06_Cover_1mm.dxf">R06_Cover_1mm <span>DXF ↓</span></a>
+<a download href="DXF/R06_Middle_12mm.dxf">R06_Middle_12mm <span>DXF ↓</span></a>
+<a download href="DXF/R06_Middle_Tab_Skim_0.5mm.dxf">R06_Middle_Tab_Skim_0.5mm <span>DXF ↓</span></a>
+<a download href="DXF/R06_Middle_Upper_3.5mm.dxf">R06_Middle_Upper_3.5mm <span>DXF ↓</span></a>
+<a download href="DXF/R06_Underside_Feet_2mm.dxf">R06_Underside_Feet_2mm <span>DXF ↓</span></a>
+<a download href="DXF/Registration/R06_Bottom_A.dxf">R06_Bottom_A <span>DXF ↓</span></a>
+<a download href="DXF/Registration/R06_Bottom_B.dxf">R06_Bottom_B <span>DXF ↓</span></a>
+<a download href="DXF/Registration/R06_Cover_1mm.dxf">R06_Cover_1mm <span>DXF ↓</span></a>
+<a download href="DXF/Registration/R06_Test_A.dxf">R06_Test_A <span>DXF ↓</span></a>
+<a download href="DXF/Registration/R06_Test_B.dxf">R06_Test_B <span>DXF ↓</span></a>
+</details>
+<a href="README.md">Hardware, machining and assembly →</a>
+</div>
+</section>
+<section>
+<div class="drawings">
+<small>04 &nbsp; / &nbsp; Optional layout</small>
+<h2>Making Domino and the base together</h2>
+<p>The 39 parts fit on a 1,000 × 950 mm sheet of 12 mm plywood. Sheet B includes eight 9 mm deep pockets for the Domino frame. Cut the thin cover separately.</p>
+<a download href="With-Domino/Registration/R06_Sheet_A.dxf">Sheet A · Underside ↓</a>
+<a download href="With-Domino/Registration/R06_Sheet_B.dxf">Sheet B · Upper face ↓</a>
+<a download href="With-Domino/R06_Single_Sheet_12mm.dxf">Through cuts only ↓</a>
+<a download href="With-Domino/Domino_R06.step">Domino on Magnets Base · STEP ↓</a>
+<p>Domino by Craig Quat · CNC design by Marc Bielert · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
+</div>
+<figure><a href="With-Domino/R06_Registration.svg"><img src="With-Domino/R06_Registration.svg" alt="Two sides of the combined layout with registration pins"></a></figure>
+</section>
+</main>
+</body></html>

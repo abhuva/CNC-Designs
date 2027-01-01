@@ -22,7 +22,7 @@ REPO = "https://github.com/abhuva/CNC-Designs"
 PROJECTS = ROOT / "Projects"
 sys.path.insert(0, str(ROOT / "Tools/Rendering"))
 from rebuild import rebuild
-from viewer_pages import BUILDER_FILES, RELATIONS, SITE as PUBLIC_SITE, family_links, group_label, switcher
+from viewer_pages import BUILDER_FILES, FINISH_FILES, RELATIONS, SITE as PUBLIC_SITE, family_links, group_label, switcher
 
 data = tomllib.loads((WEB / "catalog.toml").read_text(encoding="utf-8"))
 catalog = data["project"]
@@ -52,6 +52,12 @@ def project_notes(folder):
     def link(match):
         href = match[1]
         url = urlsplit(href)
+        # A family ZIP has no sibling folders. Keep its cross-project links online,
+        # and resolve those same links locally in the generated catalogue.
+        if href.startswith(PUBLIC_SITE):
+            route = href.removeprefix(PUBLIC_SITE).rstrip("/")
+            if route in routes.values():
+                return f"](../{route}/index.md)"
         if href.startswith("#"):
             return "](" + re.sub("-+", "-", href) + ")"
         if url.scheme or not url.path:
@@ -158,12 +164,41 @@ def generate():
 def viewer_sources(bundle, family, entries):
     """Include just the dependencies needed to rebuild this family's offline pages."""
     dest = f"{family}/source/"
-    for name in BUILDER_FILES:
+    cord = ("Cord-Tracks","Cord-Domino","Cord-Curved-Tracks","Cord-Pendulum")
+    if family == "Cord-Shop":
+        from build_shop import models
+        bundle.writestr(dest+"models.js",models())
+        for name in ("index.html","products.js","model.js","shop.js","shop.css"):
+            bundle.write(WEB/"shop"/name,dest+name)
+        for name in ("EigenArts.svg","EigenArts-mark.svg"):
+            bundle.write(ROOT/"Branding"/name,dest+name)
+        bundle.write(ROOT/"Tools/Cord/wrap.js",dest+"wrap.js")
+        bundle.write(ROOT/"Tools/Rendering/plywood.js",dest+"plywood.js")
+    if family in cord:
+        for other in cord:
+            if other != family:
+                bundle.write(PROJECTS / other / "view.json",dest+other+".json")
+        for name in ("motion.js","controls.html","lanes.py","wrap.js"):
+            bundle.write(ROOT / "Tools/Cord" / name,dest+name)
+        bundle.write(ROOT / "Tools/Originals/finish.js",dest+"finish.js")
+        bundle.write(ROOT / "Tools/DXF/cord_joint.py",dest+"cord_joint.py")
+    sources = list(BUILDER_FILES)
+    if any(entry.get("finished_view") for entry in entries):
+        sources.extend(FINISH_FILES)
+    for name in sources:
         bundle.write(ROOT / "Tools/Rendering" / name, dest + name)
     fields = ("folder", "title", "image", "revision", "summary", "archive", "viewer", "viewer_args",
               "related", "edition", "notes_file", "finished_view")
     manifest = [{k: entry[k] for k in fields if k in entry} for entry in entries]
     bundle.writestr(dest + "viewer.json", json.dumps(manifest, indent=2))
+    if family in ("Domino-Board", "Magnets-Base"):
+        bundle.write(PROJECTS / "Magnets-Tracks/view.json", dest + "track.json")
+        for name in ("round_tabs.py", "magnet_joint.py"):
+            bundle.write(ROOT / "Tools/DXF" / name, dest + name)
+    if family == "Magnets-Base":
+        shared = PROJECTS / "Domino-Board/source"
+        for name in ("domino_viewer.py", "viewer.template", "viewer.js", "glued.json", "dock-sections.html"):
+            bundle.write(shared / name, dest + name)
     if any(entry.get("viewer") == "automata" for entry in entries):
         shared = ROOT / "Tools/Automata"
         for name in ("workshop.py", "automata_studio.py", "automata_view.py", "automata.template",
@@ -172,13 +207,12 @@ def viewer_sources(bundle, family, entries):
     originals = [entry for entry in entries if entry["archive"] or entry.get("viewer") == "originals"]
     if originals:
         shared = ROOT / "Tools/Originals"
-        names = ["viewer.py", "viewer.template", "viewer.js", "juggleboard.template", "juggleboard.js",
-                 "ball-controls.html"]
-        if any(item["folder"] in ("Juggleboard", "Tracks") for item in originals):
-            names.extend(["lane-sets.html", "lane-contact.html"])
+        names = ["viewer.py", "viewer.template", "viewer.js", "juggleboard.template", "juggleboard.js"]
+        if any(item["folder"].startswith("Magnets-") for item in originals):
+            names.append("lane-sets.html")
         if any(item.get("finished_view") for item in originals):
-            names.extend(["finish.js", "finish-controls.html", "finish.css", "picker.js",
-                          "plywood_diff_1k.jpg"])
+            names.append("lane-contact.html")
+            names.extend(["finish.js", "finish-controls.html", "picker.js"])
         names.extend(item.get("notes_file", Path(item["folder"]).name + "-notes.html") for item in originals)
         for name in names:
             bundle.write(shared / name, dest + "originals/" + name)
@@ -190,6 +224,11 @@ def edition_zip(target, family, item, files, children):
                                for link in item["related"]])
     with ZipFile(target / f"{family}-{item['edition']}.zip", "w", ZIP_DEFLATED) as bundle:
         for path, relative in files:
+            # Both Domino editions use the same generator and viewer code.
+            if family == "Domino-Board" and relative.parent == Path(family, "source"):
+                if relative.suffix != ".json" or ((relative.name == "glued.json") == (item["edition"] == "R06")):
+                    bundle.write(path, relative.as_posix())
+                continue
             if not relative.is_relative_to(item["folder"]) or any(relative.is_relative_to(c) for c in children):
                 continue
             if path.name in ("Review.html", "Notes.html"):
@@ -207,6 +246,10 @@ def edition_zip(target, family, item, files, children):
 
 
 def bundle():
+    # Build only the current files. Old project paths are restored explicitly below.
+    files_dir = DOCS / "files"
+    if files_dir.is_dir() and files_dir.resolve() == WEB / "generated/files":
+        shutil.rmtree(files_dir)
     families = {}
     for item in catalog:
         families.setdefault(item["family"], []).append(item)
@@ -301,9 +344,34 @@ def renamed_projects():
             target = SITE / item["permalink"]
             target.mkdir(exist_ok=True)
             shutil.copyfile(SITE / item["slug"] / "index.html", target / "index.html")
+    # Keep earlier Domino CAD download URLs available after archiving the removable frame.
+    domino = SITE / "files/Domino-Board"
+    for asset in (domino / "R05").rglob("*"):
+        dest = domino / asset.relative_to(domino / "R05")
+        if asset.is_file() and asset.suffix.lower() in (".step", ".dxf", ".png", ".svg") and not dest.exists():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(asset, dest)
+    # Before the split, both halves of the R06 assembly lived under Domino.
+    base = SITE / "files/Magnets-Base"
+    for folder in (base / "DXF", base / "With-Domino"):
+        for asset in folder.rglob("*.dxf"):
+            target = domino / "DXF" / asset.relative_to(folder)
+            if not target.exists():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(asset, target)
+    for folder, stem in ((base, "Magnetic_base_R06"), (base / "With-Domino", "Domino_R06")):
+        for asset in folder.glob(stem + ".*"):
+            shutil.copyfile(asset, domino / asset.name)
     # Previously published direct links to the original Compact and Modular drawings.
     for family in ("Juggleboard", "Tracks"):
         board = SITE / "files" / family
+        # Earlier magnetic v2 links used Curved/. The plain drawings use Plain/.
+        magnetic = SITE / "files" / ("Magnets-" + family)
+        shutil.copytree(magnetic / "Curved", board / "Curved", dirs_exist_ok=True)
+        for image in [*magnetic.glob("Lanes-*.webp"), *magnetic.glob("Joined.png")]:
+            shutil.copyfile(image, board / image.name)
+        if family == "Tracks":
+            shutil.copyfile(board / "Plain/Plain-Lower.dxf", board / "Curved/Plain-Lower.dxf")
         shutil.copytree(board / "v1.0/DXF", board / "DXF", dirs_exist_ok=True)
         shutil.copyfile(board / "v1.0/Read Me.txt", board / "Read Me.txt")
     for old, new, title in (("Cascade", "Tower", "Tower"),

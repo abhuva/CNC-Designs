@@ -1,4 +1,5 @@
 """Build the same pair of self-contained pages in a checkout or an extracted ZIP."""
+import base64
 from html import escape
 import json
 import posixpath
@@ -11,8 +12,9 @@ HERE = Path(__file__).resolve().parent
 BUILDER_FILES = (
     "viewer_pages.py", "shell.html", "render.css", "notes.css", "stage.html", "stage.js",
     "lighting.html", "navigation.js", "display.html", "package/build/three.min.js", "package/LICENSE",
-    "static.js", "related.css", "edition.html",
+    "static.js", "related.css", "edition.html", "playback.html", "playback.css", "playback.js",
 )
+FINISH_FILES = ("plywood.js", "finish.css", "paint.js", "plywood_diff_1k.jpg")
 GUIDE = "Drag to rotate · Shift + drag to pan · Scroll to zoom"
 KEYBOARD = "Arrow keys rotate. Shift + arrow keys pan. Plus and minus zoom."
 SITE = "https://abhuva.github.io/CNC-Designs/"
@@ -110,10 +112,39 @@ def downloads(folder):
     return "\n".join(links)
 
 
+def plywood_texture():
+    grain = base64.b64encode((HERE / "plywood_diff_1k.jpg").read_bytes()).decode("ascii")
+    return "data:image/jpeg;base64," + grain
+
+
+def playback_controls(layers, ball_icon):
+    """The original two-sheet drawings have only a ball toggle."""
+    icon = ('<circle cx="12" cy="12" r="9.5"/><path d="M6.5 10a6 6 0 0 1 4-3.8M4 17c7 1.8 14-4.1 15-11.2"/>'
+            if ball_icon else '<path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>')
+    if layers:
+        attributes = 'aria-label="Layers" title="Layers" aria-expanded="false" aria-controls="layer-panel"'
+        rows = [f'<label><input type="checkbox" role="switch" data-part="{escape(key)}" checked>'
+                f'{escape(name)}</label>' for key, name in layers.items()]
+        panel = ('<div id="layer-panel" role="group" aria-label="Visible layers" hidden>\n'
+                 + "\n".join(rows) + "\n</div>")
+    else:
+        attributes = 'aria-label="Show balls" aria-pressed="true" title="Hide balls"'
+        panel = ""
+    return fill(read("playback.html"), ATTRIBUTES=attributes, ICON=icon, PANEL=panel)
+
+
 def build_pages(folder, controls, script, data, notes, *, title=None, badge=None, credit=False,
-                reset="Reset view", overlay="", label=None, alt=None, styles="", **options):
+                reset="Reset view", overlay="", label=None, alt=None, styles="",
+                layers=None, ball_icon=False, **options):
     """Render a family adapter and its data through the shared stage."""
     item = metadata(folder)
+    if layers is not None:
+        overlay += playback_controls(layers, ball_icon)
+        script = read("playback.js") + "\n" + script
+        styles += "\n" + read("playback.css")
+    if item.get("finished_view"):
+        script += "\n" + read("plywood.js") + "\n" + read("paint.js")
+        styles += "\n" + read("finish.css")
     title = title or item["title"]
     badge = badge or item["revision"]
     attribution = ('<div class="origin">Original idea by Craig Quat '

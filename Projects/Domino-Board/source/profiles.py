@@ -77,7 +77,7 @@ def save(doc,dest):
     assert test.units==4 and not audit.errors and not audit.fixes
     return test.modelspace()
 
-def sheet(dest,layout,width=1200,height=600):
+def sheet(dest,layout,width=1200,height=600,*,min_x=0):
     doc=document({'Inside':4,'Outside':7})
     for part,x,y,angle in layout:
         part.draw(doc.modelspace(),x,y,angle)
@@ -106,8 +106,9 @@ def sheet(dest,layout,width=1200,height=600):
         assert all(out.contains(h) for h in polys[1:])
         assert abs(areas[0]-sum(areas[1:])-part.solid.Volume()/part.depth)<1e-5,part.name
         a,b,c,d=out.bounds
-        assert min(a,b,width-c,height-d)>=-1e-5,(part.name,out.bounds)
+        assert min(a-min_x,b,width-c,height-d)>=-1e-5,(part.name,out.bounds)
         for prior in outlines: assert out.distance(prior)>=3.2,(part.name,out.distance(prior))
         outlines.append(out)
     print(dest.name,len(outlines),'parts',len(m),'closed profiles')
+    return doc
 

@@ -1,0 +1,10 @@
+#strip{display:flex;align-items:center;justify-content:space-evenly;gap:6px;padding:12px;
+  border:1px solid #0001;border-radius:10px;margin-top:12px}
+#strip span{width:30px;aspect-ratio:1;border-radius:50%;box-shadow:inset -3px -4px 6px #0003,0 3px 4px #0002;
+  background-image:radial-gradient(circle at 35% 20%,#fff9,transparent 23%)}
+#options a{text-underline-offset:3px}
+@media(max-width:900px){
+  main:has(#options:not([hidden])) article{position:sticky;top:0;z-index:5}
+  #stage{height:clamp(300px,46svh,610px)}
+}
+@media(max-height:520px){main:has(#options:not([hidden])) article{position:static}}

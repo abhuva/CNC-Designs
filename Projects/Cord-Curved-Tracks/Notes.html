@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cord Curved Tracks · Design notes</title>
+<style>
+:root{--ink:#163734;--accent:#006862;--muted:#48635e;--edge:#c9d4ce}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#fbfaf6;font:15px/1.5 system-ui,sans-serif}
+header,nav,.identity{display:flex;align-items:center;gap:14px}
+header{padding:10px 22px;justify-content:space-between;border-bottom:1px solid var(--edge)}
+h1,h2{font:normal 28px/1.12 Georgia,serif;letter-spacing:-.04em;margin:0}
+h2{font-size:32px;margin:9px 0 16px}
+small{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.identity small{border-right:1px solid var(--edge);padding-right:14px}
+.origin{font-size:12px;color:var(--muted)}
+a{color:var(--accent);text-underline-offset:3px}
+nav{gap:7px}
+header nav a,.viewer-home,button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:7px 16px;border:1px solid #aec1b9;border-radius:999px;background:#fffefa;text-decoration:none;color:var(--ink);font:600 14px/1.3 system-ui,sans-serif;cursor:pointer}
+.viewer-home{padding:6px 12px}
+header nav a:hover,.viewer-home:hover,button:hover{background:#e2eee8;border-color:var(--accent)}
+header nav a[aria-current=page],button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
+@media(max-width:680px){header nav.pages:has(#render) a{padding:7px 8px;white-space:nowrap}}
+@media(max-width:380px){header nav.pages:has(#render){gap:4px}header nav.pages:has(#render) a{font-size:12px;padding:7px 4px}}
+:focus-visible{outline:3px solid #e97845;outline-offset:3px}
+@media(max-width:820px){
+ header{padding:9px 14px}.identity small,.viewer-home span{display:none}
+ .viewer-home{width:38px;min-height:38px;padding:0}.identity{gap:9px}h1{font-size:24px}
+}
+@media(max-width:580px){
+ header{flex-direction:column;align-items:stretch;gap:9px}
+ header nav a{flex:1;min-height:36px;font-size:13px}
+}
+
+[hidden]{display:none!important}
+main{max-width:1280px;padding:clamp(22px,4vw,60px) 5vw;margin:auto}
+section{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:clamp(18px,4vw,56px)}
+section+section{padding-top:32px;margin-top:32px;border-top:1px solid var(--edge)}
+p{max-width:60ch}figure{margin:0}figure img{display:block;width:100%;border-radius:16px}
+figcaption{font-size:13px;color:var(--muted);margin:10px 0}
+.drawings{background:white;border:1px solid var(--edge);padding:20px;border-radius:14px}
+.drawings a{display:flex;justify-content:space-between;gap:12px;padding:13px 0;font-weight:600;text-decoration:none}
+.drawings a+a{border-top:1px solid var(--edge)}.drawings a:hover{text-decoration:underline}
+.drawings span{color:var(--muted);font-weight:500;white-space:nowrap}
+@media(max-width:850px){section{grid-template-columns:1fr}h2{font-size:28px}}
+
+.drawings{min-width:0}.drawings a{overflow-wrap:anywhere}
+.drawings summary{cursor:pointer;font-weight:600;padding:10px 0}
+.drawings details a{font-size:14px;font-weight:500;padding:9px 0}
+.drawings p{color:var(--muted);font-size:14px}
+.filegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;margin:18px 0}
+.filegrid article{border:1px solid var(--edge);background:#fffef8;padding:18px;border-radius:14px;min-width:0;overflow-wrap:anywhere}
+.filegrid summary{cursor:pointer;margin-top:12px}
+#files{display:block}
+#study{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#study p{margin:12px 0}
+.tiny{font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+footer{display:flex;justify-content:space-between;font-size:13px;gap:16px;margin-top:28px}
+@media(max-width:850px){#study{grid-template-columns:1fr}#study figure:nth-child(3){order:1}#study article:last-child{order:2}}
+</style></head>
+<body id="page">
+<header>
+<div class="identity">
+<a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/" aria-label="CNC Designs home"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Home</span></a>
+<small>R01</small>
+<div><h1>Cord Curved Tracks</h1></div>
+</div>
+<nav class="pages" aria-label="Cord Curved Tracks pages">
+<a href="Review.html">Inspect</a>
+<a id="render" href="Review.html#render">Render</a>
+<a href="Notes.html" aria-current="page">Design notes</a>
+</nav>
+</header>
+<main>
+<section><div>
+<small>01 &nbsp; / &nbsp; A pass</small><h2>One ball rolls while another flies</h2>
+<p>Let go of a ball on the left. While it rolls, throw another ball to someone. You can pick up the first ball as it climbs the other side or wait for it to come back.</p>
+<p>I liked the long curve on the Play Juggling version. Here I’ve used one circular arc with a short flat at each end. You can let go partway down the slope, too. See how that changes where you reach for the ball.</p>
+</div><figure><a href="Review.html#render"><img src="Overview.png" alt="A ball resting in the seat at one end of the lane"></a><figcaption><a href="Review.html#render">Try a return</a></figcaption></figure></section>
+<section><div>
+<small>02 &nbsp; / &nbsp; The seat</small><h2>A place to leave the ball</h2>
+<p>I want to be able to take my hand away from the ball while I get ready. From above, the end wall and both rails form a U. They all finish at the same height.</p>
+<p>One circular cut takes 3 mm from each of the three inside faces. The ball settles about 4.7 mm below its usual height on the flat.</p>
+</div><figure><a href="Review.html?view=rest"><img src="Seat.png" alt="Circular cuts in the two rails and the end wall seen from above"></a><figcaption><a href="Review.html?view=rest">Look inside the seat</a></figcaption></figure></section>
+<section><div>
+<small>03 &nbsp; / &nbsp; The release</small><h2>Where to let go</h2>
+<p>Lift the ball out of the seat and move it 30 mm towards the middle. Its centre is now 6 mm past the flat. Open your hand. From here the ball drops about 66 mm.</p>
+<p>In this drawing the ball comes back about 40 mm short of my hand after 3.4 seconds. That assumes a rolling resistance of 1% of the ball’s weight. I still need to try this with a real ball on the finished rails.</p>
+</div><figure><a href="Return.svg"><img src="Return.svg" alt="Side view of the 56 mm flat with the ball at rest, at release and on its first return"></a><figcaption><a href="Review.html?view=curve">Try different amounts of rolling resistance</a></figcaption></figure></section>
+<section><div>
+<small>04 &nbsp; / &nbsp; Ball height</small><h2>One sheet lower</h2>
+<p>The rails and end walls sit on the middle sheet. I cut a bigger opening through the top sheet to fit them. The 64 × 828 mm opening below goes through both lower sheets to save weight.</p>
+<p>At the lowest point, the ball clears the plywood underside by 27.36 mm in the model. The ball is 24 mm higher here than in a straight Track’s pocket.</p>
+</div><figure><a href="Low.svg"><img src="Low.svg" alt="The curved rails sit on the open middle frame. The ball sits 24 mm higher than in the straight pocket."></a><figcaption><a href="Review.html?view=low">Compare both balls in the viewer</a></figcaption></figure></section>
+<section><div>
+<small>05 &nbsp; / &nbsp; Playing side by side</small><h2>Two cords through three lanes</h2>
+<p>Roll a ball on the straight lane, release one on the curve or tip the first card. Four tabs guide each joint. Both cords pass through all three lanes. Line up the ends so the tubes meet, then pull the cords snug.</p>
+<p>I take the 3 mm braid under a wooden stick towards me, over the stick and down the back. Then I make one clockwise turn around the cord coming out of the tube. I’d add the last tassel after threading. <a href="Review.html?view=wrap#render">See the wrap up close</a>.</p>
+<p>I still need to check how much the braid slips, how to release it and where to keep spare cord. Loose cords and loops can be dangerous for young children. This is a workshop study for adults.</p>
+<p><a href="Review.html?view=cord">See the tubes with the top sheets removed</a></p>
+</div><figure><a href="Review.html?view=mixed#render"><img src="Mixed.png" alt="A curved track beside a straight track and Domino"></a><figcaption><a href="Review.html?view=mixed#render">Play all three lanes</a></figcaption></figure></section>
+<section><div><small>06 &nbsp; / &nbsp; Workshop</small><h2>Two identical rails</h2>
+<p>Each rail is cut from 12 mm plywood. The inside running edge has a 1 mm roundover. The outside edge has a 3 mm roundover. The stops sit against the ends of the rails.</p>
+<p>With the rails and end walls together, cut the two 70 mm circles from above, 8 mm deep. The Assembled-Seats drawing shows the outline of the four pieces for alignment. Only the circles need cutting.</p>
+<p><a href="README.md">Cut list, machining faces and fit checks</a></p></div>
+<div class="drawings" id="files"><h2>Drawings</h2><a download href="Options/Middle-Setup.dxf">Middle sheet from above <span>DXF &#8595;</span></a><a download href="Cord-Curved-Tracks.step">Cord-Curved-Tracks <span>STEP ↓</span></a>
+<details><summary>8 DXF drawings</summary>
+<a download href="DXF/Assembled-Seats.dxf">Assembled-Seats <span>DXF ↓</span></a>
+<a download href="DXF/Bottom.dxf">Bottom <span>DXF ↓</span></a>
+<a download href="DXF/Middle-Tab-Skim-0.5mm.dxf">Middle-Tab-Skim-0.5mm <span>DXF ↓</span></a>
+<a download href="DXF/Middle-Upper-6.2mm.dxf">Middle-Upper-6.2mm <span>DXF ↓</span></a>
+<a download href="DXF/Middle.dxf">Middle <span>DXF ↓</span></a>
+<a download href="DXF/Rail.dxf">Rail <span>DXF ↓</span></a>
+<a download href="DXF/Stop.dxf">Stop <span>DXF ↓</span></a>
+<a download href="DXF/Top.dxf">Top <span>DXF ↓</span></a>
+</details></div></section>
+</main>
+</body></html>

@@ -1,0 +1,51 @@
+<section>
+<div>
+<small>01 &nbsp; / &nbsp; Movement</small>
+{% if tracks %}
+<h2>How far apart do you want your hands?</h2>
+<p>Roll a ball across the table to someone sitting opposite you. Put a second track beside the first and try sending a ball with each hand. You can move either track closer or turn it towards another person.</p>
+<p>I took one lane from <a href="https://www.quatprops.net/">Craig Quat’s Juggleboard</a> and gave it feet of its own.</p>
+{% else %}
+<h2>Send one ball back at a time</h2>
+<p>Roll a ball along the middle lane. While someone rolls it back to you, send another one along a lane beside it. Try playing on your own with one hand at each end.</p>
+<p>This is my version of the Juggleboard that <a href="https://www.quatprops.net/">Craig Quat</a> developed for Functional Juggling. You can experience juggling without throwing or catching.</p>
+{% endif %}
+<p>The long edges are straight. There are no magnets or joints, so this design can’t connect to the Magnets line. For lanes that fit together, see <a href="{{ site }}files/Magnets-{{ name }}/Notes.html">Magnets {{ name }} ↗</a>.</p>
+</div>
+<figure><a href="Review.html"><img src="Overview.png" alt="{{ name }} with {{ 'one ball' if tracks else 'five balls' }} at rest"></a>
+<figcaption>{{ 120 if tracks else 600 }} × 960 × 36 mm before fitting the feet</figcaption></figure>
+</section>
+<section>
+<div>
+<small>02 &nbsp; / &nbsp; Construction</small>
+<h2>Why three sheets?</h2>
+<p>The ball drops deeper into the pocket than it sits on the rails. With just two sheets of 12 mm plywood it would touch the table. I cut the same lower sheet twice to give the ball room underneath.</p>
+<p>The rails curve towards the pockets. I rounded the tips where the rails meet each pocket and left the edges that carry the ball square. I use a 6 mm roundover on the upper face only.</p>
+</div>
+<div class="drawings">
+<small>12 mm plywood &nbsp; / &nbsp; mm</small>
+<a download href="Plain/Top.dxf">Top · Cut once <span>DXF ↓</span></a>
+<a download href="Plain/Plain-Lower.dxf">Lower sheet · Cut twice <span>DXF ↓</span></a>
+<a download href="Plain/{{ 'E' if tracks else 'EigenArts' }}-engrave-3mm.dxf">Top engraving · 3 mm <span>DXF ↓</span></a>
+<a href="Plain/Lane.svg">Lane profile →</a>
+</div>
+__LANE_CONTACT__
+</section>
+<section>
+<div>
+<small>03 &nbsp; / &nbsp; Underside</small>
+<h2>Keeping the wood off the table</h2>
+<p>I’ve left space for four rubber feet along each long edge{% if not tracks %} and one more in the middle of each short edge{% endif %}. The feet sit in shallow recesses, with about 2.75 mm of rubber sticking out before it compresses.</p>
+<p>Cut these recesses on the underside of the bottom sheet only. Keep the engraved end at Y = 0. I still need to check the grip on a smooth table and try the fine lettering in plywood.</p>
+<div class="drawings">
+<a download href="Plain/Underside-Feet-2mm.dxf">{{ 'Eight' if tracks else 'Ten' }} foot recesses · 2 mm <span>DXF ↓</span></a>
+{% if tracks %}
+<a download href="Plain/Underside-EigenArts-2mm.dxf">EigenArts · 2 mm <span>DXF ↓</span></a>
+{% endif %}
+<a href="README.md">Workshop notes →</a>
+<p>CNC design by Marc Bielert · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
+</div>
+</div>
+<figure><a href="Underside.png"><img src="Underside.png" loading="lazy" alt="The recesses for the rubber feet seen from below"></a>
+<figcaption><a href="Stamp.png">Top engraving</a> · <a href="Review.html#render">See the feet in Render</a></figcaption></figure>
+</section>

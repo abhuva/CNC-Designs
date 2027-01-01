@@ -12,7 +12,15 @@ You’ll find the drawings, CNC files and workshop notes in [Projects](Projects/
 
 | Project | Revision | Status | Open |
 | --- | --- | --- | --- |
-| [Domino Board](Projects/Domino-Board/README.md) | R04 · Removable frame | Prototype · bench testing pending | [3D viewer](Projects/Domino-Board/Review.html) · [DXF](Projects/Domino-Board/DXF/) · [STEP](Projects/Domino-Board/Domino.step) |
+| [Cord Shop](Projects/Cord-Shop/README.md) | R01 · Try different lanes and finishes together | Draft | [Shop preview](Projects/Cord-Shop/Review.html) · [Design notes](Projects/Cord-Shop/Notes.html) |
+| [Cord Tracks](Projects/Cord-Tracks/README.md) | R01 · Rolling lane with two cord passages | Draft | [3D viewer](Projects/Cord-Tracks/Review.html) · [DXF](Projects/Cord-Tracks/DXF/) |
+| [Cord Curved Tracks](Projects/Cord-Curved-Tracks/README.md) | R01 · A curved rolling lane with two cord passages | Draft | [3D viewer](Projects/Cord-Curved-Tracks/Review.html) · [DXF](Projects/Cord-Curved-Tracks/DXF/) · [STEP](Projects/Cord-Curved-Tracks/Cord-Curved-Tracks.step) |
+| [Pendulum](Projects/Cord-Pendulum/README.md) | R01 · A ball swings between two open frames on a Cord lane | Draft | [3D viewer](Projects/Cord-Pendulum/Review.html) · [DXF](Projects/Cord-Pendulum/DXF/) · [STEP](Projects/Cord-Pendulum/Cord-Pendulum.step) |
+| [Cord Domino](Projects/Cord-Domino/README.md) | R01 · Eleven hinged cards on a matching lane | Draft | [3D viewer](Projects/Cord-Domino/Review.html) · [DXF](Projects/Cord-Domino/DXF/) · [STEP](Projects/Cord-Domino/Cord-Domino.step) |
+| [Magnets Base](Projects/Magnets-Base/README.md) | R06 · Detachable base for Domino | Draft | [3D viewer](Projects/Magnets-Base/Review.html) · [DXF](Projects/Magnets-Base/DXF/) · [STEP](Projects/Magnets-Base/Magnetic_base_R06.step) |
+| [Magnets Tracks](Projects/Magnets-Tracks/README.md) | v2.0 · One connecting lane | Draft | [3D viewer](Projects/Magnets-Tracks/Review.html) · [DXF](Projects/Magnets-Tracks/Curved/) |
+| [Magnets Juggleboard](Projects/Magnets-Juggleboard/README.md) | v2.0 · Five connecting lanes | Draft | [3D viewer](Projects/Magnets-Juggleboard/Review.html) · [DXF](Projects/Magnets-Juggleboard/Curved/) |
+| [Domino](Projects/Domino-Board/README.md) | R06 · 120 × 960 mm lane · Fits Magnets Base | Draft · bench testing pending | [3D viewer](Projects/Domino-Board/Review.html) · [DXF](Projects/Domino-Board/DXF/) · [STEP](Projects/Domino-Board/Domino_Solo_R06.step) |
 | [Marble Plate · Three tracks](Projects/Marble-Plate/Three-Track/README.md) | R01 · Ø200 × 25 mm | Prototype · hand test pending | [3D viewer](Projects/Marble-Plate/Three-Track/Review.html) · [Hand check](Projects/Marble-Plate/Three-Track/Hand-Check.html) · [DXF](Projects/Marble-Plate/Three-Track/DXF/) · [STEP](Projects/Marble-Plate/Three-Track/Marble-Plate-3.step) |
 | [Marble Plate · Five tracks](Projects/Marble-Plate/README.md) | R02 · Ø280 × 25 mm | Prototype · hand test pending | [3D viewer](Projects/Marble-Plate/Review.html) · [Hand check](Projects/Marble-Plate/Hand-Check.html) · [DXF](Projects/Marble-Plate/DXF/) · [STEP](Projects/Marble-Plate/Marble-Plate.step) |
 | [Curved Tracks](Projects/Curved-Tracks/README.md) | R01 · Ø80 stageball | Prototype · roll and magnet tests pending | [3D viewer](Projects/Curved-Tracks/Review.html) · [DXF](Projects/Curved-Tracks/DXF/) · [STEP](Projects/Curved-Tracks/Curved-Tracks.step) |
@@ -28,9 +36,9 @@ You’ll find the drawings, CNC files and workshop notes in [Projects](Projects/
 | [Step Key Puzzle](Projects/Step-Key-Puzzle/README.md) | R01 · 4 × 4 marble puzzle | Draft · simulation only | [3D viewer](Projects/Step-Key-Puzzle/Review.html) · [Design notes](Projects/Step-Key-Puzzle/Notes.html) · [Puzzle cards](Projects/Step-Key-Puzzle/Handbook.pdf) |
 | [Contour](Projects/Contour/README.md) | R04 · Guided hand movement | Draft · physical tests pending | [3D viewer](Projects/Contour/Review.html) · [Design notes](Projects/Contour/Notes.html) · [DXF](Projects/Contour/DXF/) · [Compact STEP](Projects/Contour/Compact.step) · [Large STEP](Projects/Contour/Large.step) |
 
-[![Five-lane Domino Board with a removable frame](Projects/Domino-Board/Domino.png)](Projects/Domino-Board/README.md)
+[![Ten hinged cards on the standalone Domino lane](Projects/Domino-Board/Domino_Solo_R06.png)](Projects/Domino-Board/README.md)
 
-Open the HTML viewer locally in a browser. Use **Inspect** to explore the parts and **Design notes** for the movement, construction and files. **Render** shows Juggleboard and Tracks v2.0 assembled. Choose a matte board colour and a set of ball colours. Tap the sun in the top right to switch between **Studio** with shadows and **Flat** without them. The browser remembers your lighting choice when local storage is available.
+Open the HTML viewer locally in a browser. Use **Inspect** to explore the parts and **Design notes** for the movement, construction and files. **Render** shows the assembled Juggleboard, Tracks and Domino and Magnets Base. Choose a matte board colour and colours for the balls or cards. Tap the sun in the top right to switch between **Studio** with shadows and **Flat** without them. The browser remembers your lighting choice when local storage is available.
 
 Keep the whole project folder together so the viewer, drawings, source files and instructions travel together.
 
@@ -38,8 +46,8 @@ Keep the whole project folder together so the viewer, drawings, source files and
 
 | Project | Contents | Open |
 | --- | --- | --- |
-| [Juggleboard](Projects/Juggleboard/README.md) | [v2.0 · Curved lanes](Projects/Juggleboard/Review.html) · Physical test pending | [Design notes](Projects/Juggleboard/Notes.html) · [v2.0 DXFs](Projects/Juggleboard/Curved/) · [v1.0 · Original 2021](Projects/Juggleboard/v1.0/README.md) |
-| [Tracks](Projects/Tracks/README.md) | [v2.0 · Magnetic tracks](Projects/Tracks/Review.html) · Physical test pending | [Design notes](Projects/Tracks/Notes.html) · [v2.0 DXFs](Projects/Tracks/Curved/) · [v1.0 · Original 2021](Projects/Tracks/v1.0/README.md) |
+| [Juggleboard](Projects/Juggleboard/README.md) | [v2.0 · Without magnets](Projects/Juggleboard/Review.html) · Physical test pending | [Design notes](Projects/Juggleboard/Notes.html) · [v2.0 DXFs](Projects/Juggleboard/Plain/) · [v1.0 · Original 2021](Projects/Juggleboard/v1.0/README.md) |
+| [Tracks](Projects/Tracks/README.md) | [v2.0 · Without magnets](Projects/Tracks/Review.html) · Physical test pending | [Design notes](Projects/Tracks/Notes.html) · [v2.0 DXFs](Projects/Tracks/Plain/) · [v1.0 · Original 2021](Projects/Tracks/v1.0/README.md) |
 | [Newton](Projects/Newton/README.md) | V01 · Reconstructed mechanism and eight part sheets | [3D viewer](Projects/Newton/Review.html) · [DXF](Projects/Newton/DXF/) |
 | [Puzzle](Projects/Puzzle/README.md) | Four pieces · Four cutting layouts | [3D viewer](Projects/Puzzle/Review.html) · [DXF](Projects/Puzzle/DXF/) |
 | [Domino Board · Early drawings](Projects/Domino-Board/Originals/README.md) | Deck, plates and rail | [3D viewer](Projects/Domino-Board/Originals/Review.html) · [DXF](Projects/Domino-Board/Originals/DXF/) |
