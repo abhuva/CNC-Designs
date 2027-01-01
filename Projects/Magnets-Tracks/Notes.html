@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magnets Tracks · Design notes</title>
+<style>
+:root{--ink:#163734;--accent:#006862;--muted:#48635e;--edge:#c9d4ce}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#fbfaf6;font:15px/1.5 system-ui,sans-serif}
+header,nav,.identity{display:flex;align-items:center;gap:14px}
+header{padding:10px 22px;justify-content:space-between;border-bottom:1px solid var(--edge)}
+h1,h2{font:normal 28px/1.12 Georgia,serif;letter-spacing:-.04em;margin:0}
+h2{font-size:32px;margin:9px 0 16px}
+small{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.identity small{border-right:1px solid var(--edge);padding-right:14px}
+.origin{font-size:12px;color:var(--muted)}
+a{color:var(--accent);text-underline-offset:3px}
+nav{gap:7px}
+header nav a,.viewer-home,button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:7px 16px;border:1px solid #aec1b9;border-radius:999px;background:#fffefa;text-decoration:none;color:var(--ink);font:600 14px/1.3 system-ui,sans-serif;cursor:pointer}
+.viewer-home{padding:6px 12px}
+header nav a:hover,.viewer-home:hover,button:hover{background:#e2eee8;border-color:var(--accent)}
+header nav a[aria-current=page],button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
+@media(max-width:680px){header nav.pages:has(#render) a{padding:7px 8px;white-space:nowrap}}
+@media(max-width:380px){header nav.pages:has(#render){gap:4px}header nav.pages:has(#render) a{font-size:12px;padding:7px 4px}}
+:focus-visible{outline:3px solid #e97845;outline-offset:3px}
+@media(max-width:820px){
+ header{padding:9px 14px}.identity small,.viewer-home span{display:none}
+ .viewer-home{width:38px;min-height:38px;padding:0}.identity{gap:9px}h1{font-size:24px}
+}
+@media(max-width:580px){
+ header{flex-direction:column;align-items:stretch;gap:9px}
+ header nav a{flex:1;min-height:36px;font-size:13px}
+}
+
+[hidden]{display:none!important}
+main{max-width:1280px;padding:clamp(22px,4vw,60px) 5vw;margin:auto}
+section{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:clamp(18px,4vw,56px)}
+section+section{padding-top:32px;margin-top:32px;border-top:1px solid var(--edge)}
+p{max-width:60ch}figure{margin:0}figure img{display:block;width:100%;border-radius:16px}
+figcaption{font-size:13px;color:var(--muted);margin:10px 0}
+.drawings{background:white;border:1px solid var(--edge);padding:20px;border-radius:14px}
+.drawings a{display:flex;justify-content:space-between;gap:12px;padding:13px 0;font-weight:600;text-decoration:none}
+.drawings a+a{border-top:1px solid var(--edge)}.drawings a:hover{text-decoration:underline}
+.drawings span{color:var(--muted);font-weight:500;white-space:nowrap}
+@media(max-width:850px){section{grid-template-columns:1fr}h2{font-size:28px}}
+
+.drawings{min-width:0}.drawings a{overflow-wrap:anywhere}
+.drawings summary{cursor:pointer;font-weight:600;padding:10px 0}
+.drawings details a{font-size:14px;font-weight:500;padding:9px 0}
+.drawings p{color:var(--muted);font-size:14px}
+.filegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;margin:18px 0}
+.filegrid article{border:1px solid var(--edge);background:#fffef8;padding:18px;border-radius:14px;min-width:0;overflow-wrap:anywhere}
+.filegrid summary{cursor:pointer;margin-top:12px}
+#files{display:block}
+#study{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#study p{margin:12px 0}
+.tiny{font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+footer{display:flex;justify-content:space-between;font-size:13px;gap:16px;margin-top:28px}
+@media(max-width:850px){#study{grid-template-columns:1fr}#study figure:nth-child(3){order:1}#study article:last-child{order:2}}
+</style></head>
+<body id="page">
+<header>
+<div class="identity">
+<a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/" aria-label="CNC Designs home"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Home</span></a>
+<small>Draft</small>
+<div><h1>Magnets Tracks</h1><div class="origin">Original idea by Craig Quat (<a href="https://www.quatprops.net/">Quatprops</a>)</div></div>
+</div>
+<nav class="pages" aria-label="Magnets Tracks pages">
+<a href="Review.html">Inspect</a>
+<a id="render" href="Review.html#render">Render</a>
+<a href="Notes.html" aria-current="page">Design notes</a>
+</nav>
+</header>
+<main>
+<section>
+<div>
+<small>01 &nbsp; / &nbsp; Movement</small>
+<h2>One track at a time</h2>
+<p>Roll a ball along the track and let a partner roll it back. Put a second track beside it and try sending a ball with each hand. How far apart do you want your hands to be?</p>
+<p>Tracks is my single-lane version of <a href="https://www.quatprops.net/">Craig Quat’s Juggleboard</a> from Functional Juggling. You can experience juggling without throwing or catching.</p>
+<p>For straight sides without magnets, see <a href="https://abhuva.github.io/CNC-Designs/files/Tracks/Notes.html">Tracks ↗</a>.</p>
+</div>
+<figure><a href="Review.html"><img src="Overview.png" alt="Open the single-track viewer with a red ball in the pocket beside the E"></a>
+<figcaption>One track · 120 × 960 × 36 mm · 126 mm across the tabs</figcaption></figure>
+</section>
+<section id="lanes">
+<div>
+<small>02 &nbsp; / &nbsp; Juggleboard + Tracks</small>
+
+<h2>Keep the first track</h2>
+<p>Start with one track. Add two more and you can roll a ball down the middle while someone else plays the outside lanes.</p>
+<p>If you get a five-lane Juggleboard later, those same three tracks give you eight lanes. You can also leave one on the board and take the other two over to another table.</p>
+
+<p>I made each track exactly one lane wide and hid the magnets inside the plywood. Line up the E with the EigenArts signature at the same end. The lane centres stay 120 mm apart, even across the join.</p>
+<p>I want to roll a ball without pushing one lane along the next. The magnets pull the edges together. Four round tabs on the left fit into sockets on the right of the next piece. I use the same joint on <a href="https://abhuva.github.io/CNC-Designs/files/Magnets-Base/Notes.html">Magnets Base</a>. I still need to try it in wood with matching feet.</p>
+<a href="https://abhuva.github.io/CNC-Designs/files/Magnets-Juggleboard/Notes.html#lanes" data-companion="Magnets-Juggleboard">Magnets Juggleboard design notes online ↗</a>
+</div>
+<figure>
+<div role="group" aria-label="Compare lane layouts" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+
+<button type="button" aria-pressed="false" aria-controls="lanes-1" style="flex:1 0 auto;padding-inline:10px">1 lane</button>
+
+<button type="button" aria-pressed="false" aria-controls="lanes-3" style="flex:1 0 auto;padding-inline:10px">3 lanes</button>
+
+<button type="button" aria-pressed="false" aria-controls="lanes-6" style="flex:1 0 auto;padding-inline:10px">6 lanes</button>
+
+<button type="button" aria-pressed="true" aria-controls="lanes-8" style="flex:1 0 auto;padding-inline:10px">8 lanes</button>
+
+</div>
+
+<div id="lanes-1" hidden>
+<a href="Lanes-1.webp"><img src="Lanes-1.webp" loading="lazy" alt="One track on its own." style="aspect-ratio:4/3"></a>
+</div>
+
+<div id="lanes-3" hidden>
+<a href="Lanes-3.webp"><img src="Lanes-3.webp" loading="lazy" alt="Three separate tracks side by side." style="aspect-ratio:4/3"></a>
+</div>
+
+<div id="lanes-6" hidden>
+<a href="Lanes-6.webp"><img src="Lanes-6.webp" loading="lazy" alt="The five-lane Juggleboard with one track alongside it." style="aspect-ratio:4/3"></a>
+</div>
+
+<div id="lanes-8">
+<a href="Lanes-8.webp"><img src="Lanes-8.webp" loading="lazy" alt="The Juggleboard with all three tracks alongside it." style="aspect-ratio:4/3"></a>
+</div>
+
+<figcaption aria-live="polite">The Juggleboard with all three tracks alongside it.</figcaption>
+</figure>
+<div>
+<h2>How the long edges fit</h2>
+<p>Keep the marked ends together. All four tabs fit when the ends line up. To change the layout, pull the pieces more than 6 mm apart. Move one along by half its length and two tabs still fit.</p>
+<p>I glue the two lower sheets together right out to the tips of the tabs. I take 0.5 mm off the top of each tab to leave a little room under the neighbouring top sheet.</p>
+<p>The sockets open underneath. You can lift the socket side away. If you lift the tab side first, it catches under the other piece.</p>
+</div>
+<figure><a href="Curved/Long-edge.svg"><img src="Curved/Long-edge.svg" alt="A 6 mm tab fits into a 6.5 mm socket. The top sheet covers the joint."></a>
+<figcaption>The tab sits 48 mm closer to the marked end than the nearest magnet. The two colours show which piece the wood belongs to.</figcaption></figure>
+</section>
+<script>
+{
+  const gallery = document.querySelector('#lanes figure');
+  const buttons = gallery.querySelectorAll('button');
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      for (const option of buttons) {
+        const panel = document.getElementById(option.getAttribute('aria-controls'));
+        option.setAttribute('aria-pressed', String(option === button));
+        panel.hidden = option !== button;
+        if (!panel.hidden) gallery.querySelector('figcaption').textContent = panel.querySelector('img').alt;
+      }
+    });
+  }
+}
+</script>
+<section>
+<div>
+<small>03 &nbsp; / &nbsp; Construction</small>
+<h2>Room under the ball</h2>
+<p>The original connector bars lifted the tracks off the table. I wanted a single track to work on its own, so I added a third sheet of plywood underneath.</p>
+<p>In the model without feet, an 80 mm ball clears the table by 8 mm on the straight and about 3.4 mm in the pocket. The rails curve in gradually, with a 15 mm radius where they meet the pocket.</p>
+<p>I’ve rounded the top edges where your hands meet the track. The curve has a 6 mm radius and runs along both rails, around the pockets and around the outside of the track.</p>
+<p>Four 8 mm dowels line up the sheets. Fit the magnets before gluing the stack together.</p>
+</div>
+<div class="drawings">
+<small>Magnetic v2.0 &nbsp; / &nbsp; 12 mm plywood</small>
+<p>Skim the four tabs on the middle sheet before cutting the outline. The bottom drawing already shows the underside. Its tabs point right. Keep the marked end at Y = 0 on both sheets.</p>
+<a download href="Curved/Top.dxf">Top · Cut once <span>DXF ↓</span></a>
+<a download href="Curved/Middle-Tab-Skim-0.5mm.dxf">Tab tops · Skim 0.5 mm <span>DXF ↓</span></a>
+<a download href="Curved/Middle.dxf">Middle · Upper face up <span>DXF ↓</span></a>
+<a download href="Curved/Bottom.dxf">Bottom · Underside up <span>DXF ↓</span></a>
+<a download href="Curved/E-engrave-3mm.dxf">E · Engrave 3 mm <span>DXF ↓</span></a>
+<a href="README.md">Workshop notes and checks →</a>
+<p>CNC design by Marc Bielert · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
+</div>
+<div id="contact" style="grid-column:1/-1">
+<h2>Where the ball rests</h2>
+<p style="max-width:80ch">I’ve widened the straight opening from 60 to 64 mm. The middle and bottom sheets line up all the way into the pockets. The ball sits about 2.5 mm lower on the straight and a little closer to the top rails.</p>
+<p style="max-width:80ch">The orange dots show where the middle sheet supports the ball. On the straight it touches two edges. In the pocket the contact follows the curved rim.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));gap:20px">
+<figure><a href="Curved/Straight.svg"><img src="Curved/Straight.svg" alt="Across the straight lane. The ball rests on the edges of a 64 mm opening and clears the table by 8.00 mm. The gap to the top sheet is 3.40 mm."></a></figure>
+<figure><a href="Curved/Pocket.svg"><img src="Curved/Pocket.svg" alt="Across the centre of the pocket. The ball rests on the rim of a 70 mm opening and clears the table by 3.36 mm. The gap to the top sheet is 1.90 mm."></a></figure>
+</div>
+<p style="max-width:80ch">The blue line shows the shortest gap to the rounded edge. As the ball rolls out of the pocket, it climbs about 17.6 mm over the narrow entrance. For a moment the top sheet carries it.</p>
+<p style="max-width:80ch">If the ball rolls without slipping, it covers about 151 mm per turn along the straight, down from 166 mm. I’d like to see how much that changes the timing when we play.</p>
+<p style="max-width:80ch">I’ve drawn a rigid 80 mm ball and three 12 mm sheets without paint or feet. A softer ball can flatten against the wood. I still need to check how much of the rim it touches in practice.</p>
+</div>
+</section>
+<section>
+<div>
+<small>04 &nbsp; / &nbsp; Magnets</small>
+<h2>Joining tracks</h2>
+<p>Put two tracks end to end. Start the next row half a track further along. Pull the rows apart before changing the offset. The magnets along the long edges still line up. They’re 240 mm apart, even across a joint.</p>
+<p>Choose <strong>Half-track offset</strong> in the viewer to see all four tracks. Each short end has one magnet in the middle.</p>
+<p>Keep the E marks facing the same way. Looking from the E, north faces out on the left and at the near end. South faces out on the right and at the far end.</p>
+<p>I glue each 20 × 10 × 10 mm N45 magnet to a 50 × 10 × 3 mm steel strip. The ends of the strip sit on the two wooden shoulders. The facing poles are 6.4 mm apart before paint. <a href="README.md">Cutting and assembly notes →</a></p>
+<p><strong>Adult workshop trial only.</strong> I still need to check how well the wood holds the magnets and whether the ends line up with the feet fitted. Swallowed magnets can cause serious injuries.</p>
+</div>
+<figure><a href="Curved/Joint.svg"><img src="Curved/Joint.svg" loading="lazy" alt="A steel strip behind each magnet spans the narrow part of the T"></a>
+<figcaption>Each track takes ten magnets and ten steel strips. <a href="Joined.png">See three tracks side by side.</a></figcaption></figure>
+</section>
+<section>
+<div>
+<small>05 &nbsp; / &nbsp; EigenArts</small>
+<h2>Which way round?</h2>
+<p>The E sits between the dowels at one end. It’s a quick way to check the orientation before putting two tracks together.</p>
+<p>The engraving drawing lines up with the Top drawing. The E is 26 mm tall and recessed 3 mm into the upper face. That leaves about 1 mm of flat wood between the tips and the rounded edges. I still need to try cutting the fine tips.</p>
+</div>
+<figure><a href="Stamp.png"><img src="Stamp.png" loading="lazy" alt="The EigenArts E engraved between the two dowels at one end"></a></figure>
+</section>
+<section>
+<div>
+<small>06 &nbsp; / &nbsp; Underside</small>
+<h2>Does this track have magnets?</h2>
+<p>Once I’ve glued the layers together, you can’t see the magnets. I’ve put “Magnets V2.0” on the underside so you can check which track you have. My full signature sits on the other rail.</p>
+<div class="drawings">
+<small>Bottom sheet &nbsp; / &nbsp; Underside up</small>
+<a download href="Curved/Underside-EigenArts-2mm.dxf">EigenArts · 2 mm <span>DXF ↓</span></a>
+<a download href="Curved/Underside-Magnets-V2.0-2mm.dxf">Magnets V2.0 · 2 mm <span>DXF ↓</span></a>
+<a download href="Curved/Underside-Feet-2mm.dxf">Eight foot recesses · 2 mm <span>DXF ↓</span></a>
+<p>Drill the dowel holes and make all three cuts with the underside facing up. Keep the E end at Y = 0. Use the drawings without mirroring.</p>
+</div>
+</div>
+<figure><a href="Underside.png"><img src="Underside.png" loading="lazy" alt="The inner pairs of round recesses on either side of the two engravings"></a>
+<figcaption>I’ve left space for four feet along each rail to help the track stay put. Each recess is 16.4 mm across. Turn the track over in <a href="Review.html#render">Render</a> to see all eight feet.</figcaption></figure>
+</section>
+</main>
+</body></html>

@@ -1,50 +1,20 @@
 """Derive the curved Compact and Modular profiles from the 2021 drawings."""
 import math
+import sys
 from pathlib import Path
 
 import ezdxf
-from ezdxf.math import Vec3
+from ezdxf.math import Matrix44, Vec3
+from ezdxf.upright import upright_all
 from jinja2 import Environment, StrictUndefined
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "DXF"))
+import magnet_joint
+from round_tabs import FACE_TRIM, SOCKET_PLAY, STATIONS, TAB_RADIUS, edge_joint, skim_bounds
+
 FILLET = 15  # mm, in the plane of the sheet
 LOWER_LANE_WIDTH = 64  # Same cut through the middle and bottom sheets.
-MAGNET = (20, 5, 10)  # parallel to edge, through pole axis, vertical
-WALL = 3
-
-
-def magnet_stations(track):
-    """Centres from the E end and from the left edge, shared by DXF and assembly."""
-    # Half a pitch at either end makes a full pitch across any 960 mm joint.
-    pitch = 240
-    ends = (60,) if track else (100, 300, 500)
-    return range(pitch // 2, 960, pitch), ends
-
-
-def rounded_slot(sheet, x0, y0, x1, y1):
-    r = 1.8  # leaves room for a 3.175 mm cutter
-    for x in (x0, x1):
-        sheet.add_line((x, y0 + r), (x, y1 - r))
-    for y in (y0, y1):
-        sheet.add_line((x0 + r, y), (x1 - r, y))
-    for x, y, angle in ((x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90),
-                        (x0 + r, y0 + r, 180), (x1 - r, y0 + r, 270)):
-        sheet.add_arc((x, y), r, angle, angle + 90)
-
-
-def magnet_slots(sheet, track):
-    """Keep the same 3 mm wall and cutter clearance on all four edges."""
-    width = 120 if track else 600
-    sides, ends = magnet_stations(track)
-    length, depth, _ = MAGNET
-    half = length / 2 + 2  # 1.8 mm corner plus 0.2 mm end clearance
-    inside = WALL + depth + .4
-    for x0, x1 in ((WALL, inside), (width - inside, width - WALL)):
-        for y in sides:
-            rounded_slot(sheet, x0, y - half, x1, y + half)
-    for y0, y1 in ((WALL, inside), (960 - inside, 960 - WALL)):
-        for x in ends:
-            rounded_slot(sheet, x - half, y0, x + half, y1)
 
 
 def transition(start, tip, pocket):
@@ -91,12 +61,12 @@ def lower_rail_curve(controls):
     return [wide, wide.lerp(handle), handle, end]
 
 
-def curved_sheet(original: Path, output: Path, *, track=False):
+def curved_sheet(original: Path, output: Path, *, track=False, magnets=True, cord=False):
     # Keep DXF timestamps and file IDs stable on repeated builds.
     fixed = ezdxf.options.write_fixed_meta_data_for_testing
     try:
         ezdxf.options.write_fixed_meta_data_for_testing = True
-        write_sheet(original, output, track)
+        write_sheet(original, output, track, magnets, cord)
     finally:
         ezdxf.options.write_fixed_meta_data_for_testing = fixed
 
@@ -128,8 +98,47 @@ def single_track(source):
     return sheet
 
 
-def write_sheet(original, output, track):
-    lower = output.stem in ("Middle", "Bottom")
+def flip_sheet(sheet, width):
+    """Keep the engraved end at Y=0 and emit ordinary XY arcs for CAM."""
+    flip = Matrix44.scale(-1,1,1) @ Matrix44.translate(width,0,0)
+    for entity in sheet:
+        entity.transform(flip)
+    upright_all(sheet)
+
+
+def long_edges(sheet, width, play=SOCKET_PLAY):
+    edges = [e for e in sheet.query("LINE") if abs(e.dxf.start.y-e.dxf.end.y) > 850]
+    assert len(edges) == 2
+    for e in edges:
+        x = round(e.dxf.start.x)
+        assert x in (0,width) and math.isclose(x,e.dxf.end.x,abs_tol=1e-6)
+        socket = x == width
+        start,end = sorted((round(e.dxf.start.y),round(e.dxf.end.y)))
+        points = [(x,start if socket else end,0)]
+        for station in (STATIONS if socket else reversed(STATIONS)):
+            points.extend(edge_joint(station, socket=socket, width=width, play=play))
+        points.append((x,end if socket else start,0))
+        sheet.delete_entity(e)
+        sheet.add_lwpolyline(points, format="xyb")
+
+
+def tab_skim(output):
+    """Machine from the upper face of the Middle, before profiling the tabs."""
+    layer = f"Skim_{FACE_TRIM:g}mm"
+    doc = ezdxf.new("R2000", units=4)
+    doc.layers.add(layer)
+    for station in STATIONS:
+        x,y,w,h = skim_bounds(station)
+        doc.modelspace().add_lwpolyline([(x,y),(x+w,y),(x+w,y+h),(x,y+h)],
+                                        close=True, dxfattribs={"layer":layer})
+    doc.saveas(output)
+    check = ezdxf.readfile(output)
+    assert check.units == 4 and not check.audit().errors
+    assert len(check.modelspace()) == len(STATIONS)
+
+
+def write_sheet(original, output, track, magnets, cord=False):
+    lower = output.stem in ("Middle", "Bottom", "Plain-Lower")
     source = ezdxf.readfile(original)
     layout = single_track(source.modelspace()) if track else source.modelspace()
     drawing = ezdxf.new("R2000", units=source.units)
@@ -181,12 +190,24 @@ def write_sheet(original, output, track):
             raise ValueError(f"Unexpected {kind} in {original.name}")
     assert len(mouths) == (4 if track else 20)
     assert len(sheet) == (24 if track else 72)
-    if output.stem == "Middle":
-        magnet_slots(sheet, track)
     output.parent.mkdir(exist_ok=True)
+    if (magnets or cord) and output.stem in ("Middle","Bottom"):
+        import cord_joint
+        long_edges(sheet, 120 if track else 600, cord_joint.SOCKET_PLAY if cord else SOCKET_PLAY)
+        if output.stem == "Middle":
+            tab_skim(output.with_name("Middle-Tab-Skim-0.5mm.dxf"))
+    if magnets and output.stem == "Middle":
+        for loop in magnet_joint.magnet_slots(120 if track else 600):
+            sheet.add_lwpolyline(loop, format="xyb", close=True)
+    if output.stem == "Bottom":
+        # Cut from below, with the engraved end still at Y=0. Mirror every
+        # entity, including the original lane splines and arc orientations.
+        flip_sheet(sheet, 120 if track else 600)
     drawing.saveas(output)
     check = ezdxf.readfile(output)
     assert check.units == 4 and not check.audit().errors
+    if output.stem == "Bottom":
+        flip_sheet(check.modelspace(), 120 if track else 600)
     curves = check.modelspace().query("SPLINE")
     arcs = check.modelspace().query("ARC")
     rounds = [arc for arc in arcs if arc.dxf.radius == FILLET]
@@ -206,11 +227,44 @@ def write_sheet(original, output, track):
         comparison(output.with_name("Lane.svg"), curves[0].control_points, *mouths[0][1:])
 
 
-def lane_sections(folder, radius, thickness, roundover, straight, pocket, top_gap):
+def joint_section(folder, thickness, roundover):
+    """Use the cutting arcs for the view down onto the middle sheets."""
+    # Plan view of one opposing pair, using the same arcs as the middle DXF.
+    points = magnet_joint.pocket()
+    path = [f"M{points[0][0]:g} {points[0][1]:g}"]
+    for (x,y,b), (u,v,_) in zip(points, points[1:] + points[:1]):
+        if b:
+            r = math.hypot(u-x,v-y) * (1+b*b) / (4*abs(b))
+            path.append(f"A{r:g} {r:g} 0 0 {int(b>0)} {u:g} {v:g}")
+        else:
+            path.append(f"L{u:g} {v:g}")
+    template = Environment(undefined=StrictUndefined, keep_trailing_newline=True).from_string(
+        Path(__file__).with_name("magnet-joint.svg").read_text(encoding="utf-8"))
+    drawing = template.render(pocket=" ".join(path), hardware=magnet_joint.HARDWARE,
+                              gap=round(2*(magnet_joint.WALL + magnet_joint.FRONT_GAP), 3))
+    (folder/"Joint.svg").write_text(drawing, encoding="utf-8", newline="\n")
+
+    def outline(socket):
+        points = edge_joint(0, socket=socket, width=0)
+        commands = [f"L0 {points[0][1]:.5f}"]
+        for (x,y,b), (u,v,_) in zip(points, points[1:]):
+            radius = math.hypot(u-x,v-y) * (1+b*b) / (4*abs(b))
+            commands.append(f"A{radius:g} {radius:g} 0 0 {int(b>0)} {u:.5f} {v:.5f}")
+        return " ".join(commands)
+    template = Environment(undefined=StrictUndefined, keep_trailing_newline=True).from_string(
+        Path(__file__).with_name("round-joint.svg").read_text(encoding="utf-8"))
+    drawing = template.render(left=outline(True), right=outline(False), radius=TAB_RADIUS,
+                              depth=TAB_RADIUS+SOCKET_PLAY, trim=FACE_TRIM, t=thickness, r=roundover)
+    (folder/"Long-edge.svg").write_text(drawing, encoding="utf-8", newline="\n")
+
+
+def lane_sections(folder, radius, thickness, roundover, straight, pocket, top_gap, *, magnetic):
     """Draw the nominal transverse sections at the two resting heights."""
     template = Environment(undefined=StrictUndefined, keep_trailing_newline=True,
                            trim_blocks=True, lstrip_blocks=True).from_string(
         Path(__file__).with_name("lane-section.svg").read_text(encoding="utf-8"))
+    if magnetic:
+        joint_section(folder, thickness, roundover)
     cx, cy = top_gap + roundover, thickness - roundover
     for name, title, half in (("Straight", "On the straight", straight), ("Pocket", "In the pocket", pocket)):
         # Origin at the centre of the opening, level with the middle sheet's top face.

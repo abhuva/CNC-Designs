@@ -1,0 +1,75 @@
+<aside>
+<style>
+#clearance{font-size:13px;font-variant-numeric:tabular-nums;margin:10px 0}
+#clearance td,#clearance th{padding:5px 1px}
+#clearance th{font-weight:500;color:var(--muted)}
+#clearance td{font-weight:650}
+#phase{font-weight:600}
+#swingEstimate,#detail,#hint,#estimate,#phase{font-size:13px;line-height:1.45;margin:10px 0}
+#strip span{width:21px} #strip{padding:7px}
+aside hr{margin:12px 0}
+</style>
+<small>Cord &nbsp; / &nbsp; R01</small>
+<label for="look">View</label>
+<select id="look">
+<option value="single">One track</option>
+<option value="three">Three tracks</option>
+<option value="domino">One Domino</option>
+<option value="curve">Curved track</option>
+<option value="pendulum">Pendulum</option>
+<option value="pendulumSet">Track · Pendulum · Track</option>
+<option value="rest">Ball seat · Inspect</option>
+<option value="mixed">Domino · straight · curved</option>
+<option value="low">Compare low points</option>
+<option value="all">Domino · three tracks · Domino</option>
+<option value="cord">Thread the cord · Inspect</option>
+<option value="wrap">Cord wrap</option>
+<option value="support">End block</option>
+<option value="slices">Lift block · Inspect</option>
+<option value="front">End beside the ball</option>
+<option value="pocket">Along the edge</option>
+<option value="seats">Pin seats · Inspect</option>
+<option value="rivet">One hinge · Inspect</option>
+</select>
+<table id="clearance" aria-label="Nominal dimensions">
+<tr><th>Surface height above base</th><td>36 mm</td></tr>
+<tr><th>Tube from either end</th><td id="station"></td></tr>
+<tr><th>Tube centre above base underside</th><td id="tubeHeight"></td></tr>
+<tr><th>Tube bore</th><td>4 mm</td></tr>
+<tr class="curve-info"><th>Low point above base underside</th><td id="low"></td></tr>
+<tr class="curve-info"><th>Drop from release</th><td id="drop"></td></tr>
+<tr class="card-info"><th>Pin below surface</th><td>12 mm</td></tr>
+<tr class="card-info"><th>Lean from upright</th><td id="lean"></td></tr>
+<tr class="card-info"><th>Contact width</th><td id="contact"></td></tr>
+<tr class="card-info"><th>Width at base</th><td id="width"></td></tr>
+<tr class="card-info"><th>Minimum floor gap</th><td>5.72 mm</td></tr>
+</table>
+<p id="detail"></p>
+<div id="swingControls" hidden>
+<label for="angle">Release angle <output id="deg" for="angle"></output></label>
+<input id="angle" type="range" min="5" step="1">
+<p id="swingEstimate"></p>
+</div>
+<div id="trial" hidden>
+<label for="loss">Assumed rolling resistance</label>
+<select id="loss"></select>
+<p id="estimate"></p>
+<p id="phase"></p>
+</div>
+<div id="options" data-only="render" hidden>
+<label for="coat">Board colour</label><select id="coat"></select>
+<label for="cards">Card colour</label><select id="cards"></select>
+<label for="palette">Ball colours</label><select id="palette"></select>
+<div id="strip" aria-hidden="true"></div>
+</div>
+<div data-only="inspect">
+<label for="gap">Separate lanes <output id="mm" for="gap"></output></label>
+<input id="gap" type="range" min="0" max="90" value="0">
+</div>
+<hr>
+<label for="speed">Playback speed <output for="speed" id="rate"></output></label>
+<input id="speed" type="range" min="25" max="175" value="100" step="5">
+<p id="hint" aria-live="polite"></p>
+<p><a href="Overview.png">Lane preview ↗</a></p>
+<p><a href="https://abhuva.github.io/CNC-Designs/files/Cord-Shop/Review.html">Try a set in the shop preview ↗</a></p>
+</aside>

@@ -1,0 +1,100 @@
+
+<style>
+#turning{margin:2em 0;border-top:1px solid #c8d6d4;padding-top:1em}
+#turning h2{line-height:1.15;letter-spacing:-.4px;margin:.45em 0}
+#turning p{max-width:76ch}
+.bearing-grid{display:grid;grid-template-columns:1fr 1fr;gap:3vw;align-items:start}
+#turning table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:16px 0}
+#turning :is(th,td){text-align:right;padding:9px 5px;border-bottom:1px solid #c8d6d4}
+#turning :is(th,td):first-child{text-align:left}
+#turning thead{font-size:.87em}
+#turning tbody tr:first-child{background:#dcece7;color:#12534a;font-weight:600}
+#turning figure{margin:0}
+#turning input{accent-color:#09605f}
+#turning .pair{display:flex;justify-content:space-between}
+#turning svg{max-height:none}
+#turning figcaption{font-size:.92em;color:#48666c}
+@media(max-width:850px){.bearing-grid{grid-template-columns:1fr}#turning table{font-size:clamp(12px,3.8vw,16px)}#turning :is(th,td){padding:8px 2px}}
+</style>
+<section id="turning">
+<small>DOMINO &nbsp; / &nbsp; R06 &nbsp; / &nbsp; ONE CARD</small>
+<h2>How much of a push does the hinge take?</h2>
+<p>I want the cards to turn easily. A smaller disc has less distance to slide for each turn. It also leaves less wood around the rectangular slot. The first row shows the size in the drawings.</p>
+<div class="bearing-grid">
+<div>
+<label class="pair" for="friction">Assumed friction coefficient <output id="mu" for="friction"></output></label>
+<input id="friction" type="range" min="0.1" max="0.6" step="0.05" value="0.3">
+<table aria-label="Comparison of disc sizes for one centred card">
+<thead><tr><th>Disc / hole<br>mm</th><th>Rim<br>mm</th><th>Torque<br>N·mm</th><th>At tip<br>mN</th><th>Pressure<br>kPa</th></tr></thead>
+<tbody id="sizes"></tbody></table>
+<p id="estimate" aria-live="polite"></p>
+<small>Rim measures the thinnest part of the disc beside a cutter relief. Pressure uses the projected area. Local pressure where the surfaces touch can be much higher.</small>
+</div>
+<figure>
+<label class="pair" for="lean">Tilt the card <output id="angle" for="lean"></output></label>
+<input id="lean" type="range" min="0" max="90" value="41" step="1">
+<svg viewBox="0 0 400 236" role="img" aria-label="A round disc keeps the axle level. A bare rectangular axle rocks up onto a corner in a square hole.">
+<rect x="4" y="6" width="392" height="191" rx="8" fill="#ede0c9"/>
+<circle cx="102" cy="101" r="80" fill="white" stroke="#825f39"/>
+<rect id="square" fill="white" stroke="#825f39"/>
+<circle cx="102" cy="103" r="78" fill="#bf8456"/>
+<path d="M12 103H388" stroke="#754622" stroke-dasharray="4 4"/>
+<g id="disc-axis"><rect x="-24" y="-28" width="48" height="56" fill="#09605f"/><path d="M0 0V-65" stroke="#fff" stroke-width="2.5"/><circle r="3" fill="white"/></g>
+<g id="bare-axis"><rect x="-24" y="-28" width="48" height="56" fill="#09605f"/><path d="M0 0V-22" stroke="#fff" stroke-width="2.5"/><circle r="3" fill="white"/></g>
+<g fill="#193e42" text-anchor="middle" font-size="15" font-weight="600">
+<text x="102" y="220">Ø39 mm disc</text><text x="295" y="220" id="lift"></text>
+</g>
+</svg>
+<figcaption>Both axles measure 12 × 14 mm. The dashed line marks their height with the card upright. The drawing holds them on the centreline so you can see the change in height.</figcaption>
+</figure>
+</div>
+<h2>Could I leave the discs out?</h2>
+<p>The axle measures 18.44 mm across the diagonal. A close rectangular hole would stop it turning. Even in a 19.44 mm square opening, the card has to climb onto a corner. Its pivot rises 2.22 mm by about 41°, then drops again. The axle can also move sideways. That changes where one card meets the next.</p>
+<details>
+<summary>How the estimates work</summary>
+<p>This comparison uses the R06 dimensions independently of the fit controls above. I used the volumes of the unpainted parts and <a href="https://puuinfo.fi/puutieto/wooden-boards/plywood/?lang=en">680 kg/m³ for birch plywood</a>. One card weighs about 93 g before adding the discs. Each disc overlaps its rail by 10.5 mm with the card centred.</p>
+<p>The two bearings share the weight of the card and both discs. I multiply that weight by the assumed friction coefficient and the disc radius to estimate sliding torque. Dividing by 150 mm gives the equivalent perpendicular force at the tip. Projected pressure is half the weight divided by disc diameter and overlap.</p>
+<p>The slider lets you try different assumptions. I haven’t measured the friction of the finish. The calculation leaves out the push from neighbouring cards, impacts, rubbing against the rails and any binding after painting.</p>
+</details>
+<p><a href="Review.html">Back to Domino</a> · <a href="Notes.html">Design notes</a></p>
+</section>
+<script>
+{
+ const model=__BEARING__;
+ const el=id=>document.getElementById(id);
+ function compare(){
+   const mu=el('friction').valueAsNumber;
+   el('mu').textContent=mu.toFixed(2);
+   const rows=model.rows.map(({diameter,rim,volume})=>{
+     const mass=(model.card+2*volume)*0.00068; // mm³ to grams
+     const weight=mass*0.00981;
+     const torque=mu*weight*diameter/2;
+     const tip=1000*torque/model.reach;
+     const pressure=1000*weight/(2*diameter*model.overlap);
+     return '<tr><td>'+diameter+' / '+(diameter+1)+'</td><td>'+rim.toFixed(1)+'</td><td>'+torque.toFixed(2)+'</td><td>'+tip.toFixed(1)+'</td><td>'+pressure.toFixed(2)+'</td></tr>';
+   });
+   el('sizes').innerHTML=rows.join('');
+   const disc=model.rows[0];
+   const moment=mu*(model.card+2*disc.volume)*disc.diameter/2;
+   const angle=Math.asin(moment/(model.card*model.arm))*180/Math.PI;
+   el('estimate').textContent='With the current discs, gravity alone would balance this much friction at about '+angle.toFixed(1)+'° from upright for one isolated card.';
+ }
+ function tilt(){
+   const degrees=el('lean').valueAsNumber;
+   const t=degrees*Math.PI/180;
+   const [w,h]=model.axle;
+   const lift=(h*Math.cos(t)+w*Math.sin(t)-h)/2;
+   const size=4*(Math.hypot(w,h)+1);
+   const square=el('square');
+   for(const [key,val] of Object.entries({width:size,height:size,x:295-size/2,y:103+2*h-size}))square.setAttribute(key,val);
+   el('disc-axis').setAttribute('transform','translate(102 103) rotate('+degrees+')');
+   el('bare-axis').setAttribute('transform','translate(295 '+(103-4*lift)+') rotate('+degrees+')');
+   el('angle').textContent=degrees+'°';
+   el('lift').textContent='Bare axle '+(lift>0?'+':'')+lift.toFixed(2)+' mm';
+ }
+ el('friction').oninput=compare;
+ el('lean').oninput=tilt;
+ compare();
+ tilt();
+}
+</script>

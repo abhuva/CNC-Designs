@@ -1,0 +1,2 @@
+-r ../Originals/requirements.txt
+manifold3d==4.0.0

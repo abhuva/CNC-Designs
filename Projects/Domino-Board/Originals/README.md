@@ -12,4 +12,4 @@
 
 **Plates** and **Draw** show separate groups from `Domino Board.dxf`, including a pierced 1000 × 30 mm rail. The viewer uses 6 mm for the plates and 12 mm for the rail and deck to give the outlines depth. These dimensions are illustrative.
 
-The two files are independent studies. For the removable frame with O-rings and disc bearings, see the [current Domino Board](../README.md).
+The two files are independent studies. For the removable frame with O-rings and disc bearings, see the [earlier Domino Board](../R05/README.md).

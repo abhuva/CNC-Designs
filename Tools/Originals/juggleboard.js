@@ -1,5 +1,5 @@
 function createProject({T, $, data, canvas, scene, camera, renderer, display, orbit}) {
-  const colors = {Maple:0xe9bd87,Honey:0xb77743,Walnut:0x804729,Steel:0x8cabbc,Red:0xd63927,Green:0x1b8c5a,Blue:0x2678b6,Teal:0x087b7c,Gold:0xf9ac27};
+  const colors = {Maple:0xe9bd87,Honey:0xb77743,Walnut:0x804729,Steel:0x8cabbc,Bar:0x394857,Red:0xd63927,Green:0x1b8c5a,Blue:0x2678b6,Teal:0x087b7c,Gold:0xf9ac27};
   const geometries = {}, materials = {};
   function buffer(encoded, Type) {
     const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
@@ -47,37 +47,8 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
 
   const target = new T.Vector3(), bounds = new T.Box3();
   const mode = $('mode');
-  const gap = $('amount'), show = $('show'), panel = $('layer-panel'), play = $('play');
-  const groups = new Map();
-  for (const input of document.querySelectorAll('input[data-part]')) {
-    groups.set(input.dataset.part, input);
-    input.onchange = update;
-  }
-  function expand(open) {
-    panel.hidden = !open;
-    show.setAttribute('aria-expanded', String(open));
-  }
-  if (panel) {
-    show.onclick = () => expand(panel.hidden);
-    const visibility = $('visibility');
-    function dismiss(event) {
-      if (!panel.hidden && !visibility.contains(event.target)) expand(false);
-    }
-    document.addEventListener('pointerdown', dismiss);
-    document.addEventListener('focusin', dismiss);
-    visibility.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && !panel.hidden) {
-        expand(false);
-        show.focus();
-      }
-    });
-  } else {
-    // The original two-sheet drawings have only a ball toggle.
-    show.onclick = () => {
-      show.setAttribute('aria-pressed', String(!visible));
-      update();
-    };
-  }
+  const gap = $('amount');
+  const controls = createPlayback($, update, () => pattern(nextBeat == null), 'pattern');
   let finish, picker, finished = false, visible = true;
   let parts, lanes, meshes = [], direction;
   const pocket = 400, radius = 40, beat = 500;
@@ -113,10 +84,7 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
   function pattern(on) {
     nextBeat = on ? performance.now() : null;
     nextLane = 0;
-    play.title = on ? 'Stop pattern' : 'Play pattern';
-    play.setAttribute('aria-label', play.title);
-    play.querySelector('path').style.display = on ? 'none' : '';
-    play.querySelector('rect').style.display = on ? '' : 'none';
+    controls.playing(on);
     if (on && !frame) frame = requestAnimationFrame(animate);
   }
   function roll(lane, now) {
@@ -155,9 +123,8 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
     display.renderBounds(bounds, target, Math.max(1300, bounds.max.x - bounds.min.x));
   }
   function update() {
-    visible = finished || (panel ? groups.get('ball').checked : show.getAttribute('aria-pressed') === 'true');
-    if (!panel) show.title = visible ? 'Hide balls' : 'Show balls';
-    play.hidden = !visible;
+    visible = finished || controls.visible('ball');
+    controls.enable(visible);
     if (!visible) pattern(false);
     const t = finished ? 0 : gap.valueAsNumber/100;
     $('gap').textContent = gap.hasAttribute('data-connectors') ? gap.value+'%' : Number((40*t).toFixed(1))+' mm';
@@ -168,8 +135,8 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
       if (finished && !part.setFinish && mesh.userData.role !== 'magnet')
         part.setFinish = finish.prepare(mesh, key);
       part.setFinish?.(finished);
-      const group = groups.get(mesh.userData.role === 'wood' ? key : mesh.userData.role);
-      mesh.visible = finished || (ball ? visible : group?.checked !== false);
+      const keyToShow = (mesh.userData.role === 'wood' ? key : mesh.userData.role);
+      mesh.visible = finished || (ball ? visible : controls.visible(keyToShow));
       mesh.position.copy(origin).addScaledVector(shift,t);
       // Frame the full range of motion once, independent of ball rotation.
       if (ball) mesh.position.z += peak;
@@ -188,9 +155,7 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
     display.resetPan();
     if (!finished) {
       gap.value = 0;
-      if (panel) expand(false);
-      else show.setAttribute('aria-pressed', 'true');
-      for (const input of groups.values()) input.checked = true;
+      controls.reset();
     }
     for (const lane of lanes) {
       lane.start = null;
@@ -228,20 +193,16 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
       finish ??= createFinish(T, data.finish, draw);
       picker ??= createPicker($, update);
     }
-    expand(false);
+    controls.close();
     update();
   }
 
-  play.onclick = () => pattern(nextBeat == null);
   gap.oninput = update;
-  const ray = new T.Raycaster(), pointer = new T.Vector2();
+  const pickPart = createPartPicker(T,canvas,camera,() => meshes);
   function pick(e) {
     if (!visible) return;
-    const rect = canvas.getBoundingClientRect();
-    pointer.set(2 * (e.clientX - rect.left) / rect.width - 1, 1 - 2 * (e.clientY - rect.top) / rect.height);
-    ray.setFromCamera(pointer,camera);
-    const hit = ray.intersectObjects(meshes.filter(mesh => mesh.visible), false)[0];
-    return lanes.find(lane => lane.mesh === hit?.object);
+    const hit = pickPart(e);
+    return lanes.find(lane => lane.mesh === hit);
   }
   const actions = {
     hover: pick,
@@ -260,7 +221,7 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
       navigation = input;
       const layout = new URLSearchParams(location.search).get('layout');
       if (mode && Object.hasOwn(data.models, layout)) mode.value = layout;
-      choose(mode ? mode.value : 'compact');
+      choose(mode ? mode.value : Object.keys(data.models)[0]);
     }
   };
 }

@@ -1,4 +1,6 @@
 [categories]
+cord = "Cord"
+magnets = "Magnets"
 juggling = "Juggling props"
 movement = "Guided movement"
 fidgets = "Fidgets"
@@ -7,15 +9,125 @@ patterns = "Puzzles & patterns"
 runs = "Ball runs"
 
 [[project]]
+slug = "cord-shop"
+title = "Cord Shop"
+folder = "Cord-Shop"
+categories = ["cord", "juggling", "movement"]
+revision = "R01"
+image = "set.webp"
+size = "Four lane designs and a five-lane Juggleboard"
+summary = "Put a pendulum between two ball tracks or add a row of cards. Try different finishes and see what the set might cost."
+status = "Shop preview · Example prices only"
+
+[[project]]
+slug = "cord-tracks"
+title = "Cord Tracks"
+folder = "Cord-Tracks"
+categories = ["cord", "juggling", "movement"]
+revision = "R01"
+image = "Overview.png"
+size = "120 × 960 × 36 mm"
+finished_view = true
+summary = "Roll a ball across the table. Two cords hold the lanes together, so you can add a row of Domino cards beside the balls."
+
+[[project]]
+slug = "cord-curved-tracks"
+title = "Cord Curved Tracks"
+folder = "Cord-Curved-Tracks"
+categories = ["cord", "juggling", "movement"]
+revision = "R01"
+image = "Overview.png"
+size = "120 × 960 mm · 110.31 mm high without feet"
+finished_view = true
+summary = "Let the ball roll down the curve. Someone opposite you can catch it, or you can wait for it to come back."
+
+[[project]]
+slug = "cord-domino"
+title = "Cord Domino"
+folder = "Cord-Domino"
+categories = ["cord", "juggling", "mechanical"]
+revision = "R01"
+image = "Overview.png"
+size = "120 × 960 mm · 36 mm deck"
+finished_view = true
+summary = "Send eleven cards tumbling towards the other player. You can thread this lane onto the same two cords as the ball tracks."
+
+[[project]]
+slug = "cord-pendulum"
+title = "Pendulum"
+folder = "Cord-Pendulum"
+categories = ["cord", "juggling", "movement", "mechanical"]
+revision = "R01"
+image = "Overview.png"
+size = "120 × 960 mm · 490 mm frame"
+finished_view = true
+summary = "Let go of the ball. It swings across the table to the other player. Miss the catch and it swings back to you."
+
+[[project]]
+slug = "magnets-base"
+title = "Magnets Base"
+folder = "Magnets-Base"
+categories = ["magnets", "mechanical"]
+revision = "R06"
+image = "Magnetic_base_R06.png"
+size = "120 × 960 × 25 mm · 126 mm with tabs"
+finished_view = true
+summary = "Slide Domino onto this base to put a row of cards beside a rolling ball. Lift the lane off to play on another table."
+
+[[project]]
+slug = "magnets-tracks"
+title = "Magnets Tracks"
+folder = "Magnets-Tracks"
+categories = ["magnets", "juggling", "movement"]
+revision = "v2.0"
+image = "Overview.png"
+size = "120 × 960 × 36 mm · 126 mm with tabs"
+finished_view = true
+viewer = "originals"
+drawings_dir = "Curved"
+summary = "Start with one lane. Join a second one alongside or move it half a length along the table."
+
+[[project]]
+slug = "magnets-juggleboard"
+title = "Magnets Juggleboard"
+folder = "Magnets-Juggleboard"
+categories = ["magnets", "juggling", "movement"]
+revision = "v2.0"
+image = "Overview.png"
+size = "600 × 960 × 36 mm · 606 mm with tabs"
+finished_view = true
+viewer = "originals"
+drawings_dir = "Curved"
+summary = "Play across five lanes. Add a sixth on either side with Magnets Tracks."
+
+[[project]]
 slug = "domino-board"
 categories = ["juggling", "mechanical"]
-label = "Removable frame · R04"
-title = "Domino Board"
+permalink = "domino-board-r06"
+edition = "R06"
+label = "R06 · Standalone lane"
+title = "Domino"
 folder = "Domino-Board"
-image = "Domino.png"
-revision = "R04"
-size = "960 × 600 mm"
-summary = "One push tips a whole row of hinged cards. How would you time the next row?"
+finished_view = true
+image = "Domino_Solo_R06.png"
+revision = "R06"
+size = "120 × 960 mm · 12 mm deck"
+summary = "Tip the first card and send the wave back from the other end. The lane stands on its own and fits Magnets Base."
+
+[[project]]
+slug = "domino-board-r05"
+title = "Domino Board"
+parent = "domino-board"
+relation = "version"
+edition = "R05"
+label = "R05 · Removable frame"
+folder = "Domino-Board/R05"
+viewer_args = ["--r05"]
+finished_view = true
+image = "Domino_R05.png"
+revision = "R05"
+size = "120 × 960 mm"
+summary = "Slide two wooden catches towards the middle to take the frame off the magnetic base."
 
 [[project]]
 slug = "marble-plate"
@@ -181,7 +293,7 @@ slug = "juggleboard"
 categories = ["juggling", "movement"]
 permalink = "juggleboard-v2"
 edition = "v2.0"
-label = "v2.0 · Current"
+label = "v2.0 · Without magnets"
 title = "Juggleboard"
 folder = "Juggleboard"
 finished_view = true
@@ -189,9 +301,10 @@ image = "Overview.png"
 revision = "Compact v2.0"
 status = "Curved lanes · Physical test pending"
 size = "600 × 960 × 36 mm"
-summary = "Roll the balls back and forth across a table. Five lanes keep them in line so you can play with the timing."
+summary = "Roll five balls back and forth on one board. This version has smooth sides and no magnets."
 viewer = "originals"
-drawings_dir = "Curved"
+drawings_dir = "Plain"
+notes_file = "Plain-notes.html"
 
 [[project]]
 slug = "juggleboard-v1"
@@ -215,17 +328,18 @@ slug = "tracks"
 categories = ["juggling", "movement"]
 permalink = "tracks-v2"
 edition = "v2.0"
-label = "v2.0 · Current"
+label = "v2.0 · Without magnets"
 title = "Tracks"
 folder = "Tracks"
 finished_view = true
 image = "Overview.png"
-revision = "Modular v2.0"
-status = "Magnetic edges · Physical test pending"
-size = "120 × 960 × 36 mm per track"
-summary = "Roll a ball back and forth along one track. Put a second track beside it and try sending a ball with each hand."
+revision = "v2.0"
+status = "Single lane · Physical test pending"
+size = "120 × 960 × 36 mm"
+summary = "Set two independent lanes as far apart as your hands need. Each lane stands on its own rubber feet."
 viewer = "originals"
-drawings_dir = "Curved"
+drawings_dir = "Plain"
+notes_file = "Plain-notes.html"
 
 [[project]]
 slug = "tracks-v1"

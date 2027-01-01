@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EigenArts · Juggleboard and wooden lanes</title>
+<link rel="icon" href="EigenArts-mark.svg"><link rel="stylesheet" href="shop.css">
+</head><body data-view="home" id="home">
+__PROJECT__
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="bag" viewBox="0 0 24 24"><path d="M4 7h16l1 14H3L4 7Zm4 1V6a4 4 0 0 1 8 0v2"/></symbol>
+<symbol id="rotate" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1.8 6M4 4v7h7"/></symbol>
+<symbol id="start" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8Z" fill="currentColor"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+</svg>
+<header><div class="wrap bar">
+<a class="brand" href="#home"><img src="EigenArts.svg" alt="EigenArts"></a>
+<nav aria-label="Products"></nav>
+<a href="#set" id="set" class="bag"><svg><use href="#bag"/></svg> My set <span id="count">0</span></a>
+</div></header>
+<main>
+<aside id="offline" hidden></aside>
+<div class="wrap feature">
+<section class="intro">
+<p class="kicker"><i></i> Shop preview · No orders</p>
+<h1>Wooden<br><em>lanes</em></h1>
+<p>Pass a ball across the table, send a row of cards tumbling or let a pendulum swing back to you. Put the lanes together in any order.</p>
+<a class="primary" href="#collection">Board and lanes <svg><use href="#arrow"/></svg></a>
+</section>
+<section class="visual">
+<div id="stage">
+<canvas id="canvas" tabindex="0" aria-label="Interactive wooden lanes. __KEYBOARD__"></canvas>
+<img id="fallback" hidden alt="A set of four lanes" src="set.webp">
+<div class="tools">
+<button id="play" aria-label="Play motion"><svg><use href="#start"/></svg><svg><use href="#pause"/></svg></button>
+<button id="reset" title="Reset view" aria-label="Reset view"><svg><use href="#rotate"/></svg></button>
+__LIGHTING__
+</div>
+</div>
+<div class="visualBar">
+<span id="guide">Drag to rotate</span>
+<div id="views"></div>
+</div>
+</section>
+<section id="panel" hidden></section>
+</div>
+<section class="wrap" id="collection">
+<a class="boardCard" id="board" href="#board">
+<img src="board.webp" alt="Five balls resting at alternate ends of a pale green Juggleboard">
+<div><p class="kicker"><i></i> Standalone board · v1.0</p>
+<h2>Juggleboard Compact</h2>
+<p>Roll a ball across the table and send the next one back along another lane. All five lanes share two layers of plywood. Four rubber feet give the balls room to settle in the pockets.</p>
+<span class="boardLink">View Juggleboard · <span id="boardPrice"></span> <svg><use href="#arrow"/></svg></span>
+<small>Example price for the board alone</small></div>
+</a>
+<div class="sectionHead"><h2>Mix and match the lanes</h2><p>Example prices · 960 × 120 mm each</p></div>
+<div id="shelf"></div>
+<div class="join"><div><p class="kicker"><i></i> Side by side</p><h2>What holds them together?</h2>
+<p>Tracks, Domino, Curves and Pendulum fit side by side. Four round tabs guide one lane into the next. Line up the ends and thread a cord through the aluminium tubes at each end of the row.</p>
+<p>I wrap each end of the braid around a wooden stick. The last turn sits between the stick and the lane. I still need to measure how much pull it takes to loosen it.</p>
+<p>You can add magnets to any lane. They work in pairs across a joint. Both cords still run through the whole row.</p>
+</div><img alt="With the top sheets removed, the aluminium tubes line up across the joint beside the guide tabs and optional magnets" src="joint.webp"></div>
+<section class="workshop" id="workshop">
+<div><p class="kicker"><i></i> Marc Bielert · Halle</p><h2>In my workshop</h2></div>
+<div><p>I’m a circus artist and educator. In between shows and teaching, I make props in my workshop in Halle. I work on my own, a few pieces at a time.</p>
+<p>Each Track has three layers of plywood. I cut the rails and the outline of each layer on my CNC router, then glue the layers together and finish the wood by hand. I base my prices on what it takes to make a small batch this way.</p>
+<p>On the Juggleboard, I cut all five lanes into the same sheet and only go around the outside of one board per layer. The rubber feet give the balls enough room underneath, so I can leave out the third layer.</p></div>
+</section>
+</section>
+</main>
+<footer><div class="wrap"><div><b>EigenArts</b> · Marc Bielert, Halle</div><div>Design preview · Example prices in euros · No orders<br>__GUIDE__</div><details><summary>Credits</summary>
+<p>The Juggleboard, Tracks and Domino draw on Craig Quat’s work in functional juggling. Designs by Marc Bielert, CC BY-SA 4.0. Plywood texture by Rob Tuytel, Poly Haven, CC0. <a href="LICENSE">Three.js licence</a></p></details></div></footer>
+<script src="products.js"></script><script src="models.js"></script><script src="runtime.js"></script>
+__DISPLAY__
+<script src="wrap.js"></script><script src="model.js"></script><script src="shop.js"></script>
+</body></html>

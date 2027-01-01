@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 516" font-family="system-ui,sans-serif" fill="#163734">
+  <title>Two T-shaped pockets seen from above</title>
+  <desc>The strip behind each magnet sits against two wooden shoulders. The opposing poles are {{ gap }} mm apart before painting.</desc>
+  <rect width="720" height="516" rx="14" fill="#f8f5ed"/>
+  <defs>
+    <g id="seat">
+      <path d="M-31 0H31V24H-31Z" fill="#eac89b"/>
+      <path d="{{ pocket }}Z" fill="#fffdf8" stroke="#906b46" stroke-width=".14"/>
+{% for key, size, depth in hardware %}
+      <rect x="{{ -size[0]/2 }}" y="{{ (depth-size[1]/2)|round(3) }}" width="{{ size[0] }}" height="{{ size[1] }}" fill="{{ '#157572' if key=='Magnet' else '#394857' }}"/>
+{% endfor %}
+    </g>
+  </defs>
+  <g transform="translate(360 239) rotate(90) scale(6.5)">
+    <use href="#seat"/>
+    <use href="#seat" transform="scale(1 -1)"/>
+  </g>
+  <path d="M360 37.5V440.5" stroke="#916941" stroke-width="2"/>
+  <g text-anchor="middle" font-weight="600" font-size="21">
+    <text x="282" y="27">Right edge</text><text x="438" y="27">Left edge</text>
+    <text x="306.7" y="247" fill="white">S</text><text x="413.3" y="247" fill="white">N</text>
+    <text x="360" y="120">{{ gap }} mm</text>
+    <text x="97" y="107">Steel strip</text><text x="97" y="235">Magnet</text>
+    <text x="616" y="153">Shoulders</text>
+    <text x="360" y="486">3 mm wall · 0.2 mm clearance per side</text>
+  </g>
+  <g stroke="#163734" stroke-width="2" fill="none">
+    <path d="M339.2 171V131M380.8 171V131M339.2 142H380.8M339.2 142l9 -4v8ZM380.8 142l-9 -4v8Z"/>
+    <path d="M97 118V131H262M97 248V265H283M615 164V180H548L439 133M548 180V324L439 345"/>
+  </g>
+  <g fill="#163734"><circle cx="439" cy="133" r="4"/><circle cx="439" cy="345" r="4"/></g>
+</svg>

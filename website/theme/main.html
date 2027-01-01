@@ -112,7 +112,7 @@
     <article class="notes">
       {% if p.drawings %}
       <details class="drawings">
-        <summary>{% if p.edition %}{{ p.edition }}{% else %}Original{% endif %} DXF downloads ({{ p.drawings | length }})</summary>
+        <summary>{% if p.edition %}{{ p.edition }}{% elif p.archive %}Original{% else %}{{ p.revision }}{% endif %} DXF downloads ({{ p.drawings | length }})</summary>
         <ul>{% for file in p.drawings %}<li><a download href="../{{ p.files }}/{{ file.href | e }}">{{ file.name | e }}</a></li>{% endfor %}</ul>
       </details>
       {% endif %}

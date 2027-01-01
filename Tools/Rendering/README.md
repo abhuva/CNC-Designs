@@ -8,7 +8,7 @@ Drag to rotate. Hold Shift and drag to move the model across the screen. Scroll 
 
 All projects use [shared navigation](navigation.js) and the [display helper](display.html) with one Three.js perspective camera. The [sun button](lighting.html) at the top right switches between Studio with shadows and Flat without them. The viewer remembers this choice when local storage is available.
 
-Projects with multiple editions use the [version menu](edition.html) beside Home on both pages. Juggleboard and Tracks share [ball controls](../Originals/ball-controls.html) at the top left and a [script](../Originals/juggleboard.js) for the rolling balls. In Inspect, hiding the balls stops the pattern and hides Play. Showing the balls again leaves the pattern stopped.
+Projects with multiple editions use the [version menu](edition.html) beside Home on both pages. Domino Board, Juggleboard and Tracks share the [layer menu and playback buttons](playback.html) and their [interaction code](playback.js). The [lane script](../Originals/juggleboard.js) moves the balls. The [Domino script](../../Projects/Domino-Board/source/viewer.js) moves the cards. In Inspect, hiding the balls stops the pattern and hides Play. Showing the balls again leaves the pattern stopped.
 
 ## Rebuild
 

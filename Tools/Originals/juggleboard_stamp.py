@@ -110,19 +110,22 @@ def foot_recesses(output, half_width, inset):
     return sh.MultiPolygon([sh.Point(y - 480, x - half_width).buffer(8.2, quad_segs=32) for x, y in centres])
 
 
-def engraved_base(profile, thickness, output, *, track):
+def engraved_base(profile, thickness, output, *, track, magnetic, logo=True):
     """Leave the lettering centred between the two inner pairs of feet."""
     from juggleboard_lanes import LOWER_LANE_WIDTH
 
     half_width = 60 if track else 300
     inset = (120 - LOWER_LANE_WIDTH) / 4
     rail = half_width - inset
-    if track:
-        logo = lettering(BRANDING / 'EigenArts.svg', (0, -rail), 2 * inset - 7, underside=True)
+    details = []
+    if track and logo:
+        artwork = lettering(BRANDING / 'EigenArts.svg', (0, -rail), 2 * inset - 7, underside=True)
+        details.append((artwork, -rail, 3, 'EigenArts'))
+    if magnetic and track:
         label = lettering(Path(__file__).with_name('Tracks-label.svg'), (0, rail), 18, underside=True)
         assert len(label.geoms) == len('MagnetsV2.0')
-        details = [(logo, -rail, 3, 'EigenArts'), (label, rail, 4, 'Magnets-V2.0')]
-    else:
+        details.append((label, rail, 4, 'Magnets-V2.0'))
+    elif magnetic:
         label = lettering(Path(__file__).with_name('Juggleboard-label.svg'), (0, rail), 21, underside=True)
         assert len(label.geoms) == len('magneticv2.0') + 1  # separate dot over the i
         details = [(label, rail, 4, 'magnetic-v2.0')]
@@ -133,9 +136,9 @@ def engraved_base(profile, thickness, output, *, track):
         assert profile.contains(mark) and profile.boundary.distance(mark) >= 3.49
         engraving(mark, output / f'Underside-{name}-2mm.dxf', half_width=half_width, underside=True)
     feet = foot_recesses(output / 'Underside-Feet-2mm.dxf', half_width, inset)
-    marks = logo.union(label) if track else label
+    marks = sh.union_all([mark for mark,*_ in details])
     assert feet.is_valid and profile.contains(feet) and profile.boundary.distance(feet) > 5
-    assert marks.distance(feet) > 30
+    assert marks.is_empty or marks.distance(feet) > 30
     # Reverse only Z so the upper face stays flush against the middle sheet.
     base = engraved_top(profile, thickness, marks.union(feet), depth=2)
     base.apply_transform(tr.transformations.reflection_matrix([0, 0, thickness/2], [0, 0, 1]))
@@ -240,7 +243,7 @@ def rounded_rim(profile, thickness, radius):
 
 def engraved_top(profile, thickness, mark, *, depth=3, roundover=0):
     """Keep the original underside and replace the top face with a pocketed one."""
-    assert profile.contains(mark) and profile.boundary.distance(mark) > 3
+    assert mark.is_empty or (profile.contains(mark) and profile.boundary.distance(mark) > 3)
     board = tr.creation.extrude_polygon(profile, thickness - roundover, engine='earcut')
     board.update_faces(board.face_normals[:, 2] < .5)
     pieces = [board]
@@ -248,7 +251,7 @@ def engraved_top(profile, thickness, mark, *, depth=3, roundover=0):
     volume = profile.area * (thickness - roundover)
     if roundover:
         surface, strips, rim_volume = rounded_rim(profile, thickness, roundover)
-        assert surface.contains(mark) and surface.boundary.distance(mark) > .9
+        assert mark.is_empty or (surface.contains(mark) and surface.boundary.distance(mark) > .9)
         pieces.extend(strips)
         volume += rim_volume
     # The centres of enclosed letters remain level with the rest of the top face.

@@ -34,8 +34,7 @@ def finish_data(model):
             feet.append([(x0 + x1) / 2, (y0 + y1) / 2])
     if len(feet) != (8 if track else 10):
         raise ValueError("Check the foot recesses")
-    grain = base64.b64encode((src / "plywood_diff_1k.jpg").read_bytes()).decode("ascii")
-    return dict(feet=sorted(feet), grain="data:image/jpeg;base64," + grain)
+    return dict(feet=sorted(feet), grain=plywood_texture())
 
 
 def board_data(model, finished):
@@ -62,8 +61,8 @@ src = Path(__file__).resolve().parent
 offline = (src.parent / "viewer_pages.py").is_file()
 root = src.parents[2] if offline else src.parents[1] / "Projects"
 sys.path.insert(0, str(src.parent if offline else src.parent / "Rendering"))
-from viewer_pages import SITE, build_pages, metadata, read
-boards = ('Juggleboard', 'Juggleboard/v1.0', 'Tracks', 'Tracks/v1.0')
+from viewer_pages import SITE, build_pages, metadata, plywood_texture, read
+boards = ('Magnets-Tracks', 'Magnets-Juggleboard', 'Juggleboard', 'Juggleboard/v1.0', 'Tracks', 'Tracks/v1.0')
 notes={
  'Newton':'The model follows the four-sided V2 study. The eight V01 cutting sheets are available in Design notes.',
  'Puzzle':'Two identical sets of four pieces on the complete sheet. A single set is shown assembled.',
@@ -85,15 +84,17 @@ for dest in projects:
     if dest in boards:
         finished = item.get("finished_view", False)
         script = read(src / "juggleboard.js")
-        picker = styles = ""
-        tracks = dest.split("/")[0] == "Tracks"
+        picker = ""
+        magnetic = dest.startswith("Magnets-")
+        tracks = dest.split("/")[0].removeprefix("Magnets-") == "Tracks"
         other = 'Juggleboard' if tracks else 'Tracks'
+        if magnetic:
+            other = 'Magnets-' + other
         if finished:
             script += "\n" + read(src / "finish.js") + "\n" + read(src / "picker.js")
-            styles = read(src / "finish.css")
             picker = env.from_string(read(src / "finish-controls.html")).render(
                 site=SITE, other=other)
-        if not item.get("archive"):
+        if magnetic:
             gallery = env.from_string(read(src / 'lane-sets.html')).render(
                 tracks=tracks, site=SITE, other=other,
                 initial=8 if tracks else 6,
@@ -104,14 +105,21 @@ for dest in projects:
                     (8, 'The Juggleboard with all three tracks alongside it.'),
                 ])
             design_notes = design_notes.replace('__LANE_SETS__', gallery)
-            design_notes = design_notes.replace('__LANE_CONTACT__', read(src / 'lane-contact.html'))
+        if finished and not magnetic:
+            design_notes = env.from_string(design_notes).render(site=SITE, tracks=tracks, name=dest)
+        if finished:
+            contact = read(src / 'lane-contact.html')
+            design_notes = design_notes.replace('__LANE_CONTACT__', contact if magnetic else contact.replace('Curved/', 'Plain/'))
         badge = "Original" if item.get("archive") else "Draft"
         controls = env.from_string(read(src / "juggleboard.template")).render(
-            tracks=tracks, original=item.get("archive"), revision=item["revision"], picker=picker)
-        overlay = env.from_string(read(src / "ball-controls.html")).render(original=item.get("archive"))
+            tracks=tracks, magnetic=magnetic, original=item.get("archive"), revision=item["revision"], picker=picker)
+        layers = {} if item.get("archive") else dict(
+            ball="Balls", Top="Top", Middle="Middle", Bottom="Bottom", magnet="Magnets", dowel="Dowels")
+        if not magnetic:
+            layers.pop("magnet", None)
         build_pages(folder, controls, script, board_data(json.loads(data), finished),
                     design_notes, credit=True, badge=badge,
-                    reset="Reset", overlay=overlay, styles=styles,
+                    reset="Reset", layers=layers, ball_icon=True,
                     label=f"3D {item['title']}. Press a lane number to roll a ball.")
     else:
         context = dict(newton=dest == "Newton", puzzle=dest == "Puzzle", info=notes[dest])

@@ -119,6 +119,19 @@ header:has(.related) .pages{flex-shrink:0;white-space:nowrap}
  .identity:has(.edition) h1{font-size:clamp(20px,6.1vw,24px)}
  .edition summary{padding:0 8px;gap:3px;font-size:12px;min-height:38px}
 }
+
+#show[aria-expanded=true]{background:var(--accent);border-color:var(--accent);color:white}
+#layer-panel{position:absolute;top:calc(100% + 7px);left:0;padding:5px;width:144px;
+  background:#fff;border:1px solid var(--edge);border-radius:13px;box-shadow:0 6px 20px #16373420;
+  max-height:min(calc(100svh - 120px),var(--menu-height,100svh));overflow:auto;overscroll-behavior:contain}
+#layer-panel label{margin:0;gap:10px;padding:0 10px;min-height:40px;font-size:14px;
+  border-radius:8px;cursor:pointer;touch-action:manipulation}
+#layer-panel label:hover,#layer-panel label:focus-within{background:#edf5f2}
+#layer-panel input{appearance:none;width:30px;height:18px;border-radius:12px;padding:3px;background:#788480}
+#layer-panel input:checked{background:var(--accent)}
+#layer-panel input::before{content:"";display:block;width:12px;height:12px;border-radius:50%;background:white}
+#layer-panel input:checked::before{transform:translateX(12px)}
+@media(max-width:900px){#layer-panel label{min-height:37px}}
 </style></head>
 <body id="page">
 <header>
@@ -126,7 +139,7 @@ header:has(.related) .pages{flex-shrink:0;white-space:nowrap}
 <a class="viewer-home" href="https://abhuva.github.io/CNC-Designs/" aria-label="CNC Designs home"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Home</span></a>
 <details class="edition">
   <summary title="Switch version">Original V1.0<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></summary>
-  <div class="related" role="navigation" aria-label="Versions"><span>Versions</span><a href="../Review.html">v2.0 · Current</a><strong aria-current="true">v1.0 · Original 2021</strong></div>
+  <div class="related" role="navigation" aria-label="Versions"><span>Versions</span><a href="../Review.html">v2.0 · Without magnets</a><strong aria-current="true">v1.0 · Original 2021</strong></div>
 </details>
 <script>
 {
@@ -158,17 +171,14 @@ header:has(.related) .pages{flex-shrink:0;white-space:nowrap}
   <img id="fallback" hidden src="Overview.png" alt="Juggleboard model">
 <div class="stage-tools" role="group" aria-label="Layers and playback">
   <div data-only="inspect" id="visibility">
-  <button type="button" id="show"
-aria-label="Show balls" aria-pressed="true" title="Hide balls"
->
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-      <circle cx="12" cy="12" r="9.5"/>
-      <path d="M6.5 10a6 6 0 0 1 4-3.8M4 17c7 1.8 14-4.1 15-11.2"/>
+  <button type="button" id="show" aria-label="Show balls" aria-pressed="true" title="Hide balls">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9.5"/><path d="M6.5 10a6 6 0 0 1 4-3.8M4 17c7 1.8 14-4.1 15-11.2"/>
     </svg>
   </button>
 
   </div>
-  <button type="button" id="play" aria-label="Play pattern" title="Play pattern">
+  <button type="button" id="play" aria-label="Play" title="Play">
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
       <path d="M6 4.7Q6 2.8 7.7 3.8L20 11Q21.7 12 20 13L7.7 20.2Q6 21.2 6 19.3Z"/>
       <rect x="5" y="5" width="14" height="14" rx="2" style="display:none"/>
@@ -550,8 +560,81 @@ function mountViewer(data, options, createProject) {
   }).observe(host);
   return {...stage, navigation, project};
 }
+// Own the menu, keyboard interaction and icon state. The model owns timing.
+function createPlayback($, update, toggle, action) {
+  const show = $('show'), panel = $('layer-panel'), play = $('play');
+  const groups = new Map();
+  for (const input of $('visibility').querySelectorAll('input[data-part]')) {
+    groups.set(input.dataset.part, input);
+    input.onchange = update;
+  }
+  function expand(open) {
+    if (!panel) return;
+    if (open) {
+      const room = innerHeight - show.getBoundingClientRect().bottom - 18;
+      panel.style.setProperty('--menu-height', Math.max(100,room) + 'px');
+    }
+    panel.hidden = !open;
+    show.setAttribute('aria-expanded', String(open));
+  }
+  if (panel) {
+    show.onclick = () => expand(panel.hidden);
+    const visibility = $('visibility');
+    function dismiss(event) {
+      if (!panel.hidden && !visibility.contains(event.target)) expand(false);
+    }
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    visibility.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !panel.hidden) {
+        expand(false);
+        show.focus();
+      }
+    });
+  } else {
+    // The original two-sheet drawings have only a ball toggle.
+    show.onclick = () => {
+      show.setAttribute('aria-pressed', String(!visible('ball')));
+      update();
+    };
+  }
+  function visible(key) {
+    if (!panel) return key !== 'ball' || show.getAttribute('aria-pressed') === 'true';
+    return groups.get(key)?.checked !== false;
+  }
+  function playing(on, name = action) {
+    play.title = (on ? 'Stop ' : 'Play ') + name;
+    play.setAttribute('aria-label', play.title);
+    play.querySelector('path').style.display = on ? 'none' : '';
+    play.querySelector('rect').style.display = on ? '' : 'none';
+  }
+  function reset() {
+    expand(false);
+    if (!panel) show.setAttribute('aria-pressed', 'true');
+    for (const input of groups.values()) input.checked = true;
+  }
+  function enable(enabled) {
+    play.hidden = !enabled;
+    if (!panel) show.title = enabled ? 'Hide balls' : 'Show balls';
+  }
+  play.onclick = toggle;
+  playing(false);
+  return {visible, playing, reset, enable, close: () => expand(false)};
+}
+
+// Test visible parts against the same camera that drew them, including after a pan.
+function createPartPicker(T, canvas, camera, parts) {
+  const ray = new T.Raycaster(), pointer = new T.Vector2();
+  return event => {
+    const rect = canvas.getBoundingClientRect();
+    pointer.set(2 * (event.clientX - rect.left) / rect.width - 1,
+                1 - 2 * (event.clientY - rect.top) / rect.height);
+    ray.setFromCamera(pointer,camera);
+    return ray.intersectObjects(parts().filter(mesh => mesh.visible),false)[0]?.object;
+  };
+}
 function createProject({T, $, data, canvas, scene, camera, renderer, display, orbit}) {
-  const colors = {Maple:0xe9bd87,Honey:0xb77743,Walnut:0x804729,Steel:0x8cabbc,Red:0xd63927,Green:0x1b8c5a,Blue:0x2678b6,Teal:0x087b7c,Gold:0xf9ac27};
+  const colors = {Maple:0xe9bd87,Honey:0xb77743,Walnut:0x804729,Steel:0x8cabbc,Bar:0x394857,Red:0xd63927,Green:0x1b8c5a,Blue:0x2678b6,Teal:0x087b7c,Gold:0xf9ac27};
   const geometries = {}, materials = {};
   function buffer(encoded, Type) {
     const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
@@ -599,37 +682,8 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
 
   const target = new T.Vector3(), bounds = new T.Box3();
   const mode = $('mode');
-  const gap = $('amount'), show = $('show'), panel = $('layer-panel'), play = $('play');
-  const groups = new Map();
-  for (const input of document.querySelectorAll('input[data-part]')) {
-    groups.set(input.dataset.part, input);
-    input.onchange = update;
-  }
-  function expand(open) {
-    panel.hidden = !open;
-    show.setAttribute('aria-expanded', String(open));
-  }
-  if (panel) {
-    show.onclick = () => expand(panel.hidden);
-    const visibility = $('visibility');
-    function dismiss(event) {
-      if (!panel.hidden && !visibility.contains(event.target)) expand(false);
-    }
-    document.addEventListener('pointerdown', dismiss);
-    document.addEventListener('focusin', dismiss);
-    visibility.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && !panel.hidden) {
-        expand(false);
-        show.focus();
-      }
-    });
-  } else {
-    // The original two-sheet drawings have only a ball toggle.
-    show.onclick = () => {
-      show.setAttribute('aria-pressed', String(!visible));
-      update();
-    };
-  }
+  const gap = $('amount');
+  const controls = createPlayback($, update, () => pattern(nextBeat == null), 'pattern');
   let finish, picker, finished = false, visible = true;
   let parts, lanes, meshes = [], direction;
   const pocket = 400, radius = 40, beat = 500;
@@ -665,10 +719,7 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
   function pattern(on) {
     nextBeat = on ? performance.now() : null;
     nextLane = 0;
-    play.title = on ? 'Stop pattern' : 'Play pattern';
-    play.setAttribute('aria-label', play.title);
-    play.querySelector('path').style.display = on ? 'none' : '';
-    play.querySelector('rect').style.display = on ? '' : 'none';
+    controls.playing(on);
     if (on && !frame) frame = requestAnimationFrame(animate);
   }
   function roll(lane, now) {
@@ -707,9 +758,8 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
     display.renderBounds(bounds, target, Math.max(1300, bounds.max.x - bounds.min.x));
   }
   function update() {
-    visible = finished || (panel ? groups.get('ball').checked : show.getAttribute('aria-pressed') === 'true');
-    if (!panel) show.title = visible ? 'Hide balls' : 'Show balls';
-    play.hidden = !visible;
+    visible = finished || controls.visible('ball');
+    controls.enable(visible);
     if (!visible) pattern(false);
     const t = finished ? 0 : gap.valueAsNumber/100;
     $('gap').textContent = gap.hasAttribute('data-connectors') ? gap.value+'%' : Number((40*t).toFixed(1))+' mm';
@@ -720,8 +770,8 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
       if (finished && !part.setFinish && mesh.userData.role !== 'magnet')
         part.setFinish = finish.prepare(mesh, key);
       part.setFinish?.(finished);
-      const group = groups.get(mesh.userData.role === 'wood' ? key : mesh.userData.role);
-      mesh.visible = finished || (ball ? visible : group?.checked !== false);
+      const keyToShow = (mesh.userData.role === 'wood' ? key : mesh.userData.role);
+      mesh.visible = finished || (ball ? visible : controls.visible(keyToShow));
       mesh.position.copy(origin).addScaledVector(shift,t);
       // Frame the full range of motion once, independent of ball rotation.
       if (ball) mesh.position.z += peak;
@@ -740,9 +790,7 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
     display.resetPan();
     if (!finished) {
       gap.value = 0;
-      if (panel) expand(false);
-      else show.setAttribute('aria-pressed', 'true');
-      for (const input of groups.values()) input.checked = true;
+      controls.reset();
     }
     for (const lane of lanes) {
       lane.start = null;
@@ -780,20 +828,16 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
       finish ??= createFinish(T, data.finish, draw);
       picker ??= createPicker($, update);
     }
-    expand(false);
+    controls.close();
     update();
   }
 
-  play.onclick = () => pattern(nextBeat == null);
   gap.oninput = update;
-  const ray = new T.Raycaster(), pointer = new T.Vector2();
+  const pickPart = createPartPicker(T,canvas,camera,() => meshes);
   function pick(e) {
     if (!visible) return;
-    const rect = canvas.getBoundingClientRect();
-    pointer.set(2 * (e.clientX - rect.left) / rect.width - 1, 1 - 2 * (e.clientY - rect.top) / rect.height);
-    ray.setFromCamera(pointer,camera);
-    const hit = ray.intersectObjects(meshes.filter(mesh => mesh.visible), false)[0];
-    return lanes.find(lane => lane.mesh === hit?.object);
+    const hit = pickPart(e);
+    return lanes.find(lane => lane.mesh === hit);
   }
   const actions = {
     hover: pick,
@@ -812,7 +856,7 @@ function createProject({T, $, data, canvas, scene, camera, renderer, display, or
       navigation = input;
       const layout = new URLSearchParams(location.search).get('layout');
       if (mode && Object.hasOwn(data.models, layout)) mode.value = layout;
-      choose(mode ? mode.value : 'compact');
+      choose(mode ? mode.value : Object.keys(data.models)[0]);
     }
   };
 }

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 604" font-family="system-ui,sans-serif" fill="#163734">
+  <title>One tab between two lanes</title>
+  <desc>A round tab on the left edge of one lane enters the socket on the right edge of its neighbour. The socket opens underneath.</desc>
+  <rect width="600" height="604" rx="16" fill="#f8f5ed"/>
+  <g font-size="24" font-weight="650">
+    <text x="24" y="38">From above, with the top sheets off</text>
+    <text x="24" y="310">Through the middle of the tab</text>
+  </g>
+  <g transform="translate(300 156) scale(9 -9)" stroke-width=".16">
+    <path d="M-29 -11H0 {{ left }} V11H-29Z" fill="#eed4ad" stroke="#75593b"/>
+    <path d="M29 11H0 {{ right }} V-11H29Z" fill="#b5ded2" stroke="#12695f"/>
+    <path d="M0 -8V8" stroke="#12695f" stroke-dasharray=".6 .5"/>
+  </g>
+  <g font-size="23" text-anchor="middle" font-weight="600">
+    <text x="132" y="150">Socket</text><text x="132" y="180">{{ depth }} mm</text>
+    <text x="422" y="150">Tab</text><text x="422" y="180">{{ radius }} mm</text>
+  </g>
+  <g transform="translate(300 557) scale(6 -6)" stroke-width=".22" stroke-linejoin="round">
+    <g stroke="#75593b" fill="#eed4ad">
+      <path d="M-15 0H-{{ depth }}V{{ t }}H-15ZM-15 {{ t }}H-{{ depth }}V{{ 2*t }}H-15Z"/>
+      <path d="M-15 {{ 2*t }}H0V{{ 3*t-r }}a{{ r }} {{ r }} 0 0 1 -{{ r }} {{ r }}H-15Z"/>
+    </g>
+    <g stroke="#12695f" fill="#b5ded2">
+      <path d="M15 0H-{{ radius }}V{{ t }}H15ZM15 {{ t }}H-{{ radius }}V{{ 2*t-trim }}H0V{{ 2*t }}H15Z"/>
+      <path d="M15 {{ 2*t }}H0V{{ 3*t-r }}a{{ r }} {{ r }} 0 0 0 {{ r }} {{ r }}H15Z"/>
+    </g>
+    <path d="M-{{ radius }} {{ 2*t-trim/2 }}H0" stroke="#d64c18" stroke-width="{{ trim }}"/>
+  </g>
+  <g font-size="21" font-weight="550">
+    <text x="30" y="374" fill="#a0350d">{{ trim }} mm gap</text>
+    <path d="M30 386H154L280 414" stroke="#bd4111" fill="none" stroke-width="2"/>
+    <text x="413" y="378">Top</text><text x="413" y="454">Middle</text><text x="413" y="526">Bottom</text>
+    <text x="30" y="520">Open below</text><path d="M30 532H149L263 569V557" stroke="#163734" fill="none" stroke-width="1.8"/>
+  </g>
+</svg>

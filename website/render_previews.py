@@ -20,6 +20,8 @@ def studio(item):
     """Reuse the project's assembly, lights and materials without rendering its drawings."""
     folder = ROOT / "Projects" / item["folder"]
     source = folder / "source"
+    if item["folder"] == "Magnets-Base":
+        source = ROOT / "Projects/Domino-Board/source"
     if item.get("archive") or item.get("viewer") in ("originals", "static"):
         source = ROOT / "Tools" / "Originals"
     sys.path.insert(0, str(source))
@@ -34,6 +36,12 @@ def studio(item):
             renderer["materials"][color] = renderer["mat"](color, tuple((c / 255) ** 2.2 for c in rgb))
         data["models"] = {"assembly": data["parts"]}
         return renderer["model"](data, "assembly"), (-.48, -1, .84)
+    if item["slug"] == "domino-board":
+        data = renderer["solo_preview"]()
+        return renderer["model"](data, "solo"), data["views"]["solo"][0]
+    if item["slug"] == "magnets-base":
+        data = renderer["base_preview"]()
+        return renderer["model"](data, "magnetic"), data["views"]["magnetic"][0]
     if item["slug"] == "contour":
         return renderer["pair"](), (.61, -2, 1.08)
     if item["slug"] == "marble-plate":
@@ -88,6 +96,20 @@ def fit_camera(camera, objects, direction, aspect):
 
 
 def render(item):
+    if item["folder"].startswith("Cord-"):
+        # The Cord family renders the opening pose directly in the shared viewer.
+        src = ROOT / "Projects" / item["folder"] / item["image"]
+        image = bpy.data.images.load(str(src), check_existing=False)
+        scene = bpy.data.scenes.new("Cord preview")
+        try:
+            scene.view_settings.view_transform = "Standard"
+            scene.render.image_settings.file_format = "WEBP"
+            scene.render.image_settings.quality = 94
+            image.save_render(str(OUT / (item["slug"] + ".webp")), scene=scene)
+        finally:
+            bpy.data.images.remove(image)
+            bpy.data.scenes.remove(scene)
+        return
     # This model is built directly in Three.js, with no intermediate CAD meshes.
     if item["slug"] == "step-key-puzzle":
         subprocess.run(["node", "source/previews.cjs", "--card", str(OUT / "step-key-puzzle.webp")],

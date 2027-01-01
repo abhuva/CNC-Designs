@@ -50,6 +50,7 @@ def mat(name,rgb,grain=False,ply=False):
         link(fac,mix.inputs[0]);link(mix.outputs[0],pr.inputs[0])
     return m
 materials={'Rubber':mat('Rubber',(.022,.035,.038)),'Birch':mat('Birch',(.79,.526,.28),True),'Edge':mat('Edge',(.6,.326,.144),ply=True),
+ 'Steel':mat('Steel',(.27,.44,.55)),'Bar':mat('Bar',(.12,.16,.19)),
  'Teal':mat('Teal',(.012,.315,.32),True),'Amber':mat('Amber',(.98,.423,.034),True),
  'Lake':mat('Lake',(.04,.202,.42),True),
  'Hub':mat('Hub',(.46,.19,.055),True),'Ground':mat('Ground',(.64,.69,.72))}
@@ -91,7 +92,7 @@ def model(data,choice):
         if color=='Rubber':
             for face in o.data.polygons: face.use_smooth=True
             continue
-        mod=o.modifiers.new('Soft edge','BEVEL');mod.width=.22 if key in ['Disc','Card','Rail','Cap','LowerCut','UpperCut'] else .55
+        mod=o.modifiers.new('Soft edge','BEVEL');mod.width=.22 if key in ['Disc','Card','Rail','Cap','MountRail','MountCap','MountDisc','MountCard','LowerCut','UpperCut'] else .55
         mod.segments=3;mod.limit_method='ANGLE';mod.angle_limit=.38;mod.use_clamp_overlap=False
         mod.harden_normals=True
         o.modifiers.new('Weighted normals','WEIGHTED_NORMAL')
@@ -113,12 +114,58 @@ def render(data,choice,direction,w,h,margin,filename,fast):
     scene.render.resolution_x=w//2 if fast else w
     scene.render.resolution_y=h//2 if fast else h
     scene.cycles.samples=3 if fast else 4
-    scene.render.filepath=str(out/(filename+'.png'))
+    dest=out.parent / ('R05' if 'r05' in sys.argv else '.') if choice in ('magnetic','complete') else out
+    if "dock" in data:
+        if choice == "solo":
+            dest = out.parent
+        else:
+            dest = out.parents[1] / "Magnets-Base"
+            if choice == "complete":
+                dest = dest / "With-Domino"
+    scene.render.filepath=str(dest/(filename+'.png'))
     b.ops.render.render(write_still=True)
     for o in objs: b.data.objects.remove(o,do_unlink=True)
+def lane():
+    return json.loads((out/('magnetic.json' if 'r05' in sys.argv else 'glued.json')).read_text())
+
+def assembled():
+    data=lane()
+    data['complete']=data['magnetic']+data['mechanism']
+    return data
+
+
+def solo_preview():
+    data = lane()
+    data["solo"] = [part for part in data["magnetic"] if part[1] in ("Top","Grip")] + data["mechanism"]
+    for _,_,_,matrix in data["solo"]:
+        matrix[2][3] -= data["dock"]["baseHeight"]
+    data["views"]["solo"] = [*data["views"]["complete"][:-1], "Domino_Solo_R06"]
+    return data
+
+
+def base_preview():
+    base=lane()
+    if "dock" in base:
+        base["magnetic"]=[row for row in base["magnetic"] if row[1] not in ("Top","Grip")]
+        return base
+    # Leave space above the slots for the blocks in the exploded illustration.
+    for _,key,_,matrix in base['magnetic']:
+        matrix[2][3]+={'Top':148,'Middle':60,'Key':87,'Magnet':95,'Backer':95,'Pin':30,'Foot':-18}.get(key,0)
+    return base
+
+
 if __name__=='__main__':
-    data=json.loads((out/'assembly.json').read_text())
+    if 'r05' not in sys.argv and ('solo' in sys.argv or 'all' in sys.argv):
+        solo=solo_preview()
+        render(solo,'solo',*solo['views']['solo'],'fast' in sys.argv)
+    if 'complete' in sys.argv or 'all' in sys.argv:
+        full=assembled()
+        render(full,'complete',*full['views']['complete'],'fast' in sys.argv)
+    if 'magnetic' in sys.argv or 'all' in sys.argv:
+        base=base_preview()
+        render(base,'magnetic',*base['views']['magnetic'],'fast' in sys.argv)
     for choice in ['joint','bottom','board','trial','detail']:
-        params=data['views'][choice]
-        if choice in sys.argv or 'all' in sys.argv: render(data,choice,*params,'fast' in sys.argv)
+        if choice in sys.argv or ('all' in sys.argv and 'r05' in sys.argv):
+            data=json.loads((out/'assembly.json').read_text())
+            render(data,choice,*data['views'][choice],'fast' in sys.argv)
 

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 200">
+<rect width="210" height="200" fill="#faf8ef" rx="5"/>
+<g font-family="system-ui,sans-serif" font-size="7.5" font-weight="600" text-anchor="middle">
+<g stroke="#915319" fill="#915319">
+<circle cx="58" cy="89.06630246390438" r="40" fill="#ffe2a2" stroke-width="1" stroke-dasharray="none"/>
+<path d="M42 26 L58 37 V89.06630246390438" fill="none" stroke-width=".65"/>
+<circle cx="58" cy="89.06630246390438" r="1.5"/><text x="42" y="22" stroke="none">Rest</text></g><g stroke="#13756a" fill="#13756a">
+<circle cx="88" cy="84.8092293464897" r="40" fill="none" stroke-width="1" stroke-dasharray="3 1.8"/>
+<path d="M88 17 L88 28 V84.8092293464897" fill="none" stroke-width=".65"/>
+<circle cx="88" cy="84.8092293464897" r="1.5"/><text x="88" y="13" stroke="none">Let go</text></g><g stroke="#345397" fill="#345397">
+<circle cx="127.50607000000002" cy="98.35064652074544" r="40" fill="none" stroke-width="1" stroke-dasharray="3 1.8"/>
+<path d="M155 32 L127.50607000000002 43 V98.35064652074544" fill="none" stroke-width=".65"/>
+<circle cx="127.50607000000002" cy="98.35064652074544" r="1.5"/><text x="155" y="28" stroke="none">First return</text></g>
+<g fill="#eac18a" stroke="#996533" stroke-width=".6">
+<path d="M14 194V111.68771933425298Q14 107.68771933425298 18 107.68771933425298H26V194Z"/>
+<path d="M26 107.68771933425296 H82 A16.668949878807123 16.668949878807123 0 0 1 87.967 108.793 A983.3310501211929 983.3310501211929 0 0 0 440.000 173.966 V194H26Z"/>
+</g>
+<path d="M26 107.68771933425296H82" stroke="#915319" stroke-width="1.7"/>
+<text x="54" y="119.68771933425296" fill="#653b16">56 mm flat</text>
+<text x="105" y="180" fill="#183c39" font-size="7">Return at 1% rolling resistance</text></g></svg>

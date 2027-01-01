@@ -1,6 +1,6 @@
 # CNC tolerances
 
-A fit allowance belongs to a specific combination of stock, tool, finish and joint. The following dimensions are proposals from [Domino Board R04](../Projects/Domino-Board/README.md).
+A fit allowance belongs to a specific combination of stock, tool, finish and joint. The following dimensions are proposals from [Domino Board R04](../Projects/Domino-Board/R05/README.md).
 
 | Feature | Nominal dimension | Allowance |
 | --- | --- | --- |
