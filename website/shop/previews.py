@@ -13,18 +13,19 @@ with sync_playwright() as pw:
     page.wait_for_function("viewer.renderer.info.render.calls>0")
     page.add_style_tag(content="#stage{width:850px!important;height:650px!important}")
     page.wait_for_function("viewer.canvas.width===850")
-    for name in ("set","track","curve","domino","pendulum","joint","board"):
+    for name in ("set","track","curve","domino","pendulum","joint","board","three","echo","trio","all","stations","duo","swing"):
         if sys.argv[1:] and name not in sys.argv[1:]:
             continue
         url=page.evaluate("""name=>{
             const joint=name==='joint',all=name==='set';
-            const items=joint?[examples[2],examples[1]]:all?examples:name==='board'?[base(name)]:examples.filter(x=>x.kind===name);
+            const groups={duo:[base('track'),base('track')],swing:[base('curve'),base('pendulum')]};
+            const items=groups[name]||(['three','echo','trio','all','stations'].includes(name)?pieces(name):joint?[examples[2],examples[1]]:all?examples:name==='board'?[base(name)]:examples.filter(x=>x.kind===name));
             viewer.project.show(items,joint?'inside':'whole');
             if(joint){
                 viewer.orbit.yaw=-.48;
                 viewer.orbit.pitch=1.02;
                 viewer.display.frame(new THREE.Vector3(-368,0,9),[260,213],530);
-            }else if(!all){
+            }else if(!all&&items.length===1){
                 viewer.orbit.yaw=-.86;viewer.orbit.pitch=name==='pendulum'?.34:.53;
                 viewer.project.draw();
             }

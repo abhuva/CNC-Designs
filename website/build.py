@@ -13,6 +13,7 @@ import sys
 import tomllib
 
 import yaml
+from jinja2 import Template
 
 WEB = Path(__file__).resolve().parent
 ROOT = WEB.parent
@@ -148,6 +149,9 @@ def generate():
     featured = next(p for p in projects if p["slug"] == "marble-plate")
     write_page("", "EigenArts sketchbook", "", kind="home", groups=groups, categories=filters,
                featured=featured)
+    games = json.loads(read(WEB / "shop/games.json"))
+    for lang, slug, name in (("en", "learn", "Learn & play"), ("de", "spielen", "Spielen & lernen")):
+        write_page(slug, name, "", kind="learn", games=games, lang=lang)
     for item in catalog:
         body = project_notes(item["folder"])
         body = re.sub(r"^!\[.*?\]\(" + re.escape("../" + item["files"] + "/" + item["image"]) + r"\)$", "", body, flags=re.M)
@@ -168,7 +172,7 @@ def viewer_sources(bundle, family, entries):
     if family == "Cord-Shop":
         from build_shop import models
         bundle.writestr(dest+"models.js",models())
-        for name in ("index.html","products.js","model.js","shop.js","shop.css"):
+        for name in ("index.html","games.json","products.js","model.js","sets.js","de.js","qrcode.js","shop.js","shop.css"):
             bundle.write(WEB/"shop"/name,dest+name)
         for name in ("EigenArts.svg","EigenArts-mark.svg"):
             bundle.write(ROOT/"Branding"/name,dest+name)
@@ -245,6 +249,33 @@ def edition_zip(target, family, item, files, children):
             bundle.write(ROOT / name, family + "/" + name)
 
 
+def hosted_viewer(page, home, slug):
+    """Keep the ZIP self-contained, but let the site paint before the meshes arrive."""
+    assets = DOCS / "files/viewer"
+    assets.mkdir(exist_ok=True)
+
+    def external(script):
+        # Preserve classic script scope and order. Identical scripts (including
+        # Three.js and its licence) share a cache entry across projects.
+        source = script[1]
+        name = hashlib.sha256(source).hexdigest()[:24] + ".js"
+        target = assets / name
+        if not target.exists():
+            target.write_bytes(source)
+        return f'<script defer src="{home}files/viewer/{name}"></script>'.encode()
+
+    page = re.sub(rb"<script>(.*?)</script>", external, page, flags=re.S)
+    poster = f"studio/previews/{slug}.webp"
+    image = re.search(rb'<img id="fallback" hidden [^>]+>', page)
+    if not image or b'<script defer src=' not in page:
+        raise ValueError(f"Missing viewer or preview in {slug}")
+    tag = image[0].replace(b' hidden ', b' fetchpriority="high" ')
+    # Older editions without catalogue cards keep their own cover.
+    if (WEB / "assets/previews" / f"{slug}.webp").is_file():
+        tag = re.sub(rb'src="[^"]+"', f'src="{home}{poster}"'.encode(), tag)
+    return page.replace(image[0], tag + (WEB / "theme/viewer-preview.html").read_bytes(), 1)
+
+
 def bundle():
     # Build only the current files. Old project paths are restored explicitly below.
     files_dir = DOCS / "files"
@@ -280,9 +311,13 @@ def bundle():
                         viewer = path.read_bytes()
                         if viewer.count(link) != 1:
                             raise ValueError(f"{relative} needs a single link to the home page")
+                        route = routes[relative.parent.as_posix()]
                         if path.name == "Notes.html":
-                            route = routes[relative.parent.as_posix()]
                             viewer = viewer.replace(b'href="README.md"', f'href="{home}{route}/"'.encode())
+                        else:
+                            if family == "Cord-Shop":
+                                viewer = viewer.replace(PUBLIC_SITE.encode(), home.encode())
+                            viewer = hosted_viewer(viewer, home, route)
                         # Only the full site contains the companion project's viewer and notes.
                         viewer = viewer.replace(f'href="{PUBLIC_SITE}files/'.encode(), f'href="{home}files/'.encode())
                         out.write_bytes(viewer.replace(link, f'class="viewer-home" href="{home}"'.encode()))
@@ -298,16 +333,23 @@ def bundle():
     shutil.copyfile(ROOT / "Branding/EigenArts.svg", studio / "eigenarts.svg")
 
 
-def workshop_redirect():
-    """Keep bookmarks to the former Workshop page and its sharing terms usable."""
+def workshop_page():
+    """Publish the same viewer at its own URL, keeping project and ZIP paths intact."""
     path = SITE / "workshop/index.html"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        '<!doctype html><html lang="en"><meta charset="utf-8"><title>About</title>'
-        '<a href="../about/">About</a> · <a href="../credits/">Licence and credits</a>'
-        '<script>location.replace(location.hash === "#licence-and-credits" ? "../credits/" : "../about/")</script></html>',
-        encoding="utf-8",
-    )
+    html = read(SITE / "files/Cord-Shop/Review.html")
+    html = re.sub(r'<div class="wrap project-bar">.*?</div>', '', html, flags=re.S)
+    html = html.replace('src="../../', 'src="../')
+    html = html.replace('data-media=""', 'data-media="../files/Cord-Shop/"')
+    html = html.replace('data-root="../../"', 'data-root="../"')
+    html = html.replace('href="../../', 'href="../')
+    html = re.sub(r'src="([a-z]+\.webp)"', r'src="../files/Cord-Shop/\1"', html)
+    html = html.replace('href="Notes.html"', 'href="../files/Cord-Shop/Notes.html"')
+    # Reuse the signature animation without embedding it in the offline assembly.
+    capy = Template(read(WEB / "theme/capybara.html")).render()
+    html = html.replace('alt="EigenArts"></a>', 'alt="EigenArts">' + capy + '</a>', 1)
+    html = html.replace('</head>', '<script defer src="../studio/capybara.js"></script></head>')
+    path.write_text(html, encoding="utf-8")
 
 
 def hexa_redirects():
@@ -457,5 +499,5 @@ if __name__ == "__main__":
     subprocess.run([sys.executable, "-m", "zensical", "build", "--clean", "--strict"], check=True)
     renamed_projects()
     hexa_redirects()
-    workshop_redirect()
+    workshop_page()
     verify()

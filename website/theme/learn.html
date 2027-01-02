@@ -1,0 +1,44 @@
+{% set de = page.meta.lang == 'de' %}
+<section class="hero learn">
+  <div>
+    <div class="eyebrow"><span class="dot"></span>{{ 'Spielen & lernen' if de else 'Learn & play' }}</div>
+    <h1>{{ 'Ein Ball, ' if de else 'One ball, ' }}<em>{{ 'zwei Hände' if de else 'two hands' }}</em></h1>
+    <p>{{ 'Leg einen Ball auf den Tisch. Rolle ihn von einer Hand zur anderen. Lass ihn kurz ruhen, bevor du ihn zurückrollst. Wer bestimmt das Tempo, wenn ihr euch gegenübersitzt?' if de else 'Put a ball on the table. Roll it from one hand to the other. Leave it there a moment before you roll it back. If you sit opposite someone, who sets the pace?' }}</p>
+    <div class="paths"><a href="#games">{{ 'Spielideen' if de else 'Find a game' }} ↓</a><a href="#resources">{{ 'Kurse und Wiki' if de else 'Courses and wiki' }} ↓</a><a hreflang="{{ 'en' if de else 'de' }}" id="language" href="../{{ 'learn' if de else 'spielen' }}/">{{ 'English' if de else 'Deutsch' }}</a></div>
+  </div>
+  <a class="gameCover" href="../workshop/{{ '?lang=de' if de else '' }}#track"><img src="../files/Cord-Shop/track.webp" alt="{{ 'Gerade Bahn im Modell öffnen' if de else 'Open the straight track model' }}"></a>
+</section>
+<section id="games">
+  <h2>{{ 'Am Tisch' if de else 'At the table' }}</h2>
+  <p>{{ 'Das sind Spielideen für die Modelle. Die Bahnen mit Schnur sind Entwürfe für Erwachsene. Die Verbindungen muss ich noch testen.' if de else 'These are ideas to try in the models. The cord lanes are workshop studies for adults. I still need to test the joints.' }}</p>
+  <div class="paths" id="gameFilters" hidden>
+    <label>{{ 'Mit' if de else 'Equipment' }} <select id="piece"><option value="">{{ 'Alles' if de else 'Any piece' }}</option>
+    {% for kind,name in [('track','Tracks'),('curve','Curves'),('domino','Domino'),('pendulum','Pendulum'),('board','Juggleboard')] %}<option value="{{ kind }}">{{ name }}</option>{% endfor %}
+    </select></label>
+    <label>{{ 'Personen' if de else 'Players' }} <select id="players"><option value="">{{ 'Alle' if de else 'Any' }}</option><option value="1">{{ 'Allein' if de else 'Solo' }}</option><option value="2">{{ 'Zu zweit' if de else 'Pair' }}</option></select></label>
+    <button class="btn plain" id="clear">{{ 'Zurücksetzen' if de else 'Reset' }}</button>
+  </div>
+  <p role="status" hidden id="noGames">{{ 'Keine passende Spielidee. Ändere einen Filter.' if de else 'No games match both filters. Try another piece or change the player count.' }}</p>
+  <div class="gameGrid">
+  {% for g in page.meta.games %}
+    <article id="{{ g.id }}" data-needs="{{ g.needs | join(' ') }}" data-players="{{ g.players }}">
+      <div class="eyebrow"><span class="dot"></span>{{ g.de[1] if de else g.move }} · {% if g.players == 1 %}{{ 'Allein' if de else 'Solo' }}{% else %}{{ 'Zu zweit' if de else 'Two players' }}{% endif %}</div>
+      <h3>{{ g.de[0] if de else g.title }}</h3>
+      <b>{{ g.de[2] if de else g.kit }}</b>
+      <p>{{ g.de[3] if de else g.start }}</p>
+      <details><summary>{{ 'Eine Variante' if de else 'Try a variation' }}</summary><p>{{ g.de[4] if de else g.vary }}</p></details>
+      <div class="paths"><a href="../workshop/{{ '?lang=de' if de else '' }}#try-{{ g.id }}">{{ 'Modell ausprobieren' if de else 'Try this setup' }} →</a><a href="#{{ g.id }}">{{ 'Direktlink' if de else 'Permalink' }}</a></div>
+    </article>
+  {% endfor %}
+  </div>
+</section>
+<section id="resources">
+  <h2>{{ 'Weiterspielen' if de else 'More ways to play' }}</h2>
+  <div class="gameGrid">
+    <article><h3>CircusWiki</h3><p>{{ 'Ich sammle mit anderen Spielideen und Methoden aus der Zirkuspädagogik. Auch eigene Varianten und Übersetzungen sind willkommen.' if de else 'I maintain this free collection of teaching ideas with other circus practitioners. You can contribute your own games and translations too.' }}</p>
+      <div class="paths"><a href="https://nica-ev.github.io/circuswiki/en/Bewegungs-Spiele/">Movement games ↗</a><a href="https://nica-ev.github.io/circuswiki/en/Jonglage/">Juggling ↗</a></div></article>
+    <article><h3>Campus NICA</h3><p>{{ 'Mein kostenloser Einstieg ins funktionale Jonglieren beginnt mit einem einfachen Rhythmus. Später kommt das Juggleboard dazu.' if de else 'My free introduction to functional juggling starts with a simple rhythm. The Juggleboard comes later in the course.' }}</p>
+      <a href="https://campus.nica.network/kursseite/funktionales-jonglieren-grundlagen/">Funktionales Jonglieren ↗</a></article>
+  </div>
+</section>
+<script defer src="../studio/games.js"></script>

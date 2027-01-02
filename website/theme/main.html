@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ page.meta.lang if page and page.meta and page.meta.lang else 'en' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,9 +18,12 @@
     <img alt="EigenArts" width="1392" height="444" src="{{ 'studio/eigenarts.svg' | url }}">
     {% include "capybara.html" %}
   </a>
-  <nav aria-label="Main"><a {% if page and page.meta and page.meta.kind in ['home', 'project'] %}class="active"{% endif %} href="{{ home }}#projects">Projects</a>
+  <nav aria-label="Main"><a {% if page and page.meta and page.meta.kind in ['home', 'project'] %}class="active"{% endif %} href="{{ home }}#projects">Sketchbook</a>
+  <a href="{{ 'workshop/' | url }}{% if page and page.meta and page.meta.lang == 'de' %}?lang=de{% endif %}">Workshop</a>
+  {% set german = page and page.meta and page.meta.lang == 'de' %}
+  <a {% if page and page.meta and page.meta.kind == 'learn' %}class="active" aria-current="page"{% endif %} href="{{ ('spielen/' if german else 'learn/') | url }}">{{ 'Spielen & lernen' if german else 'Learn & play' }}</a>
   <a {% if page and page.meta and page.meta.kind == 'about' %}class="active" aria-current="page"{% endif %} href="{{ 'about/' | url }}">About</a>
-  <a class="github" href="{{ config.repo_url }}">GitHub <span aria-hidden="true">↗</span></a></nav>
+</nav>
 </div></header>
 <main id="content" class="wrap">
 {% if page and page.meta and page.meta.kind == 'home' %}
@@ -30,6 +33,7 @@
     <h1>Design <em>sketchbook</em></h1>
     <p>This is my sketchbook. It’s a mix of ideas, unfinished projects and fully realised builds. Mainly toys for play and movement, often to teach a certain principle or to make the play more inclusive. Sometimes things I’m just curious about.</p>
     <p>All my designs are open source under <a href="credits/">CC-BY-SA 4.0</a>.</p>
+    <div class="actions"><a class="btn" href="workshop/">Try the workshop <span>→</span></a><a class="btn plain" href="learn/">Find a game</a></div>
   </div>
   {% set featured = page.meta.featured %}
   <div class="featured"><a class="drawing" href="{{ featured.files }}/Review.html" aria-label="View the five-track Marble Plate in 3D"><img src="studio/plate.svg" width="590" height="370" alt="Five-track Marble Plate, diameter 280 mm"></a>
@@ -82,6 +86,7 @@
 </section>
 {% elif page and page.meta and page.meta.kind == 'project' %}
   {% set p = page.meta.design %}
+  {% set workshops = {'cord-shop':'home','cord-tracks':'track','cord-domino':'domino','cord-curved-tracks':'curve','cord-pendulum':'pendulum','juggleboard':'board'} %}
   <a class="back" href="{{ home }}#projects">← All projects</a>
   <section class="intro">
     <div>
@@ -98,6 +103,7 @@
       <div class="actions"><a class="btn" href="../{{ p.files }}/Review.html">{{ 'Inspect' if p.finished_view else 'Open 3D viewer' }} <span aria-hidden="true">↗</span></a>
       {% if p.finished_view %}<a class="btn plain" href="../{{ p.files }}/Review.html#render">Render <span aria-hidden="true">↗</span></a>{% endif %}
       <a class="btn plain" download href="../files/{{ p.family }}/{{ p.family }}{% if p.edition %}-{{ p.edition }}{% endif %}.zip">Download {% if p.edition %}{{ p.edition }} {% endif %}ZIP <span aria-hidden="true">↓</span></a></div>
+      {% if p.slug in workshops %}<div class="paths"><a href="../workshop/#{{ workshops[p.slug] }}">Try it in the workshop →</a><a href="../learn/?piece={{ workshops[p.slug] }}">Find a game →</a></div>{% endif %}
       {% if p.edition %}<a class="more" download href="../files/{{ p.family }}/{{ p.family }}.zip">All versions for offline use ↓</a>{% endif %}
     </div>
     <a class="photo" href="../{{ p.files }}/Review.html"><img src="../{{ p.files }}/{{ p.image }}" alt="View {{ p.title | e }} in 3D"></a>
@@ -119,6 +125,8 @@
       {{ page.content | safe }}
     </article>
   </div>
+{% elif page and page.meta and page.meta.kind == 'learn' %}
+  {% include "learn.html" %}
 {% elif page and page.meta and page.meta.kind in ['about', 'credits'] %}
   <section class="text-page {{ page.meta.kind }}"><div class="eyebrow"><span class="dot"></span>EigenArts</div><h1>{{ page.title | e }}</h1>
     <article class="notes">{{ page.content | safe }}</article></section>
@@ -127,5 +135,5 @@
 {% endif %}
 </main>
 <footer><div class="wrap bar"><div>CNC work © Marc Bielert &nbsp; / &nbsp; <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></div>
-  <div><a href="{{ 'credits/' | url }}">Credits</a> &nbsp; · &nbsp; Built with <a href="https://zensical.org/">Zensical</a></div></div></footer>
+  <div><a href="{{ config.repo_url }}">GitHub ↗</a> &nbsp; · &nbsp; <a href="{{ 'credits/' | url }}">Credits</a> &nbsp; · &nbsp; Built with <a href="https://zensical.org/">Zensical</a></div></div></footer>
 </body></html>

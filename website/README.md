@@ -2,11 +2,25 @@
 
 Pull requests targeting `main` run the full site build and link checks without uploading or deploying a Pages artifact. Merging a pull request into `main` rebuilds [the catalogue](https://abhuva.github.io/CNC-Designs/) and deploys it with [GitHub Actions](https://github.com/abhuva/CNC-Designs/actions/workflows/pages.yml). The workflow can also be started manually. Pages uses the GitHub Actions source.
 
+## While the model loads
+
+The hosted viewers show the catalogue image until Three.js draws its first frame. Earlier editions without a catalogue card use their own cover. The [site builder](build.py) moves the inline scripts into `files/viewer/` and loads them in order with `defer`. Identical scripts share a URL so the browser can reuse them. The [preview template](theme/viewer-preview.html) keeps the still image visible if the download fails. The ZIPs retain the self-contained pages.
+
+After building the site, run `python website/test_viewer_preview.py` with Playwright and Edge. The test pauses the script downloads to check the still image, then checks the interactive view, an interrupted download and a browser without WebGL.
+
+## Workshop and learning pages
+
+See the [website review](../Documentation/EigenArts-Website-Review.md) for the audiences, evidence and design decisions. The four destinations share the existing sketchbook catalogue. The hosted `/workshop/` uses the portable viewer, with relative site links and the animated signature. `?lang=de` selects German. The English `/learn/` and German `/spielen/` pages use [the same short game descriptions](shop/games.json) as the workshop. Keep stable game IDs for links such as `/workshop/#try-echo`. Longer teaching material stays on CircusWiki and Campus NICA.
+
+[Set links](shop/sets.js) use the versioned fragment `#s1-` with six digits per piece for kind, coating, shade, mark, roundover and magnets or board support. Keep the order of the field lists stable. Decode only valid configurations. A link previews the pieces before adding them to a saved set. Current example prices apply. The local QR generator is [qrcode-generator 2.0.4](https://www.npmjs.com/package/qrcode-generator/v/2.0.4) by Kazuhiko Arase, with the MIT notice in [the vendored script](shop/qrcode.js). No remote QR service or tracking is involved. Print / PDF uses the browser print dialog. Local preview links stay local. The offline copy points to the public site for sharing and companion projects.
+
+Run `python website/test_workshop.py` after the site build. It checks the learning filters, German and English views, configured links, printing, magnet mismatch messages, project downloads and narrow screens under a simulated GitHub Pages prefix. Run `python website/shop/test_shop.py` on a freshly extracted `Cord-Shop/Review.html` to test without a network.
+
 ## Cord Shop draft project
 
-The regular build includes [Cord Shop](../Projects/Cord-Shop/README.md) in Drafts. Open `/cord-shop/` for the project or `/files/Cord-Shop/Review.html` for the configurator. The project embeds the common Three.js stage, both cord wraps and the same lane models as the technical viewers. Its ZIP includes a snapshot of the models for offline regeneration. The preview has no payment, order or email integration. Prices in `website/shop/products.js` are examples. The browser saves a selected set locally and can export a text list.
+The regular build includes [Cord Shop](../Projects/Cord-Shop/README.md) in Drafts. Open `/cord-shop/` for the project or `/files/Cord-Shop/Review.html` for the configurator. The project embeds the common Three.js stage, both cord wraps and the same lane models as the technical viewers. Its ZIP includes a snapshot of the models for offline regeneration. The preview has no payment or order endpoint. A mail link opens a draft in the visitor’s own email application. Prices in `website/shop/products.js` are examples. The browser saves a selected set locally and can export a text list.
 
-The standalone Juggleboard uses all five lanes of [Compact v1.0](../Projects/Juggleboard/v1.0/README.md). The shop build reads the original 960 × 600 mm assembly, dowels, ball positions and rolling profile directly from its viewer data. The preview adds a spray finish and four 25 × 15 mm screw-on feet under the two 12 mm layers. Saved sets show standalone boards separately from the connected row. The original drawings stay unchanged.
+The standalone Juggleboard uses the [v2.0 curved lane profiles](../Projects/Juggleboard/README.md). The shop build reads the 960 × 600 mm assembly, dowels, ball positions and rounded rolling profile from the viewer data. The options generator uses the plain profiles and signature DXF for the square top, the unmarked roundover, the engraved top and both inks. It also checks the ball path. Sage spray remains the default. Choose four 25 × 15 mm screw-on feet under two 12 mm layers or a third sheet using the lower profile and longer dowels. Saved boards from before this choice default to feet. The [build guide](../Projects/Cord-Shop/Review.html#features) uses the same scene to demonstrate both bases, joints, edges, coatings and two five-lane examples. Saved sets show standalone boards separately from the connected row. The original drawings stay unchanged.
 
 Tracks, Domino, Curves and Pendulum all use two shared cords. **Cord only** includes both cords and the guides. **Cord + magnets** adds pockets and hardware while keeping the cords. Both ends of the row need to line up for threading. The magnet option adds a pull across a seam only if both lanes have magnets. The wraps use the shared braid and stick model from `Tools/Cord/wrap.js`. The last tassel goes on after threading. Slippage, retention and spare cord storage still need a workshop trial.
 
@@ -14,7 +28,7 @@ After changing a lane, follow the [Cord build sequence](../Tools/Cord/README.md)
 
 ## About and credits
 
-Edit [about.md](about.md) for Marc’s introduction and [CREDITS.md](../CREDITS.md) for the separate licence and credits page. Older Workshop links redirect to About or to the sharing terms. The [workshop documentation](../Documentation/README.md) and [component library](../Library/README.md) remain in the repository.
+Edit [about.md](about.md) for Marc’s introduction and [CREDITS.md](../CREDITS.md) for the separate licence and credits page. The former Workshop licence fragment leads to the sharing terms. The [workshop documentation](../Documentation/README.md) and [component library](../Library/README.md) remain in the repository.
 
 ## Add a design
 

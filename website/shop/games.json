@@ -1,0 +1,58 @@
+[
+  {
+    "id":"pass","players":2,"needs":["track"],
+    "title":"Your turn, my turn","move":"Roll","kit":"One straight track",
+    "start":"Sit opposite each other. Roll one ball across the table. Let it come to rest before you send it back.",
+    "vary":"Try the same game on a bare table. Make a pocket with your hands to stop the ball.",
+    "de":["Hin und zurück","Rollen","Eine gerade Bahn","Setzt euch gegenüber. Rollt einen Ball über den Tisch. Wartet, bis er zur Ruhe kommt, bevor ihr ihn zurückrollt.","Probiert es auf dem Tisch ohne Bahn. Formt mit den Händen eine Mulde, um den Ball aufzufangen."]
+  },
+  {
+    "id":"three","players":2,"needs":["track","track","track"],
+    "title":"Across three lanes","move":"Roll","kit":"Three straight tracks",
+    "start":"Put three balls at your end. Send them across one at a time. Can your partner send them back in the same order?",
+    "vary":"Leave a longer pause after the second ball. Listen for the same pause on the way back.",
+    "de":["Über drei Bahnen","Rollen","Drei gerade Bahnen","Leg drei Bälle vor dich. Rolle sie nacheinander hinüber. Kommen sie in der gleichen Reihenfolge zurück?","Mach nach dem zweiten Ball eine längere Pause. Hör hin, ob du die Pause auf dem Rückweg wiedererkennst."]
+  },
+  {
+    "id":"echo","players":2,"needs":["track","domino","track"],
+    "title":"Answer with a wave","move":"Tip","kit":"Two tracks and a Domino",
+    "start":"Roll a ball along an outside lane. When it arrives, the other player tips the cards back towards you. Send the next ball down the other lane.",
+    "vary":"Swap roles after each wave. Let the last card land before the next ball moves.",
+    "de":["Eine Welle als Antwort","Kippen","Zwei gerade Bahnen und ein Domino","Rolle einen Ball außen entlang. Sobald er ankommt, kippt dein Gegenüber die Karten zu dir zurück. Schick den nächsten Ball über die andere Bahn.","Wechselt nach jeder Welle die Rollen. Wartet, bis die letzte Karte fällt, bevor der nächste Ball losrollt."]
+  },
+  {
+    "id":"return","players":1,"needs":["curve"],
+    "title":"Wait for the return","move":"Return","kit":"One curve",
+    "start":"Ease the ball out of its resting place. Watch where it changes direction. Meet it on its way back.",
+    "vary":"Choose a spot lower down the slope. See how far the ball travels from there.",
+    "de":["Auf den Rückweg warten","Zurückrollen","Eine Kurve","Löse den Ball aus der Mulde. Schau, wo er die Richtung wechselt. Fang ihn auf dem Rückweg ab.","Such dir einen Startpunkt etwas weiter unten. Wie weit rollt der Ball von dort?"]
+  },
+  {
+    "id":"swing","players":2,"needs":["pendulum"],
+    "title":"Catch the pause","move":"Swing","kit":"One pendulum",
+    "start":"Let go of the ball. Watch it slow down at the other end. Your partner can take it there and decide when to let go.",
+    "vary":"Let it swing back once before taking turns again.",
+    "de":["Die Pause erwischen","Schwingen","Ein Pendel","Lass den Ball los. Am anderen Ende wird er langsamer. Dort kann dein Gegenüber ihn nehmen und entscheiden, wann es weitergeht.","Lasst ihn einmal zurückschwingen, bevor ihr euch wieder abwechselt."]
+  },
+  {
+    "id":"wave","players":2,"needs":["domino"],
+    "title":"The last card","move":"Tip","kit":"One Domino",
+    "start":"Tip the first card and follow the wave with your eyes. The last card is the first one for the person opposite you.",
+    "vary":"Agree on a sound to make when the last card falls. Use it as the cue to send the wave back.",
+    "de":["Die letzte Karte","Kippen","Ein Domino","Kippe die erste Karte und folge der Welle mit den Augen. Die letzte Karte ist die erste für dein Gegenüber.","Vereinbart ein Geräusch, wenn die letzte Karte fällt. Das ist euer Zeichen für den Rückweg."]
+  },
+  {
+    "id":"trio","players":2,"needs":["track","curve","domino"],
+    "title":"Three ways back","move":"Combine","kit":"Track, curve and Domino",
+    "start":"Send a ball to your partner. They tip the cards back. Now release the ball on the curve and watch for the turn.",
+    "vary":"Choose just two of the movements. Take turns deciding which comes next.",
+    "de":["Drei Wege zurück","Kombinieren","Gerade Bahn, Kurve und Domino","Roll den Ball zu deinem Gegenüber. Die Karten kommen als Antwort zurück. Gib nun den Ball in der Kurve frei und beobachte den Wendepunkt.","Sucht euch zwei Bewegungen aus. Entscheidet abwechselnd, welche als Nächstes kommt."]
+  },
+  {
+    "id":"five","players":1,"needs":["board"],
+    "title":"One hand, then the other","move":"Roll","kit":"Five-lane Juggleboard",
+    "start":"Start with two balls in neighbouring lanes. Roll one away with your left hand, then one with your right.",
+    "vary":"Add a third ball. Try starting with the other hand. For a duet, have someone opposite you echo the pattern.",
+    "de":["Erst eine Hand, dann die andere","Rollen","Juggleboard mit fünf Bahnen","Starte mit zwei Bällen in benachbarten Bahnen. Rolle einen mit der linken Hand weg, dann einen mit der rechten.","Nimm einen dritten Ball dazu. Beginne mit der anderen Hand. Zu zweit könnt ihr euch das Muster gegenseitig zuspielen."]
+  }
+]
