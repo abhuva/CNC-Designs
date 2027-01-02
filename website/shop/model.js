@@ -5,13 +5,13 @@ function collectionModel({T,$,scene,display,orbit,renderer,camera,data,canvas}) 
   const wood=createPlywood(T,data,draw);
   const shapes=new Map(),finishes=new Map(),paints=new Map();
   const coating=o=>{
-    const tint=o.coat==='oil'?'#dca473':o.coat==='clear'?'#f4cd99':shades[o.shade];
+    const tint=o.coat==='oil'?'#dca473':o.coat==='clear'?'#f4cd99':o.coat==='spray'?shades.Sage:shades[o.shade];
     if(!finishes.has(tint)){
       const m=wood.material();
       m.color.set(tint);
       m.roughness=o.coat==='oil'?.9:.66;
       // Preserve the veneer and laminated edges on the transparent finishes.
-      if(o.coat!=='colour'){
+      if(o.coat==='oil'||o.coat==='clear'){
         const compile=m.onBeforeCompile;
         m.onBeforeCompile=s=>{
           compile(s);
@@ -59,19 +59,48 @@ function collectionModel({T,$,scene,display,orbit,renderer,camera,data,canvas}) 
   const foot=new T.LatheGeometry([[0,-4],[5,-4],[5,-7.5],[11,-7.5],[12.5,7.5],[0,7.5]]
     .map(p=>new T.Vector2(...p)),48).rotateX(Math.PI/2);
   const screw=new T.CylinderGeometry(3.5,3.5,1,24).rotateX(Math.PI/2);
-  function board(b){
+  function markedShape(item,plain){
+    return item.mark==='engraved'?(item.smooth?'optcut':'optsquareCut'):plain;
+  }
+  function applyMark(mesh,item){
+    if(item.mark!=='paint'&&item.mark!=='laser')return;
+    const inks=isBoard(item)?[0x170950,0xff6800]:[0x211856,0xfa6b24,0x211856];
+    inks.forEach((colour,i)=>{
+      const ink=new T.Mesh(geo(item.kind,'ink'+i),paint(item.mark==='laser'?0x754028:colour));
+      ink.name='mark';
+      mesh.add(ink);
+    });
+  }
+  function board(b,item){
     const d=data.board;
-    b.position.z=15-2.75; // The shop floor is 2.75 mm below a modular lane.
-    const finish=coating({coat:'colour',shade:'Sage'});
+    const third=item.support==='plywood';
+    const lowerProfile=geo('board','Middle');
+    const thickness=lowerProfile.boundingBox.max.z;
+    // Keep v2's upper two sheets together. Replace the lowest sheet with
+    // screw-on feet in the entry version. The table is at Z = -2.75 mm.
+    b.position.z=(third?0:15-thickness)-2.75;
+    const finish=coating(item);
     for(const [key,pose] of d.parts){
-      const sheet=new T.Mesh(geo('board',key),finish);
-      sheet.name=key;
-      b.add(position(sheet,pose));
+      const shape=key==='Top'?markedShape(item,item.smooth?'Top':'optsquare'):key;
+      const sheet=new T.Mesh(geo('board',shape),finish);
+      sheet.name=key==='Middle'?'Bottom':key;
+      position(sheet,pose);
+      if(key==='Top')applyMark(sheet,item);
+      if(!third&&key.startsWith('rod')){
+        sheet.scale.z*=2/3;
+        sheet.position.z+=thickness/2;
+      }
+      b.add(sheet);
     }
-    for(const [x,y] of d.feet){
+    if(third){
+      // The second copy of the lower profile keeps all five pockets open.
+      const lower=new T.Mesh(lowerProfile,finish);
+      lower.name='Third layer';
+      b.add(lower);
+    }else for(const [x,y] of d.feet){
       const pad=new T.Mesh(foot,rubber),head=new T.Mesh(screw,metal);
-      pad.name='Foot';pad.position.set(x,y,-7.5);
-      head.position.set(x,y,-12);
+      pad.name='Foot';pad.position.set(x,y,thickness-7.5);
+      head.position.set(x,y,thickness-12);
       b.add(pad,head);
     }
     if(mode!=='whole')return;
@@ -82,18 +111,19 @@ function collectionModel({T,$,scene,display,orbit,renderer,camera,data,canvas}) 
       animations.push(t=>{
         const f=ease(Math.max(0,t-i*360),1870);
         const x=Math.sign(rest)*data.track.travel[Math.round(f*(data.track.travel.length-1))][0];
-        const {start,rise}=d.roll;
+        const {start,rise,rollingRadius,radians}=item.smooth?d.roll:d.squareRoll;
         const u=Math.max(0,Math.abs(x)-start)*(rise.length-1)/(400-start);
-        mesh.position.set(x,y,centre+T.MathUtils.lerp(rise[Math.floor(u)],rise[Math.ceil(u)],u%1));
-        mesh.rotation.y=x/Math.sqrt(40**2-30**2);
+        const sample=values=>T.MathUtils.lerp(values[Math.floor(u)],values[Math.ceil(u)],u%1);
+        mesh.position.set(x,y,centre+sample(rise));
+        mesh.rotation.y=Math.sign(x)*(Math.min(Math.abs(x),start)/rollingRadius+sample(radians));
       });
     });
   }
   function lane({item:o,y}){
     const b=new T.Group();
     root.add(b);b.position.y=y;
-    if(isBoard(o))return board(b);
-    const {kind:k,smooth,magnet,mark}=o,d=data[k],finish=coating(o);
+    if(isBoard(o))return board(b,o);
+    const {kind:k,smooth,magnet}=o,d=data[k],finish=coating(o);
     function add(parent,shape,material,name){
       const mesh=new T.Mesh(shape,material);
       mesh.name=name;parent.add(mesh);return mesh;
@@ -108,15 +138,10 @@ function collectionModel({T,$,scene,display,orbit,renderer,camera,data,canvas}) 
         !smooth&&key==='Top'?'optsquare':
         !smooth&&['Block','Rail','Stop'].includes(key)?'opt'+(key==='Block'?'squareBlock':key):key;
       const logo=k==='domino'?key==='Block'&&m[0][3]===0:key==='Top';
-      const mesh=add(b,geo(k,logo&&mark==='engraved'?(smooth?'optcut':'optsquareCut'):shape),hardware[col]||finish,key);
+      const mesh=add(b,geo(k,logo?markedShape(o,shape):shape),hardware[col]||finish,key);
       position(mesh,m);
       if(k!=='track')mesh.position.x-=480;
-      if(logo&&(mark==='paint'||mark==='laser')){
-        for(let j=0;j<3;j++){
-          const tint=mark==='laser'?0x754028:j===1?0xfa6b24:0x211856;
-          add(mesh,geo(k,'ink'+j),paint(tint),'mark');
-        }
-      }
+      if(logo)applyMark(mesh,o);
     }
     if(magnet){
       for(const [key,dims,x,y,angle] of d.variants.hardware){
@@ -197,6 +222,10 @@ function collectionModel({T,$,scene,display,orbit,renderer,camera,data,canvas}) 
     }
     const close=mode==='mark',inside=mode==='inside';
     if(close){
+      if(layout.length===1&&isBoard(layout[0].item)){
+        target.set(-447,0,35);
+        return display.frame(target,[240,140],420);
+      }
       target.set(-440,0,40);
       return display.frame(target,[160,144],300);
     }
@@ -262,7 +291,7 @@ function collectionModel({T,$,scene,display,orbit,renderer,camera,data,canvas}) 
   }
   function reset(){
     display.resetPan();
-    orbit.yaw=mode==='wrap'?-.47:mode==='mark'?-1.27:home()?-.71:-.67;
+    orbit.yaw=mode==='wrap'?-.47:mode==='mark'?(isBoard(layout[0].item)?-Math.PI/2:-1.27):home()?-.71:-.67;
     orbit.pitch=mode==='wrap'?.34:mode==='feet'?-.64:mode==='mark'?1.04:mode==='inside'?1.16:layout.length>1?.47:layout[0]?.item.kind==='pendulum'?.34:.53;
     orbit.zoom=1;
     draw();

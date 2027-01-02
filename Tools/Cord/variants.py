@@ -1,4 +1,4 @@
-"""Build the shop options from the four real lane assemblies. Use the Tracks environment."""
+"""Build the shop options from the standalone board and four lane assemblies."""
 from pathlib import Path
 import json
 import math
@@ -13,7 +13,7 @@ root=Path(__file__).resolve().parents[2]
 sys.path[:0]=[str(root/"Tools/Originals"),str(root/"Tools/DXF")]
 from build import slab, polygons, matrix, ball_rise
 from shapely.affinity import translate, rotate
-from juggleboard_stamp import signature, engraving, detail_drawing
+from juggleboard_stamp import signature, engraving, detail_drawing, engraved_top, lettering
 from magnet_joint import magnet_slots, blocks, HARDWARE
 from rolling import Profile, bowl
 from cord_joint import GROOVE_FILE, GROOVE_LAYER
@@ -118,6 +118,39 @@ def middle_setup(folder):
     assert sum(e.dxf.layer==GROOVE_LAYER for e in check.modelspace())==2
 
 
+def board_options():
+    """Keep the five curved lanes and full signature from the standalone v2 drawings."""
+    folder=root/"Projects/Juggleboard"
+    cuts=folder/"Plain"
+    def panel(name):
+        sheet,=[p for p in polygons(cuts/name) if p.bounds==(0,0,600,960)]
+        return rotate(translate(sheet,-300,-480),-90,origin=(0,0))
+    top=panel("Top.dxf")
+    lower=panel("Plain-Lower.dxf")
+    mark=sh.Polygon()
+    for path in ezdxf.readfile(cuts/"EigenArts-engrave-3mm.dxf").modelspace():
+        mark=mark.symmetric_difference(sh.Polygon([(y-480,300-x) for x,y in path.get_points("xy")]))
+    x0,y0,x1,y1=mark.bounds
+    # Read the colours from the master, but use the exact DXF contours for both inks.
+    orange=lettering(root/"Branding/EigenArts.svg",((x0+x1)/2,(y0+y1)/2),x1-x0,fill="#ff6800")
+    groups=[[],[]]
+    for stroke in mark.geoms:
+        fraction=stroke.intersection(orange).area/stroke.area
+        assert fraction<.001 or fraction>.999
+        groups[int(fraction>.5)].append(slab(stroke,.12))
+    ink=[pack(tr.util.concatenate(group).apply_translation([0,0,12])) for group in groups]
+    square=slab(top)
+    rounded=engraved_top(top,12,sh.MultiPolygon(),roundover=6)
+    square_cut=engraved_top(top,12,mark)
+    model=json.loads((folder/"view.json").read_bytes())
+    cut=tr.Trimesh(*model["meshes"]["Top"])
+    assert abs(rounded.volume-cut.volume-mark.area*3)<1
+    assert model["roll"]==ball_rise(lower,top,6,lower)
+    print("board checked full signature, both rims and curved rail contact",flush=True)
+    return dict(ink=ink, square=pack(square), squareCut=pack(square_cut),
+                rounded=pack(rounded), squareRoll=ball_rise(lower,top,0,lower))
+
+
 def build(kind,name):
     folder=root/"Projects"/("Cord-"+name)
     model=json.loads((folder/"view.json").read_bytes())
@@ -158,5 +191,6 @@ def build(kind,name):
 if __name__=="__main__":
     variants={k:build(k,n) for k,n in [("track","Tracks"),("domino","Domino"),
                                        ("curve","Curved-Tracks"),("pendulum","Pendulum")]}
+    variants["board"]=board_options()
     out.parent.mkdir(exist_ok=True,parents=True)
     out.write_text(json.dumps(variants,separators=(",",":")),encoding="utf8")

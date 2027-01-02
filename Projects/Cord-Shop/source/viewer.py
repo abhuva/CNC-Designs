@@ -1,6 +1,7 @@
 """Build the draft shop as a portable catalogue project, with no order endpoint."""
 from pathlib import Path
 import base64
+import json
 import sys
 
 source = Path(__file__).resolve().parent
@@ -32,7 +33,8 @@ def build():
 <a class="viewer-home" href="{vp.SITE}">← Home</a>
 <a href="Review.html" aria-current="page">Shop preview</a>
 <a href="Notes.html">Design notes</a></div>"""
-    html = vp.fill(vp.read(shop/"index.html"), PROJECT=bar, GUIDE=vp.GUIDE,
+    routes = ''.join(f'<span id="try-{g["id"]}"></span>' for g in json.loads(vp.read(shop/'games.json')))
+    html = vp.fill(vp.read(shop/"index.html"), PROJECT=bar, ROUTES=routes, GAMES=vp.inline_json(vp.read(shop/"games.json")), GUIDE=vp.GUIDE,
                    KEYBOARD=vp.KEYBOARD, LIGHTING=vp.read("lighting.html"), DISPLAY=vp.read("display.html"))
     html = html.replace('<link rel="stylesheet" href="shop.css">', '<style>'+vp.read(shop/"shop.css")+'</style>')
     for name in ("EigenArts.svg", "EigenArts-mark.svg"):
@@ -41,7 +43,7 @@ def build():
     runtime = "\n".join([f"/* {licence} */",vp.embedded_three(),vp.read("navigation.js"),
                          vp.read("stage.js"),vp.read("plywood.js")])
     scripts = {"models.js":models, "runtime.js":runtime, "wrap.js":vp.read(cord/"wrap.js")}
-    for name in ("products.js","model.js","shop.js"):
+    for name in ("products.js","model.js","sets.js","de.js","qrcode.js","shop.js"):
         scripts[name] = vp.read(shop/name)
     for name, script in scripts.items():
         html = html.replace(f'<script src="{name}"></script>', f'<script>{script}</script>')

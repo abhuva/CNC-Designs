@@ -13,11 +13,12 @@ import trimesh as tr
 BRANDING = Path(__file__).resolve().parents[2] / "Branding"
 
 
-def lettering(artwork, centre, height, *, underside=False):
+def lettering(artwork, centre, height, *, underside=False, fill=None):
     """Scale outlined lettering uniformly and preserve the islands inside letters."""
     import svgelements as svg
 
     strokes = []
+    selected = []
     for shape in svg.SVG.parse(str(artwork)).elements():
         if not isinstance(shape, svg.Shape):
             continue
@@ -33,10 +34,16 @@ def lettering(artwork, centre, height, *, underside=False):
                 count = 1 if isinstance(segment, svg.Line) else 48
                 points.extend(segment.npoint(np.linspace(0, 1, count + 1)[1:]))
         strokes.append(ink)
+        if fill and shape.fill.hex.lower() == fill.lower():
+            selected.append(ink)
     mark = sh.union_all(strokes)
     x0, y0, x1, y1 = mark.bounds
     scale = height / (y1 - y0)
     origin = ((x0 + x1) / 2, (y0 + y1) / 2)
+    if fill:
+        # Keep each ink registered to the bounds of the complete signature.
+        assert selected, fill
+        mark = sh.union_all(selected)
     if underside:
         # Flip the board about its length. SVG right and down become +X and +Y.
         mark = sh.transform(mark, lambda xy: centre + (xy - origin) * scale)

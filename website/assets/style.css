@@ -164,3 +164,25 @@ footer{border-top:1px solid var(--line);color:var(--muted);margin:80px 0 0;paddi
 .drawings{padding:12px 18px;background:#eeeff7;border-radius:8px;color:var(--ink);margin-bottom:20px}
 .drawings summary{cursor:pointer;font-weight:600}
 .drawings ul{padding-left:20px;font-size:15px}
+
+.paths{display:flex;gap:12px 24px;flex-wrap:wrap;align-items:center;margin-top:1.2rem;font-size:16px;font-weight:600}
+.hero .actions{margin-top:22px}
+.gameCover{border-radius:24px;background:#e6eee6;display:grid;place-items:center}
+.gameCover img{max-height:365px}
+#games,#resources{border-top:1px solid var(--line);padding-top:36px;margin-top:30px}
+#games>p{max-width:65ch;color:var(--muted)}
+#gameFilters select{margin-left:6px;min-height:44px}
+.gameGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:24px}
+.gameGrid article{padding:clamp(20px,3vw,40px);border:1px solid var(--line);border-radius:18px;background:#fff}
+.gameGrid article:target{border-color:var(--orange)}
+.gameGrid h3{margin:14px 0;font-size:clamp(24px,2.4vw,36px)}
+.gameGrid p{color:var(--muted)}
+.gameGrid summary{cursor:pointer;color:var(--accent)}
+#resources article{background:#eeeff7;border:0}
+#resources article+article{background:#f9eddf}
+@media(max-width:760px){
+  header .bar{flex-direction:column;justify-content:center;gap:4px;padding:4px 0 15px}
+  nav{font-size:clamp(12px,3.55vw,15px);gap:10px;width:100%;justify-content:space-between}
+  .gameGrid{grid-template-columns:1fr}
+  .gameCover img{max-height:205px}
+}

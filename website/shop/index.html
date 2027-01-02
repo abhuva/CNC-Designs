@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EigenArts · Juggleboard and wooden lanes</title>
 <link rel="icon" href="EigenArts-mark.svg"><link rel="stylesheet" href="shop.css">
-</head><body data-view="home" id="home">
+</head><body data-view="home" id="home" data-root="https://abhuva.github.io/CNC-Designs/" data-media="">
 __PROJECT__
 <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
@@ -14,17 +14,23 @@ __PROJECT__
 </svg>
 <header><div class="wrap bar">
 <a class="brand" href="#home"><img src="EigenArts.svg" alt="EigenArts"></a>
-<nav aria-label="Products"></nav>
-<a href="#set" id="set" class="bag"><svg><use href="#bag"/></svg> My set <span id="count">0</span></a>
-</div></header>
+<div class="destinations" role="navigation" aria-label="EigenArts">
+<a href="https://abhuva.github.io/CNC-Designs/#projects">Sketchbook</a>
+<a href="#home" class="active">Workshop</a>
+<a id="learnLink" href="https://abhuva.github.io/CNC-Designs/learn/">Learn &amp; play</a>
+<a href="https://abhuva.github.io/CNC-Designs/about/">About</a></div>
+<div class="account"><a id="language" href="?lang=de" lang="de">DE</a>
+<a href="#set" id="set" class="bag"><svg><use href="#bag"/></svg> My set <span id="count">0</span></a></div>
+</div><nav class="wrap" aria-label="Products"></nav></header>
 <main>
 <aside id="offline" hidden></aside>
 <div class="wrap feature">
 <section class="intro">
-<p class="kicker"><i></i> Shop preview · No orders</p>
-<h1>Wooden<br><em>lanes</em></h1>
-<p>Pass a ball across the table, send a row of cards tumbling or let a pendulum swing back to you. Put the lanes together in any order.</p>
-<a class="primary" href="#collection">Board and lanes <svg><use href="#arrow"/></svg></a>
+<p class="kicker"><i></i> Workshop preview · No orders</p>
+<h1>What shall <br>we <em>play?</em></h1>
+<p id="prompt">Roll a ball across the table. The other player can answer with a wave of wooden cards. What happens if you add a pendulum?</p>
+<div class="introLinks"><a class="primary" href="#setups">Try a setup <svg><use href="#arrow"/></svg></a>
+<a href="#collection">Choose a board or lane</a></div>
 </section>
 <section class="visual">
 <div id="stage">
@@ -38,38 +44,104 @@ __LIGHTING__
 </div>
 <div class="visualBar">
 <span id="guide">Drag to rotate</span>
-<div id="views"></div>
+<div id="views"></div><button id="asShown" hidden></button>
+<span id="demoCaption" aria-live="polite" hidden></span>
 </div>
 </section>
 <section id="panel" hidden></section>
+<section id="features" hidden>
+<p class="kicker"><i></i> Build guide</p>
+<h1>What can I change?</h1>
+<p>Choose the movements you want to combine. Then decide how you’d like me to make each piece. Try the examples here without changing your saved set.</p>
+<section>
+<h2>One lane at a time</h2>
+<p>Start with a couple of straight tracks. You can play with them separately or line them up. Each lane has the same 960 × 120 mm base, so you can add a different movement later.</p>
+<p>Put a pendulum between four tracks. Next session, try three curves with a Domino at either end.</p>
+<div class="demo"><button data-demo="swing">Tracks + pendulum</button><button data-demo="return">Domino + curves</button></div>
+<button id="addRow">Add these five lanes to my set <svg><use href="#arrow"/></svg></button>
+</section>
+<section>
+<h2>Two cords through the row</h2>
+<p>Line up the ends. I run a braided cord through the tubes at each end of the row and wrap it round a little wooden stick on each side.</p>
+<p>The cords are there to keep the lanes together when you push or pull and to help stop them sliding past each other on a table. There’s still some give in the joints. The cords work on their own and stay in place if you add magnets.</p>
+<div class="demo"><button data-demo="cord">Follow the cords</button><button data-demo="wrap">See the wrap</button></div>
+<small>Loose cords and loops can be dangerous for young children. I still need to test how well the wrap holds. This is a workshop study for adults.</small>
+</section>
+<section>
+<h2>Magnets under the wood</h2>
+<p>I like that little click as the lanes come together. Four pairs of magnets along the long edge help line up the lanes and keep the joint snug. Both neighbours need magnets for that to work. The round wooden tabs help with sliding.</p>
+<p>With 2 mm of wood over each magnet, I estimate a pull of about <strong>15 kg-force (147 N)</strong> across all four pairs when you pull the long edges straight apart. Pulling from one end is easier.</p>
+<div class="demo"><button data-demo="magnets">Look inside the joint</button></div>
+<small>That’s an estimate for the thinner walls I’m planning. The current model and drawings still have 3 mm walls. I haven’t measured the pull on a finished pair.</small>
+</section>
+<section>
+<h2>Feet or a third layer?</h2>
+<p>On the starter Juggleboard, all five tracks share one board. The ball dips below the second sheet in the pockets. Four rubber feet lift the board off the table to give it room.</p>
+<p>In the kindergarten where I used my boards, the children kept running over them. That’s why I went to the trouble of cutting a third sheet. Glued underneath, it makes the board stiffer and supports it across its width. The pockets stay open and I can leave the feet off.</p>
+<div class="demo"><button data-demo="feet">Two layers + feet</button><button data-demo="plywood">Three layers</button></div>
+<p>The separate lanes always have three layers. That gives me space to hide the magnets in the middle one. The <a href="#board">starter Juggleboard</a> stands on its own with either base.</p>
+</section>
+<section>
+<h2>Where your hand rests</h2>
+<p>I smooth the cut edges by hand. If you like a softer curve under your fingers, I can round over the top of the track. The two sheets underneath stay square.</p>
+<div class="demo"><button data-demo="square">Square edge</button><button data-demo="round">Rounded edge</button></div>
+</section>
+<section>
+<h2>Wood grain or colour?</h2>
+<p>When I worked with young children, I liked using coloured varnish on the boards. With adults I often prefer to see the grain. Try oil or clear varnish on the same lane and see which you like.</p>
+<div class="demo"><button data-demo="oil">Oil</button><button data-demo="clear">Clear varnish</button><button data-demo="colour">Coloured varnish</button></div>
+<p>You can also leave the wood plain where my mark would go, or choose paint, laser or engraving.</p>
+</section>
+<a class="primary" href="#collection">Choose a board or lane <svg><use href="#arrow"/></svg></a>
+</section>
+</div>
+<div class="wrap" id="discover">
+<section id="setups">
+  <p class="makerLine">I’m Marc, a circus artist and educator in Halle. I make my props a few at a time. Here you can try different combinations, change how I’d make each piece or take the drawings with you.</p>
+  <div class="sectionHead"><h2>Start with a game</h2><a href="https://abhuva.github.io/CNC-Designs/learn/" class="learnMore">More games ↗</a></div>
+  <div id="recipes"></div>
+  <div id="stations"><div><p class="kicker"><i></i> Same five pieces</p>
+    <h2>One row or three tables?</h2>
+    <p>Put two tracks, a Domino, a curve and a pendulum side by side. Next time, split them up. Two people can pass balls, two can tip the cards and someone else can try the swing and the curve.</p>
+    <a class="workshopLink" href="#try-stations">Try these five pieces →</a></div>
+    <div><div id="stationMap"></div><div class="demo"><button data-layout="row" aria-pressed="true">One row</button><button data-layout="split" aria-pressed="false">Three tables</button></div></div>
+  </div>
+</section>
 </div>
 <section class="wrap" id="collection">
+<div class="sectionHead"><h2>Mix and match the lanes</h2><a href="#features">Compare build options <svg><use href="#arrow"/></svg></a></div>
+<div id="shelf"></div>
 <a class="boardCard" id="board" href="#board">
 <img src="board.webp" alt="Five balls resting at alternate ends of a pale green Juggleboard">
-<div><p class="kicker"><i></i> Standalone board · v1.0</p>
-<h2>Juggleboard Compact</h2>
-<p>Roll a ball across the table and send the next one back along another lane. All five lanes share two layers of plywood. Four rubber feet give the balls room to settle in the pockets.</p>
-<span class="boardLink">View Juggleboard · <span id="boardPrice"></span> <svg><use href="#arrow"/></svg></span>
+<div><p class="kicker"><i></i> Standalone board</p>
+<h2>Juggleboard</h2>
+<p>All five rolling lanes share one board. Choose a base, finish, rounded edges or my signature. This board stands on its own and doesn’t connect to the separate lanes.</p>
+<span class="boardLink">Choose a base · From <span id="boardPrice"></span> <svg><use href="#arrow"/></svg></span>
 <small>Example price for the board alone</small></div>
 </a>
-<div class="sectionHead"><h2>Mix and match the lanes</h2><p>Example prices · 960 × 120 mm each</p></div>
-<div id="shelf"></div>
+
 <div class="join"><div><p class="kicker"><i></i> Side by side</p><h2>What holds them together?</h2>
 <p>Tracks, Domino, Curves and Pendulum fit side by side. Four round tabs guide one lane into the next. Line up the ends and thread a cord through the aluminium tubes at each end of the row.</p>
 <p>I wrap each end of the braid around a wooden stick. The last turn sits between the stick and the lane. I still need to measure how much pull it takes to loosen it.</p>
+<small>Adult workshop study. Loose cords can be dangerous for young children.</small>
 <p>You can add magnets to any lane. They work in pairs across a joint. Both cords still run through the whole row.</p>
 </div><img alt="With the top sheets removed, the aluminium tubes line up across the joint beside the guide tabs and optional magnets" src="joint.webp"></div>
 <section class="workshop" id="workshop">
-<div><p class="kicker"><i></i> Marc Bielert · Halle</p><h2>In my workshop</h2></div>
+<div><p class="kicker"><i></i> Marc Bielert · Halle</p><h2>In my workshop</h2><a class="workshopLink" href="https://abhuva.github.io/CNC-Designs/about/">About me →</a></div>
 <div><p>I’m a circus artist and educator. In between shows and teaching, I make props in my workshop in Halle. I work on my own, a few pieces at a time.</p>
 <p>Each Track has three layers of plywood. I cut the rails and the outline of each layer on my CNC router, then glue the layers together and finish the wood by hand. I base my prices on what it takes to make a small batch this way.</p>
-<p>On the Juggleboard, I cut all five lanes into the same sheet and only go around the outside of one board per layer. The rubber feet give the balls enough room underneath, so I can leave out the third layer.</p></div>
+<p>On the Juggleboard, I cut all five lanes into the same sheet and only go around the outside of one board per layer. If you choose rubber feet, I can leave out the third layer.</p>
+<p>I share my drawings under CC BY-SA 4.0. You can study them, change them and pass them on.</p>
+<a class="workshopLink" href="https://abhuva.github.io/CNC-Designs/#projects">Browse the open designs →</a></div>
 </section>
 </section>
+<div hidden id="routes"><span id="track"></span><span id="curve"></span><span id="domino"></span><span id="pendulum"></span><span id="licence-and-credits"></span><span id="try-stations"></span><span id="try-all"></span>__ROUTES__</div>
+<section id="sheet" hidden></section>
 </main>
 <footer><div class="wrap"><div><b>EigenArts</b> · Marc Bielert, Halle</div><div>Design preview · Example prices in euros · No orders<br>__GUIDE__</div><details><summary>Credits</summary>
 <p>The Juggleboard, Tracks and Domino draw on Craig Quat’s work in functional juggling. Designs by Marc Bielert, CC BY-SA 4.0. Plywood texture by Rob Tuytel, Poly Haven, CC0. <a href="LICENSE">Three.js licence</a></p></details></div></footer>
+<script>const games=__GAMES__;</script>
 <script src="products.js"></script><script src="models.js"></script><script src="runtime.js"></script>
 __DISPLAY__
-<script src="wrap.js"></script><script src="model.js"></script><script src="shop.js"></script>
+<script src="wrap.js"></script><script src="model.js"></script><script src="qrcode.js"></script><script src="sets.js"></script><script src="de.js"></script><script src="shop.js"></script>
 </body></html>

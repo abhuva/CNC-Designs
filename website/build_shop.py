@@ -26,11 +26,10 @@ def encoded(mesh):
     return [pack(v,"<3f"),pack(f,"<3H")]
 
 
-def assets():
+def assets(variants):
     def model(name):
         return ROOT/"Projects"/("Cord-"+name)/"view.json"
     shared=lanes.scene(model("Domino"),model("Tracks"))
-    variants=json.loads((SOURCE/"variants.json").read_bytes())
     for key,name in [("domino","Domino"),("track","Tracks"),("curve","Curved-Tracks"),("pendulum","Pendulum")]:
         d=json.loads(model(name).read_bytes())
         if key=="track":
@@ -57,26 +56,34 @@ def assets():
         yield key,d
 
 
-def compact_board():
-    """Use the original five-lane assembly including its dowels and pocket heights."""
-    source=json.loads((ROOT/"Projects/Juggleboard/v1.0/view.json").read_bytes())
+def compact_board(options):
+    """Use the standalone v2 rails, without the standard underside pad recesses."""
+    source=json.loads((ROOT/"Projects/Juggleboard/view.json").read_bytes())
     parts=[]
     balls=[]
     for key,_,pose,_,role,*_ in source["models"]["compact"]:
         if role=="ball":
             balls.append([row[3] for row in pose[:3]])
-        else:
+        elif key!="Bottom":
             parts.append([key,pose])
-    assert len(balls)==5 and min(z for x,y,z in balls)+15>40
+    assert len(balls)==5 and min(z for x,y,z in balls)>40
     meshes={key:encoded(source["meshes"][key]) for key in dict(parts)}
-    width=2*max(y for x,y,z in source["meshes"]["Bottom"][0])
+    meshes["optcut"]=meshes["Top"]
+    meshes["Top"]=encoded(options["rounded"])
+    for key in ("square","squareCut"):
+        meshes["opt"+key]=encoded(options[key])
+    for i,ink in enumerate(options["ink"]):
+        meshes["ink"+str(i)]=encoded(ink)
+    width=2*max(y for x,y,z in source["meshes"]["Middle"][0])
     feet=[[x,y] for x in (-450,450) for y in (-270,270)]
-    return dict(meshes=meshes,parts=parts,balls=balls,roll=source["roll"],width=width,feet=feet)
+    return dict(meshes=meshes,parts=parts,balls=balls,roll=source["roll"],
+                squareRoll=options["squareRoll"],width=width,feet=feet)
 
 
 def models():
-    data=dict(assets())
-    data["board"]=compact_board()
+    variants=json.loads((SOURCE/"variants.json").read_bytes())
+    data=dict(assets(variants))
+    data["board"]=compact_board(variants["board"])
     data["grain"]=vp.plywood_texture()
     data["stations"]=[s-LENGTH/2 for s in STATIONS]
     data["cordHeight"]=AXIS
@@ -89,10 +96,11 @@ def build():
     (OUT/"models.js").write_text(models(),encoding="utf8")
     (OUT/"runtime.js").write_text(vp.embedded_three()+"\n"+"\n".join(vp.read(n) for n in ("navigation.js","stage.js","plywood.js")),encoding="utf8")
     for path in (RENDER/"package/LICENSE",ROOT/"Branding/EigenArts.svg",ROOT/"Branding/EigenArts-mark.svg",ROOT/"Tools/Cord/wrap.js",
-                 SOURCE/"shop.css",SOURCE/"shop.js",SOURCE/"products.js",SOURCE/"model.js",*(ROOT/"Projects/Cord-Shop").glob("*.webp")):
+                 SOURCE/"shop.css",SOURCE/"qrcode.js",SOURCE/"sets.js",SOURCE/"de.js",SOURCE/"shop.js",SOURCE/"products.js",SOURCE/"model.js",*(ROOT/"Projects/Cord-Shop").glob("*.webp")):
         shutil.copyfile(path,OUT/path.name)
+    routes = ''.join(f'<span id="try-{g["id"]}"></span>' for g in json.loads(vp.read(SOURCE/'games.json')))
     page=vp.fill(vp.read(SOURCE/"index.html"),LIGHTING=vp.read("lighting.html"),DISPLAY=vp.read("display.html"),
-                 PROJECT='',KEYBOARD=vp.KEYBOARD,GUIDE=vp.GUIDE)
+                 PROJECT='',ROUTES=routes, GAMES=vp.inline_json(vp.read(SOURCE/'games.json')),KEYBOARD=vp.KEYBOARD,GUIDE=vp.GUIDE)
     (OUT/"index.html").write_text(page,encoding="utf8")
     print("Shop preview", OUT/"index.html")
 
